@@ -1,0 +1,45 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { Lock, Trophy } from 'lucide-vue-next'
+import type { Achievement } from '../types'
+
+/**
+ * A game's achievements: unlocked first (with their date), then the locked
+ * ones, with progress when the game reports it. Hidden ones keep their secret.
+ */
+const props = defineProps<{ achievements: Achievement[]; limit?: number }>()
+
+const sorted = computed(() => {
+  const list = [...props.achievements].sort((a, b) => Number(!!b.unlockedAt) - Number(!!a.unlockedAt))
+  return props.limit ? list.slice(0, props.limit) : list
+})
+</script>
+
+<template>
+  <ul class="list rounded-box bg-base-200">
+    <li v-for="a in sorted" :key="a.id" class="list-row items-center">
+      <div
+        class="grid size-10 place-items-center rounded-field"
+        :class="a.unlockedAt ? 'bg-warning/15 text-warning' : 'bg-base-300 text-base-content/40'"
+      >
+        <Trophy v-if="a.unlockedAt" class="size-5" aria-hidden="true" />
+        <Lock v-else class="size-5" aria-hidden="true" />
+      </div>
+      <div class="list-col-grow">
+        <p class="font-medium" :class="a.unlockedAt ? '' : 'text-base-content/70'">
+          {{ a.hidden && !a.unlockedAt ? 'Succès secret' : a.name }}
+        </p>
+        <p class="text-xs text-base-content/60">
+          {{ a.hidden && !a.unlockedAt ? 'Continuez à jouer pour le découvrir.' : a.description }}
+        </p>
+        <progress
+          v-if="!a.unlockedAt && a.progress !== undefined"
+          class="progress progress-primary mt-1 h-1 w-40"
+          :value="a.progress * 100"
+          max="100"
+        />
+      </div>
+      <span v-if="a.unlockedAt" class="text-xs text-base-content/60">{{ a.unlockedAt }}</span>
+    </li>
+  </ul>
+</template>

@@ -1,0 +1,175 @@
+# Architecture — un cœur, des modules, des éditions
+
+Le launcher est découpé comme NetVue le permet : **un cœur minimal** (lancer un
+jeu avec ses options) et **des modules** pour tout le reste. Une **édition** est
+simplement le cœur plus une liste de modules, compilés ensemble en NativeAOT
+pour une coquille Tauri. Aucun `if (édition)` dans le code.
+
+```
+app/
+├─ src/Any360Launcher.Core/      .NET — le cœur (toujours présent)
+├─ Any360Launcher.Client/        Vue  — le cœur côté interface (+ @any360/launcher)
+├─ plugins/                      les modules (chacun : .NET + bundle Vue optionnel)
+│   ├─ Library/        source de jeux « bibliothèque » + grille, recherche, liste latérale
+│   ├─ Playtime/       mesure les sessions, ajoute temps de jeu / dernière session
+│   ├─ GitHubUpdates/  historique des releases du dépôt du jeu
+│   └─ BigPicture/     mode manette / TV (client uniquement)
+├─ editions/
+│   ├─ Open/           cœur + Library, Playtime, GitHubUpdates, BigPicture
+│   ├─ Standalone/     cœur seul + games/<un jeu>.json
+│   └─ <Edition>/shell coquille Tauri (3 lignes de Rust + tauri.conf.json)
+└─ Any360Launcher.App/           hôte de développement (Photino, modules chargés à chaud)
+```
+
+## Le cœur
+
+**.NET (`Any360Launcher.Core`)** — `LauncherCore.AddServices` / `MapRoutes`,
+appelés à l'identique par chaque édition et par l'hôte de dev :
+
+| Route | Rôle |
+|---|---|
+| `GET /api/launcher/games` | tous les jeux : champs du cœur + champs ajoutés par les modules |
+| `POST /api/launcher/launch {id}` | lance le jeu avec ses options |
+| `GET /api/launcher/options?game=…` | options globales, surcharges du jeu, sa ligne de commande |
+| `POST /api/launcher/options {game?, key, value}` | `value: null` = retour au global |
+
+- **Manifeste de jeu** ([exemple](game-manifest.example.json)) : exécutable par
+  OS, arguments, et `options` — la correspondance entre une option du launcher
+  et l'argument que le jeu comprend (`"fpsLimit" → "--crackdown_frame_rate={value}"`).
+  Le launcher ne devine jamais la ligne de commande d'un jeu.
+- **Options** : un jeu global + des surcharges par jeu (`options.json` dans les
+  données du launcher), valeur effective = `surcharge ?? global`.
+
+**Contrats** que les modules implémentent (enregistrés dans leur
+`ConfigureServices`, résolus par le cœur au moment où il en a besoin) :
+
+| Contrat | Exemple |
+|---|---|
+| `IGameSource` | Library (dossiers de l'utilisateur) ; le cœur fournit `games/` à côté de l'app |
+| `ISessionObserver` | Playtime ; demain : synchro des saves, Steam rich presence |
+| `IGameDetails` | Playtime ajoute `playtimeMinutes`, `lastPlayed` ; demain Achievements |
+
+**Client (`@any360/launcher`)** — partagé avec les bundles des modules par la
+même technique que `vue` dans NetVue (global + shim d'import map, voir
+`Any360Launcher.Client/vite.shims.ts`) : `games`, `refresh`, `launch`,
+`getOptions` / `setOption`, `openOptions`, `notify`, `registerSection`.
+`@any360/ui` est partagé de la même façon : une seule instance du design system.
+
+## Points d'extension de l'interface
+
+| Point | Type | Utilisé par |
+|---|---|---|
+| `LauncherHome` | remplacement de composant (`/`) | Library (la grille) — sinon le cœur ouvre le seul jeu ou liste les jeux |
+| `GameSidebar` | remplacement de composant | Library (la liste à gauche d'une page de jeu) |
+| `launcher.game-sections` | extension (prop `game`) | GitHubUpdates (Mises à jour) |
+| `launcher.navbar-actions` | extension | BigPicture (son bouton) |
+| `launcher.options.interface` | extension | BigPicture (« Big Picture avec une manette ») |
+| `registerSection()` | onglet de la barre du haut | Library (« Bibliothèque ») |
+| route `meta.fullscreen` | écran sans barre | BigPicture (`/bigpicture`) |
+
+Les données ajoutées par un module (temps de jeu, succès) s'affichent quand
+elles existent : sans Playtime, le hero n'a simplement pas de statistique.
+
+## Éditions
+
+| Édition | Modules | Distribution |
+|---|---|---|
+| **Standalone** | aucun (cœur + un manifeste dans `games/`) | avec un seul jeu |
+| **Open** | Library, Playtime, GitHubUpdates, BigPicture, Saves | open source ; sauvegardes locales, synchro vers un dossier au choix |
+| **Steam** | Open + `edition.json` (synchro vers `{data}/steam-cloud`, Big Picture sur Steam Deck) | uniquement sur Steam : [`tools/steam/README.md`](../tools/steam/README.md) |
+| **Cloud** *(à venir)* | Open + modules d'un dépôt séparé, éventuellement privé/payant | — |
+
+Ajouter une édition : un dossier `editions/<Nom>/` avec son `.csproj` (liste de
+`<NetVuePlugin>`), `TauriApp.cs` (deux lignes), `shell/`, et au besoin un
+`edition.json` : son nom et ses valeurs d'options par défaut (`{data}` = dossier
+de données du launcher), placées entre les défauts du cœur et les choix de
+l'utilisateur. Un module qui vit
+dans un autre dépôt s'ajoute de la même façon, par référence de projet ou de
+package.
+
+```bash
+dotnet publish editions/Open -c Release -r win-x64 -o publish/Open
+cargo build --release --manifest-path editions/Open/shell/Cargo.toml
+```
+
+Mesuré (Windows x64) : bibliothèque NativeAOT **5,0 Mo** pour Standalone,
+**8,3 Mo** pour Open (le client HTTP de GitHubUpdates en est l'essentiel).
+
+## Sauvegardes (module Saves)
+
+Un manifeste déclare le dossier de sauvegarde du jeu (`"saves"`, relatif au
+manifeste, absolu, `~` ou variables d'environnement). Le module :
+
+- prend un **instantané** (zip) avant et après chaque session, et avant toute
+  restauration ou téléchargement ; les 20 derniers sont gardés
+  (`{data}/saves/<id>/snapshots`), un instantané identique au précédent n'est
+  pas repris ;
+- **synchronise** avec le dossier de l'option `savesSyncFolder` (la
+  « méta-save » : `any360-saves.json` + un zip par jeu). Une plateforme envoie
+  ce dossier : Steam Auto-Cloud pour l'édition Steam, ou n'importe quel dossier
+  synchronisé. Synchro à trois voies contre le dernier état synchronisé :
+  seul le local a changé → envoi ; seul le dossier → récupération ; les deux →
+  les deux sont gardés (la copie du dossier devient un instantané « conflit »,
+  la sauvegarde locale gagne). Rien n'est jamais perdu.
+
+| Route | Rôle |
+|---|---|
+| `GET /api/Saves/state?id=` | suivi ?, dossiers, instantanés, dernier résultat de synchro |
+| `POST /api/Saves/snapshot {id}` | instantané immédiat |
+| `POST /api/Saves/restore {id, name}` | restaure (l'état courant est d'abord sauvegardé) |
+| `POST /api/Saves/sync {id}` | synchronise maintenant |
+
+Le cœur appelle `ISessionObserver.Starting` juste avant de lancer le processus
+(implémentation par défaut vide) : c'est là que Saves récupère la sauvegarde
+la plus récente.
+
+## Environnement
+
+`GET /api/launcher/environment` : édition, OS, lancé par Steam
+(`SteamAppId`, `SteamClientLaunch`), mode TV (`SteamDeck`, `SteamTenfoot`,
+`SteamGamepadUI`). Le module BigPicture s'ouvre seul en mode TV (option
+`bigPictureOnTv`).
+
+## CI et paquets NetVue
+
+`.github/workflows/ci.yml` : tests .NET + JS (Windows, Linux) à chaque push et
+PR ; pour les tags et à la demande (Actions › CI › Run workflow), chaque édition pour Windows (NSIS),
+Linux (AppImage, deb) et macOS (app, dmg), plus le contenu des dépôts Steam ;
+une release GitHub pour chaque tag `v*`.
+
+En local, les paquets NetVue viennent du flux local et de Verdaccio ; en CI,
+`tools/ci/use-github-packages.mjs` bascule vers GitHub Packages (où la CI de
+NetVue les publie) et Cargo prend `netvue-shell` dans le dépôt NetVue. Il faut
+un secret **`NETVUE_PACKAGES_TOKEN`** (PAT classique `repo` + `read:packages`) :
+NetVue est privé. Pour compiler le shell contre un NetVue local, définir
+`NETVUE_ROOT` (par exemple `F:\NetVue`) avant `run-edition.ps1`.
+
+## Bibliothèque (module Library)
+
+| Route | Rôle |
+|---|---|
+| `GET /api/Library/folders` | dossiers ajoutés, existence, jeux trouvés |
+| `POST /api/Library/folders {path}` | ajoute un dossier de jeu (`any360.game.json`, jusqu'à 3 niveaux), un dossier de jeux ou un manifeste |
+| `POST /api/Library/folders/remove {path}` | retire un dossier |
+
+Jaquettes (cœur) : `cover` / `hero` du manifeste → `coverUrl` / `heroUrl` de
+la vue du jeu ; une image locale est servie par `GET /api/launcher/art?id=&kind=`
+(uniquement dans le dossier du manifeste, uniquement png/jpg/webp/avif/gif),
+une URL distante doit être en https. Sans jaquette, l'UI dessine une couverture.
+
+## Limites connues
+
+- Les bundles de modules reçoivent `vue` par le shim de NetVue, qui (client
+  0.10) n'exporte pas `withModifiers` : pas de modificateurs d'événement
+  (`@submit.prevent`…) dans les modules ; le test `module-bundles.test.ts`
+  vérifie chaque bundle contre les shims.
+- Les classes Tailwind d'un module sont générées dans la feuille du cœur :
+  reconstruire le client après avoir changé l'interface d'un module.
+
+- Les bundles des modules sont stylés par la feuille de l'app, qui scanne
+  `plugins/` (`@source`). Un module externe (autre dépôt) devra livrer sa propre
+  feuille, construite sur le thème `any360`.
+- Un module qui échoue à la composition est ignoré et signalé, les autres
+  démarrent (corrigé dans NetVue, commit `d33a0e0` de la PR NetVue#6).
+- Les dépendances NetVue viennent du dépôt local (`nuget.config`, `.npmrc`,
+  chemin du crate `netvue-shell`) tant que NetVue n'est pas publié.

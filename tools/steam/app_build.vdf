@@ -1,0 +1,14 @@
+"AppBuild"
+{
+	// Replace APP_ID and the depot ids with the ones Steamworks assigned.
+	"AppID" "APP_ID"
+	"Desc" "Any360 Launcher"
+	"ContentRoot" "./content/"
+	"BuildOutput" "./output/"
+	"Depots"
+	{
+		"DEPOT_ID_WINDOWS" "depot_windows.vdf"
+		"DEPOT_ID_LINUX" "depot_linux.vdf"
+		"DEPOT_ID_MACOS" "depot_macos.vdf"
+	}
+}

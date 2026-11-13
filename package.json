@@ -1,0 +1,20 @@
+{
+  "name": "any360launcher-workspace",
+  "private": true,
+  "description": "npm workspace: the design system and the launcher's Vue client share one dependency tree (one Vue).",
+  "workspaces": [
+    "design-system",
+    "app/Any360Launcher.Client",
+    "app/plugins/*/client"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.11",
+    "@vue/test-utils": "^2.5.1",
+    "jsdom": "^29.1.1",
+    "vitest": "^3.2.7"
+  }
+}

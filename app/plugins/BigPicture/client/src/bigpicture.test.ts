@@ -1,0 +1,119 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { connectShell, games } from '@any360/launcher'
+import BigPictureView from './BigPictureView.vue'
+
+// jsdom: no layout, no Gamepad API, no CSS.escape.
+beforeEach(() => {
+  vi.stubGlobal('CSS', { escape: (s: string) => s })
+  Element.prototype.scrollIntoView = vi.fn()
+  games.value = [
+    { id: 'a', title: 'Alpha', state: 'installed' },
+    { id: 'b', title: 'Bravo', state: 'installed', lastPlayed: 'hier' },
+    { id: 'c', title: 'Charlie', state: 'not-installed' },
+  ]
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  document.body.innerHTML = ''
+})
+
+async function screen() {
+  const openOptions = vi.fn()
+  connectShell({ openOptions, notify: () => {} })
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/', component: { template: '<div/>' } }, { path: '/bigpicture', component: BigPictureView }],
+  })
+  await router.push('/bigpicture')
+  const wrapper = mount(BigPictureView, { global: { plugins: [router] }, attachTo: document.body })
+  await flushPromises()
+  return { wrapper, router, openOptions }
+}
+
+const active = () => document.activeElement as HTMLElement
+const card = (wrapper: Awaited<ReturnType<typeof screen>>['wrapper'], id: string) =>
+  wrapper.findAll(`[data-game-id="${id}"]`)[0]!
+
+describe('Big Picture', () => {
+  it('starts on a game card, the last one played, and shows it in the hero', async () => {
+    const { wrapper } = await screen()
+    expect(active().dataset.gameId).toBe('b')
+    expect(active().closest('[data-shelf]')).not.toBeNull()
+    expect(wrapper.get('h1').text()).toBe('Bravo')
+    expect(document.documentElement.classList).toContain('any360-tv')
+    wrapper.unmount()
+    expect(document.documentElement.classList).not.toContain('any360-tv')
+  })
+
+  it('focuses the start card when the game list arrives after the screen', async () => {
+    games.value = []
+    const { wrapper } = await screen()
+    expect(active().dataset.gameId).toBeUndefined()
+    games.value = [{ id: 'z', title: 'Zulu', state: 'installed' }]
+    await flushPromises()
+    expect(active().dataset.gameId).toBe('z')
+    wrapper.unmount()
+  })
+
+  it('a first arrow press with nothing focused goes to the selected card, not the header', async () => {
+    const { wrapper } = await screen()
+    active().blur()
+    for (const el of wrapper.findAll('[data-nav]')) {
+      Object.defineProperty(el.element, 'offsetParent', { get: () => document.body })
+    }
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    expect(active().dataset.gameId).toBe('b')
+    wrapper.unmount()
+  })
+
+  it('shows lit TV cards in both shelves', async () => {
+    const { wrapper } = await screen()
+    expect(wrapper.findAll('[data-game-id]')).toHaveLength(4) // Reprendre (1) + Bibliothèque (3)
+    expect(card(wrapper, 'a').find('.aspect-\\[2\\/3\\]').classes()).toContain('group-focus:ring-4')
+    wrapper.unmount()
+  })
+
+  it('moving onto a card selects its game in the hero', async () => {
+    const { wrapper } = await screen()
+    ;(card(wrapper, 'a').element as HTMLElement).focus()
+    await flushPromises()
+    expect(wrapper.get('h1').text()).toBe('Alpha')
+    wrapper.unmount()
+  })
+
+  it('A on a card brings focus to Jouer for that game', async () => {
+    const { wrapper } = await screen()
+    await card(wrapper, 'a').trigger('click')
+    await flushPromises()
+    expect(active().textContent).toContain('Jouer')
+    expect(wrapper.get('h1').text()).toBe('Alpha')
+    wrapper.unmount()
+  })
+
+  it('opens the launcher settings and the selected game settings', async () => {
+    const { wrapper, openOptions } = await screen()
+    await wrapper.findAll('button').find(b => b.text() === 'Réglages')!.trigger('click')
+    await wrapper.findAll('button').find(b => b.text().includes('Réglages du jeu'))!.trigger('click')
+    expect(openOptions.mock.calls[0]![0]).toBeUndefined() // global settings
+    expect(openOptions.mock.calls[1]![0]).toMatchObject({ id: 'b' })
+    wrapper.unmount()
+  })
+
+  it('Jouer is disabled for a game that is not installed', async () => {
+    const { wrapper } = await screen()
+    await card(wrapper, 'c').trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('button').find(b => b.text().includes('Jouer'))!.attributes('disabled')).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('B / Escape goes back to the desktop', async () => {
+    const { wrapper, router } = await screen()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/')
+    wrapper.unmount()
+  })
+})

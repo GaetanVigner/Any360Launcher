@@ -1,0 +1,12 @@
+"DepotBuild"
+{
+	// content/windows = the CI artifact steam-depot-<rid> (shell + NativeAOT library, unpacked).
+	"DepotID" "DEPOT_ID_WINDOWS"
+	"ContentRoot" "./content/windows/"
+	"FileMapping"
+	{
+		"LocalPath" "*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+}

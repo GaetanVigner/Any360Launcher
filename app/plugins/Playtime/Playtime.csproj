@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Playtime: measures every session and adds playtime and last played to each game. -->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<!-- Flat output: the dynamic host finds plugins/<name>/bin/<name>.dll. -->
+		<OutputPath>bin\</OutputPath>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<EnableDynamicLoading>true</EnableDynamicLoading>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="NetVue.Core" Version="0.10.0" Private="false" ExcludeAssets="runtime" />
+		<!-- The launcher's contracts. Private: the host's copy is the one used. -->
+		<ProjectReference Include="..\..\src\Any360Launcher.Core\Any360Launcher.Core.csproj" Private="false" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="NetVue.Core" />
+		<Using Include="Any360Launcher.Core" />
+	</ItemGroup>
+
+</Project>

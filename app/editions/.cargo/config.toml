@@ -1,0 +1,8 @@
+# One Cargo target folder for every edition's shell: they share all of Tauri.
+[build]
+target-dir = "target"
+
+# netvue-shell comes from NetVue's private GitHub repository: use the git CLI,
+# so Git Credential Manager (locally) or a token rewrite (CI) authenticates.
+[net]
+git-fetch-with-cli = true

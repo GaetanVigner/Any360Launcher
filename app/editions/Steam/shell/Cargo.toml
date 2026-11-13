@@ -1,0 +1,23 @@
+[package]
+name = "any360launcher-steam"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+# The generic NetVue shell, from NetVue's repository (Cargo.lock pins the
+# commit). Private repository: Cargo fetches it with the git CLI, so your git
+# credentials apply (editions/.cargo/config.toml). To build against a local
+# NetVue checkout instead, set NETVUE_ROOT: run-edition.ps1 then patches this
+# dependency to $NETVUE_ROOT/packages/tauri/netvue-shell.
+netvue-shell = { git = "https://github.com/GaetanVigner/NetVue", branch = "main" }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

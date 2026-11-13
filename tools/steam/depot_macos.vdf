@@ -1,0 +1,12 @@
+"DepotBuild"
+{
+	// content/macos = the CI artifact steam-depot-<rid> (shell + NativeAOT library, unpacked).
+	"DepotID" "DEPOT_ID_MACOS"
+	"ContentRoot" "./content/macos/"
+	"FileMapping"
+	{
+		"LocalPath" "*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+}

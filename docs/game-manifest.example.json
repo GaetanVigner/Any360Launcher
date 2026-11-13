@@ -1,0 +1,14 @@
+{
+  "id": "crackdown",
+  "title": "Crackdown",
+  "repo": "GaetanVigner/CrackdownRewrite",
+  "version": "0.4.2",
+  "executable": { "windows": "build/crackdown.exe", "linux": "build/crackdown" },
+  "workingDirectory": "build",
+  "arguments": ["--any360_gpu=true"],
+  "achievementsTotal": 50,
+  "options": [{ "key": "fpsLimit", "argument": "--crackdown_frame_rate={value}" }],
+  "cover": "art/cover.png",
+  "hero": "art/hero.jpg",
+  "saves": "build/user_data/saves"
+}

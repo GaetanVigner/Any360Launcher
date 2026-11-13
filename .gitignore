@@ -1,0 +1,32 @@
+# Dependencies and tool caches
+node_modules/
+.vs/
+.vscode/
+.idea/
+.graph-indexer/
+*.user
+*.tsbuildinfo
+# The npm workspace has one lockfile, at the root.
+app/**/package-lock.json
+design-system/package-lock.json
+
+# .NET / Rust build output
+**/bin/
+**/obj/
+**/target/
+
+# Generated web output
+design-system/dist-showcase/
+app/Any360Launcher.App/wwwroot/
+app/plugins/*/client/dist/
+
+# Editions: NativeAOT publish folders and the Tauri shells' generated files
+app/publish/
+app/editions/*/shell/gen/
+
+# Local launcher data used by the dev host's second profile
+app/.dev-data/
+
+# Steam uploads (tools/steam/README.md)
+tools/steam/content/
+tools/steam/output/

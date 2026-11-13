@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "Édition Standalone (NativeAOT + Tauri)": {
+      "commandName": "Executable",
+      "executablePath": "powershell.exe",
+      "commandLineArgs": "-NoProfile -ExecutionPolicy Bypass -File \"$(ProjectDir)..\\..\\run-edition.ps1\" -Edition Standalone -Log",
+      "workingDirectory": "$(ProjectDir)..\\.."
+    }
+  }
+}

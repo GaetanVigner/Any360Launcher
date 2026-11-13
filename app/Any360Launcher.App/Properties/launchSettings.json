@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "Launcher (dev, tous les modules)": {
+      "commandName": "Project",
+      "workingDirectory": "$(TargetDir)"
+    },
+    "Launcher (dev, données isolées)": {
+      "commandName": "Project",
+      "workingDirectory": "$(TargetDir)",
+      "environmentVariables": {
+        "ANY360_LAUNCHER_DATA": "$(ProjectDir)..\\.dev-data"
+      }
+    }
+  }
+}

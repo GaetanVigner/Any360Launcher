@@ -1,0 +1,12 @@
+"DepotBuild"
+{
+	// content/linux = the CI artifact steam-depot-<rid> (shell + NativeAOT library, unpacked).
+	"DepotID" "DEPOT_ID_LINUX"
+	"ContentRoot" "./content/linux/"
+	"FileMapping"
+	{
+		"LocalPath" "*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+}

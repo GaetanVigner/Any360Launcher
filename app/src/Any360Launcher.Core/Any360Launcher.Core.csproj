@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+	  The launcher's core: what every edition has, even the one-game standalone
+	  launcher. Game manifests, launching a game with its options, the options
+	  store (global + per-game overrides), and the contracts modules implement
+	  to add everything else (more game sources, playtime, saves, …).
+
+	  Modules reference this project with Private="false": in the dynamic host
+	  the app's copy (Default context) is the one they bind to; in a NativeAOT
+	  edition it is simply compiled in.
+	-->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsAotCompatible>true</IsAotCompatible>
+		<RootNamespace>Any360Launcher.Core</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="NetVue.Engine" Version="0.1.1" />
+	</ItemGroup>
+
+</Project>

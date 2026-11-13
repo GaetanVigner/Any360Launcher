@@ -1,0 +1,7 @@
+{
+  "name": "Steam",
+  "defaults": {
+    "savesSyncFolder": "{data}/steam-cloud",
+    "bigPictureOnTv": "true"
+  }
+}

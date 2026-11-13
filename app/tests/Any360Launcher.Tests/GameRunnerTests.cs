@@ -1,0 +1,145 @@
+using System.Collections.Concurrent;
+using Any360Launcher.Core;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Any360Launcher.Tests;
+
+public sealed class GameRunnerTests
+{
+    private sealed class ListSource(params GameManifest[] games) : IGameSource
+    {
+        public IEnumerable<GameManifest> Load() => games;
+    }
+
+    private sealed class FailingSource : IGameSource
+    {
+        public IEnumerable<GameManifest> Load() => throw new IOException("drive gone");
+    }
+
+    private sealed class Recorder : ISessionObserver
+    {
+        public readonly ConcurrentQueue<string> Events = new();
+        public readonly TaskCompletionSource<TimeSpan> Finished = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public void Started(GameManifest game) => Events.Enqueue("start:" + game.Id);
+
+        public void Ended(GameManifest game, TimeSpan duration)
+        {
+            Events.Enqueue("end:" + game.Id);
+            Finished.TrySetResult(duration);
+        }
+    }
+
+    private sealed class Details : IGameDetails
+    {
+        public void Describe(GameManifest game, IDictionary<string, object?> view) => view["extra"] = game.Id.Length;
+    }
+
+    private sealed class ThrowingDetails : IGameDetails
+    {
+        public void Describe(GameManifest game, IDictionary<string, object?> view) => throw new InvalidOperationException("boom");
+    }
+
+    private static (GameRunner Runner, OptionsStore Options) Create(Action<ServiceCollection> configure)
+    {
+        File.Delete(LauncherPaths.OptionsFile);
+        var services = new ServiceCollection();
+        configure(services);
+        var options = new OptionsStore();
+        return (new GameRunner(services.BuildServiceProvider(), options), options);
+    }
+
+    private static GameManifest QuickGame(string id = "quick", ManifestOption[]? options = null)
+    {
+        var (exe, args) = TestEnvironment.QuickExit;
+        return TestEnvironment.Manifest(id, "Quick", exe, args, options);
+    }
+
+    [Fact]
+    public void Games_merge_every_source_by_title_and_the_first_source_wins_an_id()
+    {
+        var (runner, _) = Create(s =>
+        {
+            s.AddSingleton<IGameSource>(new ListSource(TestEnvironment.Manifest("b", "Bravo"), TestEnvironment.Manifest("a", "Alpha")));
+            s.AddSingleton<IGameSource>(new FailingSource());
+            s.AddSingleton<IGameSource>(new ListSource(TestEnvironment.Manifest("a", "Alpha (copie)"), TestEnvironment.Manifest("c", "Charlie")));
+        });
+
+        var games = runner.Games();
+        Assert.Equal(["Alpha", "Bravo", "Charlie"], games.Select(g => g.Title));
+        Assert.Equal(games[0], runner.Find("A"));
+        Assert.Null(runner.Find("zzz"));
+    }
+
+    [Fact]
+    public void A_view_has_the_core_fields_then_what_modules_add_and_survives_a_failing_module()
+    {
+        var installed = QuickGame("ok");
+        var missing = TestEnvironment.Manifest("gone", "Gone", Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid() + ".exe"));
+        var (runner, _) = Create(s =>
+        {
+            s.AddSingleton<IGameSource>(new ListSource(installed, missing));
+            s.AddSingleton<IGameDetails>(new ThrowingDetails());
+            s.AddSingleton<IGameDetails>(new Details());
+        });
+
+        var view = runner.View(installed);
+        Assert.Equal("installed", view["state"]);
+        Assert.Equal(2, view["extra"]);
+        Assert.Equal("not-installed", runner.View(missing)["state"]);
+    }
+
+    [Fact]
+    public void Command_line_is_manifest_arguments_then_mapped_options_then_free_arguments()
+    {
+        var game = TestEnvironment.Manifest("g", "G", "g.exe", ["--base"], [new ManifestOption("fpsLimit", "--fps={value}")]);
+        var (runner, options) = Create(s => s.AddSingleton<IGameSource>(new ListSource(game)));
+        options.Set("g", "launchArguments", "--a  --b=1 ");
+
+        Assert.Equal(["--base", "--fps=60", "--a", "--b=1"], runner.ArgumentsFor(game));
+    }
+
+    [Fact]
+    public void Launch_refuses_unknown_games_and_missing_executables()
+    {
+        var missing = TestEnvironment.Manifest("gone", "Gone", Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid() + ".exe"));
+        var (runner, _) = Create(s => s.AddSingleton<IGameSource>(new ListSource(missing)));
+
+        Assert.StartsWith("Jeu inconnu", runner.Launch("nope"));
+        Assert.StartsWith("Exécutable introuvable", runner.Launch("gone"));
+    }
+
+    [Fact]
+    public async Task Launch_starts_the_process_and_observers_hear_start_and_end()
+    {
+        var recorder = new Recorder();
+        var game = QuickGame();
+        var (runner, _) = Create(s =>
+        {
+            s.AddSingleton<IGameSource>(new ListSource(game));
+            s.AddSingleton<ISessionObserver>(recorder);
+        });
+
+        Assert.Null(runner.Launch(game.Id));
+        var duration = await recorder.Finished.Task.WaitAsync(TimeSpan.FromSeconds(20));
+
+        Assert.True(duration >= TimeSpan.Zero);
+        Assert.Equal(["start:quick", "end:quick"], recorder.Events);
+        Assert.False(runner.IsRunning(game.Id));
+    }
+
+    [Fact]
+    public void A_running_game_cannot_be_launched_twice()
+    {
+        // A shell that waits a few seconds, so the second launch finds it running.
+        var (exe, _) = TestEnvironment.QuickExit;
+        string[] wait = OperatingSystem.IsWindows() ? ["/c", "ping -n 4 127.0.0.1 >nul"] : ["-c", "sleep 3"];
+        var game = TestEnvironment.Manifest("slow", "Slow", exe, wait);
+        var (runner, _) = Create(s => s.AddSingleton<IGameSource>(new ListSource(game)));
+
+        Assert.Null(runner.Launch("slow"));
+        Assert.True(runner.IsRunning("slow"));
+        Assert.Equal("running", runner.View(game)["state"]);
+        Assert.Equal("Le jeu est déjà lancé.", runner.Launch("slow"));
+    }
+}

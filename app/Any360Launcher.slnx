@@ -1,0 +1,50 @@
+<Solution>
+  <!--
+    Start-up projects:
+      Any360Launcher.App            the dev host (Photino): every module, loaded at run time,
+                                    API on http://localhost:8000. F5 here for day-to-day work.
+      editions/Open, Standalone, Steam   F5 runs run-edition.ps1: NativeAOT publish + Tauri shell,
+                                    started as it ships.
+    The npm workspace (repo root) must be installed once: npm install.
+  -->
+  <Folder Name="/core/">
+    <Project Path="src/Any360Launcher.Core/Any360Launcher.Core.csproj" />
+    <Project Path="Any360Launcher.Client/Any360Launcher.Client.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/modules/">
+    <Project Path="plugins/Library/Library.csproj" />
+    <Project Path="plugins/Playtime/Playtime.csproj" />
+    <Project Path="plugins/GitHubUpdates/GitHubUpdates.csproj" />
+    <Project Path="plugins/BigPicture/BigPicture.csproj" />
+    <Project Path="plugins/Saves/Saves.csproj" />
+  </Folder>
+  <Folder Name="/editions/">
+    <Project Path="editions/Open/Any360Launcher.Open.csproj" />
+    <Project Path="editions/Standalone/Any360Launcher.Standalone.csproj" />
+    <Project Path="editions/Steam/Any360Launcher.Steam.csproj" />
+    <File Path="editions/Steam/edition.json" />
+    <File Path="run-edition.ps1" />
+    <File Path="editions/Open/shell/tauri.conf.json" />
+    <File Path="editions/Open/shell/src/main.rs" />
+    <File Path="editions/Standalone/shell/tauri.conf.json" />
+    <File Path="editions/Standalone/games/crackdown.json" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Any360Launcher.Tests/Any360Launcher.Tests.csproj" />
+  </Folder>
+  <Folder Name="/ci/">
+    <File Path="../.github/workflows/ci.yml" />
+    <File Path="../tools/ci/use-github-packages.mjs" />
+    <File Path="../tools/steam/README.md" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="../docs/ARCHITECTURE.md" />
+    <File Path="../docs/ROADMAP.md" />
+    <File Path="../docs/game-manifest.example.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="Any360Launcher.App/Any360Launcher.App.csproj" />
+</Solution>

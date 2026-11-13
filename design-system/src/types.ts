@@ -1,0 +1,60 @@
+/** What the components display. Shapes follow docs/ROADMAP.md; the launcher's API will return these. */
+
+export type InstallState = 'installed' | 'update-available' | 'not-installed' | 'running'
+
+export interface Game {
+  id: string
+  title: string
+  /** Portrait cover (2:3). Optional: a generated cover is drawn when missing. */
+  coverUrl?: string
+  /** Wide header (≈ 3.4:1) for the game page / Big Picture hero. */
+  heroUrl?: string
+  state: InstallState
+  /**
+   * Fields below come from optional launcher modules (Playtime, Achievements…):
+   * absent when the module is not in the edition, and the components then
+   * show nothing for them.
+   */
+  /** Total playtime in minutes. */
+  playtimeMinutes?: number
+  lastPlayed?: string
+  achievements?: { unlocked: number; total: number }
+  repo?: string
+  version?: string
+  favorite?: boolean
+}
+
+export interface Achievement {
+  id: string
+  name: string
+  description: string
+  unlockedAt?: string
+  /** 0..1 for progress-based achievements still locked. */
+  progress?: number
+  hidden?: boolean
+}
+
+export interface Release {
+  version: string
+  date: string
+  title: string
+  notes: string[]
+  url?: string
+  current?: boolean
+}
+
+export interface KeyBinding {
+  action: string
+  gamepad: string
+  keyboard: string[]
+}
+
+export type SaveProviderId = 'local' | 'steam' | 'play-games' | 'game-center'
+
+export interface SaveProvider {
+  id: SaveProviderId
+  name: string
+  description: string
+  available: boolean
+  lastSync?: string
+}

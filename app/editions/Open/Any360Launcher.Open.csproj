@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+	  Any360 Launcher — Open: the open-source, local-only launcher. Library, playtime, GitHub update history, Big Picture; saves stay on this machine.
+
+	  An edition = the launcher core + a list of modules, compiled into one
+	  NativeAOT library for its Tauri shell (./shell). Nothing else differs.
+	    dotnet publish -c Release -r win-x64 -o ../../publish/Open
+	-->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<!-- Set here, not in package props: restore must see PublishAot. -->
+		<PublishAot>true</PublishAot>
+		<NativeLib>Shared</NativeLib>
+		<NetVueWebRoot>..\..\Any360Launcher.App\wwwroot</NetVueWebRoot>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="NetVue.Host.Tauri" Version="0.1.1" />
+		<ProjectReference Include="..\..\src\Any360Launcher.Core\Any360Launcher.Core.csproj" />
+		<!-- Keep the core's metadata: its responses (GameOptions, LaunchResult…)
+		     are records written by NetVueJson, which reads their properties by
+		     reflection under NativeAOT. Trimmed, they serialize as {}. -->
+		<TrimmerRootAssembly Include="Any360Launcher.Core" />
+		<!-- Modules return their own records to NetVueJson, read by reflection: keep their members. -->
+		<TrimmerRootAssembly Include="Library" />
+		<TrimmerRootAssembly Include="Playtime" />
+		<TrimmerRootAssembly Include="GitHubUpdates" />
+		<TrimmerRootAssembly Include="BigPicture" />
+		<TrimmerRootAssembly Include="Saves" />
+		<ProjectReference Include="..\..\Any360Launcher.Client\Any360Launcher.Client.esproj" ReferenceOutputAssembly="false" />
+		<Content Include="..\..\Any360Launcher.App\Window.json" Link="Window.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<NetVuePlugin Include="..\..\plugins\Library\Library.csproj" />
+		<NetVuePlugin Include="..\..\plugins\Playtime\Playtime.csproj" />
+		<NetVuePlugin Include="..\..\plugins\GitHubUpdates\GitHubUpdates.csproj" />
+		<NetVuePlugin Include="..\..\plugins\BigPicture\BigPicture.csproj" />
+		<NetVuePlugin Include="..\..\plugins\Saves\Saves.csproj" />
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,23 @@
+{
+  "id": "crackdown",
+  "title": "Crackdown",
+  "repo": "GaetanVigner/CrackdownRewrite",
+  "executable": {
+    "windows": "F:/Crackdown/crackdown-any360-sys/build-any360/crackdown.exe"
+  },
+  "arguments": [
+    "--game_data_root=F:/Crackdown/crackdown-any360-sys/game/assets",
+    "--user_data_root=F:/Crackdown/crackdown-any360-sys/build-any360/user_data",
+    "--crackdown_skip_launcher=true",
+    "--crackdown_skip_intro=true",
+    "--any360_gpu=true",
+    "--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio"
+  ],
+  "achievementsTotal": 50,
+  "options": [
+    {
+      "key": "fpsLimit",
+      "argument": "--crackdown_frame_rate={value}"
+    }
+  ]
+}

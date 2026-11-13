@@ -1,0 +1,131 @@
+using Microsoft.Extensions.DependencyInjection;
+using NetVue.Engine;
+
+namespace Any360Launcher.Core;
+
+public sealed record LaunchBody(string Id);
+
+public sealed record LaunchResult(bool Started, string? Error);
+
+public sealed record OptionChange(string? Game, string Key, string? Value);
+
+public sealed record GameOptions(Dictionary<string, string> Global, Dictionary<string, string> Overrides, List<string> Arguments);
+
+/// <summary>
+/// Wires the core into a NetVue app — the same two calls for every edition and
+/// both hosts (Photino for development, Tauri for releases):
+///
+/// <code>
+/// ConfigureServices = LauncherCore.AddServices,
+/// ConfigureRoutes   = LauncherCore.MapRoutes,
+/// </code>
+///
+/// Routes, under /api/launcher:
+///   GET  games                 every game (core fields + module fields)
+///   GET  environment           edition, OS, started by Steam, TV mode (Steam Deck / Big Picture)
+///   POST launch {id}
+///   GET  options?game=…        global values, the game's overrides, its command line
+///   POST options {game?, key, value}   value null = back to global / removed
+///   GET  art?id=…&amp;kind=cover|hero      a game's artwork file (see GameManifest.LocalImage)
+/// </summary>
+public static class LauncherCore
+{
+    public static void AddServices(IServiceCollection services, string contentRoot) =>
+        AddServices(services, () => contentRoot);
+
+    /// <summary>Same, with the app folder resolved when needed (see BundledGameSource).</summary>
+    public static void AddServices(IServiceCollection services, Func<string> contentRoot)
+    {
+        // Instances, not types: they must survive the host rebuilding its
+        // container after module composition (see GameRunner).
+        var edition = new Edition(contentRoot);
+        var options = new OptionsStore(() => edition.Defaults);
+        services.AddSingleton(edition);
+        services.AddSingleton(options);
+        services.AddSingleton<IGameSource>(new BundledGameSource(contentRoot));
+        services.AddSingleton(new GameRunnerHolder(options));
+    }
+
+    public static void MapRoutes(INetVueRouteBuilder routes, IServiceProvider services)
+    {
+        GameRunner Runner() => services.GetRequiredService<GameRunnerHolder>().For(services);
+
+        routes.MapGet("/api/launcher/games", _ =>
+        {
+            var runner = Runner();
+            return runner.Games().Select(runner.View).ToList();
+        });
+
+        routes.MapGet("/api/launcher/environment", _ =>
+            EnvironmentProbe.Describe(services.GetRequiredService<Edition>()));
+
+        routes.MapPost("/api/launcher/launch", request =>
+        {
+            var body = request.ReadJson<LaunchBody>();
+            if (body is null || string.IsNullOrWhiteSpace(body.Id))
+            {
+                return new LaunchResult(false, "Requête invalide : id manquant.");
+            }
+
+            var error = Runner().Launch(body.Id);
+            return new LaunchResult(error is null, error);
+        });
+
+        routes.Map("GET", "/api/launcher/art", request =>
+        {
+            var game = Runner().Find(request.Query.GetValueOrDefault("id") ?? "");
+            var path = game?.LocalImage(request.Query.GetValueOrDefault("kind") ?? "");
+            if (path is null)
+            {
+                return Task.FromResult(NetVueResponse.NotFound());
+            }
+
+            return Task.FromResult(new NetVueResponse
+            {
+                ContentType = GameManifest.ImageTypes[Path.GetExtension(path)],
+                Body = File.ReadAllBytes(path),
+                // The URL carries the file's date (v=…), so a changed image gets a new URL.
+                Headers = new Dictionary<string, string> { ["Cache-Control"] = "max-age=31536000, immutable" },
+            });
+        });
+
+        routes.MapGet("/api/launcher/options", request =>
+        {
+            var store = services.GetRequiredService<OptionsStore>();
+            var snapshot = store.Snapshot();
+            var gameId = request.Query.GetValueOrDefault("game");
+            var game = gameId is null ? null : Runner().Find(gameId);
+            return new GameOptions(
+                snapshot.Global,
+                gameId is not null && snapshot.Games.TryGetValue(gameId, out var overrides) ? overrides : [],
+                game is null ? [] : [.. Runner().ArgumentsFor(game)]);
+        });
+
+        routes.MapPost("/api/launcher/options", request =>
+        {
+            var change = request.ReadJson<OptionChange>();
+            if (change is null || string.IsNullOrWhiteSpace(change.Key))
+            {
+                return new LaunchResult(false, "Requête invalide : clé manquante.");
+            }
+
+            services.GetRequiredService<OptionsStore>().Set(change.Game, change.Key, change.Value);
+            return new LaunchResult(true, null);
+        });
+    }
+
+    /// <summary>
+    /// Holds the single GameRunner across container rebuilds: created on first
+    /// use with the swappable provider, so it resolves modules' sources and
+    /// observers from whichever container is current.
+    /// </summary>
+    public sealed class GameRunnerHolder(OptionsStore options)
+    {
+        private GameRunner? _runner;
+
+        /// <summary>The runner, once the routes exist; modules read it from here (see GitHubUpdates).</summary>
+        public GameRunner? Runner => _runner;
+
+        public GameRunner For(IServiceProvider services) => _runner ??= new GameRunner(services, options);
+    }
+}

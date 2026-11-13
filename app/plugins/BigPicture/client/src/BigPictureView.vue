@@ -1,0 +1,162 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { Clock, LogOut, Play, Settings, SlidersHorizontal, Trophy } from 'lucide-vue-next'
+import {
+  ButtonHints, GameCover, GameShelf, formatPlaytime, useGamepad, useSpatialNav, type Game,
+} from '@any360/ui'
+import { games, launch, openOptions } from '@any360/launcher'
+
+/**
+ * Big Picture: the same games for a TV or a Steam Deck, made for a
+ * controller. Focus starts on a game card in the middle of the screen
+ * (the last game played, else the first), the D-pad moves from card to card
+ * (rows left/right, shelves and the hero up/down), and the selected card is
+ * outlined, enlarged and lit. The hero always shows the selected game; A on a
+ * card brings focus to its Play button, X opens that game's settings, Start
+ * the launcher's settings, B goes back (closing a window first).
+ *
+ * The whole UI scales up through the root font size while this screen is
+ * shown (every daisyUI/Tailwind size is in rem).
+ */
+const router = useRouter()
+const root = ref<HTMLElement | null>(null)
+const playButton = ref<HTMLButtonElement | null>(null)
+const exit = () => router.push('/')
+
+const selectedId = ref<string | undefined>()
+const placeholder: Game = { id: 'none', title: 'Aucun jeu', state: 'not-installed' }
+const recent = computed(() => games.value.filter(g => g.lastPlayed))
+// By id, so the hero follows library refreshes (a game starting, its playtime).
+const selected = computed(() =>
+  games.value.find(g => g.id === selectedId.value) ?? recent.value[0] ?? games.value[0] ?? placeholder)
+
+const { move, back } = useSpatialNav(root, { onBack: exit, start: () => startCard() })
+const gameSettings = () => selected.value !== placeholder && openOptions(selected.value)
+const { connected } = useGamepad({ move, back, secondary: gameSettings, menu: () => openOptions() })
+
+/** Moving onto a card selects its game. */
+function onFocusIn(event: FocusEvent) {
+  const id = (event.target as HTMLElement).closest<HTMLElement>('[data-game-id]')?.dataset.gameId
+  if (id) {
+    selectedId.value = id
+  }
+}
+
+/** A on a card: the hero is that game; its Play button takes the focus. */
+async function choose(game: Game) {
+  selectedId.value = game.id
+  await nextTick()
+  playButton.value?.focus()
+}
+
+/** The card focus starts on: the selected game in the first shelf. */
+function startCard(): HTMLElement | null | undefined {
+  return root.value?.querySelector<HTMLElement>(`[data-shelf] [data-game-id="${CSS.escape(selected.value.id)}"]`)
+    ?? root.value?.querySelector<HTMLElement>('[data-shelf] [data-game-id]')
+}
+
+function focusStart() {
+  const card = startCard()
+  card?.focus()
+  card?.scrollIntoView({ block: 'nearest', inline: 'center' })
+}
+
+/** Until the player moves, follow the game list as it loads: focus the start card once it exists. */
+function focusStartIfIdle() {
+  if (!root.value?.contains(document.activeElement)) {
+    focusStart()
+  }
+}
+
+const time = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+const clock = ref(time())
+const tick = window.setInterval(() => (clock.value = time()), 15000)
+
+onMounted(async () => {
+  document.documentElement.classList.add('text-[20px]', 'any360-tv')
+  await nextTick()
+  focusStart()
+})
+// The list may arrive after the screen (opening Big Picture at start-up).
+watch(() => games.value.length, async () => {
+  await nextTick()
+  focusStartIfIdle()
+})
+onBeforeUnmount(() => {
+  document.documentElement.classList.remove('text-[20px]', 'any360-tv')
+  window.clearInterval(tick)
+})
+
+defineExpose({ selected, focusStart })
+</script>
+
+<template>
+  <div ref="root" class="flex h-screen flex-col bg-base-100" @focusin="onFocusIn">
+    <header class="flex items-center gap-4 px-10 py-3">
+      <span class="font-display text-2xl font-semibold tracking-tight">Any<span class="text-primary">360</span></span>
+      <span class="badge ml-4" :class="connected ? 'badge-success badge-soft' : 'badge-ghost'">
+        {{ connected ? 'Manette connectée' : 'Clavier : flèches, Entrée, Échap' }}
+      </span>
+      <div class="ml-auto flex items-center gap-2">
+        <span class="mr-4 text-sm text-base-content/70">{{ clock }}</span>
+        <button type="button" data-nav class="btn btn-ghost gap-2" @click="openOptions()">
+          <Settings class="size-5" aria-hidden="true" /> Réglages
+        </button>
+        <button type="button" data-nav class="btn btn-ghost gap-2" @click="exit">
+          <LogOut class="size-5" aria-hidden="true" /> Bureau
+        </button>
+      </div>
+    </header>
+
+    <section class="relative mx-10 overflow-hidden rounded-box">
+      <div class="h-[11rem] w-full">
+        <GameCover :id="selected.id" :title="selected.title" :src="selected.heroUrl" variant="hero" />
+      </div>
+      <div class="absolute inset-0 flex flex-col justify-end gap-2 bg-linear-to-r from-base-300/90 via-base-300/40 to-transparent px-8 py-5">
+        <h1 class="font-display text-3xl font-bold text-white">{{ selected.title }}</h1>
+        <div class="flex items-center gap-6 text-sm text-base-content/80">
+          <span v-if="selected.playtimeMinutes !== undefined" class="flex items-center gap-2"><Clock class="size-4" /> {{ formatPlaytime(selected.playtimeMinutes) }}</span>
+          <span v-if="selected.achievements" class="flex items-center gap-2"><Trophy class="size-4" /> {{ selected.achievements.unlocked }}/{{ selected.achievements.total }}</span>
+        </div>
+        <div class="flex gap-3">
+          <button
+            ref="playButton"
+            type="button"
+            data-nav
+            class="btn btn-primary btn-lg gap-2"
+            :disabled="selected.state !== 'installed'"
+            @click="launch(selected)"
+          >
+            <Play class="size-5" aria-hidden="true" /> {{ selected.state === 'running' ? 'En cours' : 'Jouer' }}
+          </button>
+          <button
+            type="button"
+            data-nav
+            class="btn btn-lg gap-2"
+            :disabled="selected === placeholder"
+            @click="gameSettings"
+          >
+            <SlidersHorizontal class="size-5" aria-hidden="true" /> Réglages du jeu
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="flex flex-1 scroll-pt-14 flex-col gap-6 overflow-y-auto px-10 py-2">
+      <div v-if="recent.length" data-shelf>
+        <GameShelf title="Reprendre" :games="recent" size="lg" tv @open="choose" />
+      </div>
+      <div :data-shelf="recent.length ? undefined : ''">
+        <GameShelf title="Bibliothèque" :games="games" size="lg" tv @open="choose" />
+      </div>
+    </div>
+
+    <ButtonHints :hints="[
+      { button: 'A', label: 'Sélectionner' },
+      { button: 'X', label: 'Réglages du jeu' },
+      { button: 'Start', label: 'Réglages' },
+      { button: 'B', label: 'Retour' },
+    ]" />
+  </div>
+</template>

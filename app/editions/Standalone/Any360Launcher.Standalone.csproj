@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+	  Any360 Launcher — Standalone: one game, nothing else. The core alone (its page, Jouer, options) with the game manifest in games/ bundled next to it. For someone who wants just that game.
+
+	  An edition = the launcher core + a list of modules, compiled into one
+	  NativeAOT library for its Tauri shell (./shell). Nothing else differs.
+	    dotnet publish -c Release -r win-x64 -o ../../publish/Standalone
+	-->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<!-- Set here, not in package props: restore must see PublishAot. -->
+		<PublishAot>true</PublishAot>
+		<NativeLib>Shared</NativeLib>
+		<NetVueWebRoot>..\..\Any360Launcher.App\wwwroot</NetVueWebRoot>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="NetVue.Host.Tauri" Version="0.1.1" />
+		<ProjectReference Include="..\..\src\Any360Launcher.Core\Any360Launcher.Core.csproj" />
+		<!-- Keep the core's metadata: its responses (GameOptions, LaunchResult…)
+		     are records written by NetVueJson, which reads their properties by
+		     reflection under NativeAOT. Trimmed, they serialize as {}. -->
+		<TrimmerRootAssembly Include="Any360Launcher.Core" />
+		<ProjectReference Include="..\..\Any360Launcher.Client\Any360Launcher.Client.esproj" ReferenceOutputAssembly="false" />
+		<Content Include="..\..\Any360Launcher.App\Window.json" Link="Window.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- No modules: the core only. -->
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The one game this launcher ships with. -->
+		<Content Include="games\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,23 @@
+bin/
+obj/
+node_modules/
+.vs/
+*.user
+
+# Generated at runtime by Any360Launcher.App / at build time by Any360Launcher.Client
+**/wwwroot/manifest.json
+**/wwwroot/plugins/
+**/wwwroot/assets/
+
+# Built plugin output (each plugin's bin/ and client/dist/ are build artifacts)
+plugins/*/bin/
+plugins/*/client/dist/
+plugins/*/client/node_modules/
+
+# Tauri flavour (--tauri)
+publish/
+Any360Launcher.Tauri/target/
+Any360Launcher.Tauri/gen/
+publish/
+editions/target/
+.dev-data/

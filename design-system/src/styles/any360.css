@@ -1,0 +1,88 @@
+/*
+  The Any360 theme — the ONLY place colours, radii, sizes and fonts are
+  defined. Components never hard-code a colour or write CSS of their own:
+  they use daisyUI component classes (btn, card, menu, tabs…) and Tailwind
+  utilities reading these tokens. Change the look here, and only here.
+
+  Direction: Steam's library/Big Picture conventions (dark blue-grey surfaces,
+  one strong colour for the main action, a bright focus ring), with the Any360
+  brand palette (brand/README.md §4): Prism violet for actions, Flux cyan for
+  focus. Deliberately not Steam's blue and not green, so the launcher never
+  reads as a Steam skin nor borrows a console maker's colour.
+*/
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/sora";
+
+/* Scan the design system's own components, wherever the app's root is. */
+@source "..";
+
+/* daisyUI with no built-in themes: one theme, ours. */
+@plugin "daisyui" {
+  themes: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "any360";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+
+  /* Surfaces: 300 = title/nav bar, 200 = sidebars and panels, 100 = page. */
+  --color-base-100: #1a2230;
+  --color-base-200: #141a24;
+  --color-base-300: #0e131b;
+  --color-base-content: #c9d4e0;
+
+  /* Prism violet — the main action (Jouer, Installer), active states, progress. */
+  --color-primary: #8b7bff;
+  --color-primary-content: #0d0b1f;
+
+  /* Quiet blue-grey for secondary buttons and chips. */
+  --color-secondary: #2c3b52;
+  --color-secondary-content: #dbe5f0;
+
+  /* Flux cyan — the focus ring (10:1 on the page, readable from a couch). */
+  --color-accent: #5ed6ea;
+  --color-accent-content: #06222a;
+
+  --color-neutral: #243044;
+  --color-neutral-content: #c9d4e0;
+
+  --color-info: #5ed6ea;
+  --color-info-content: #06222a;
+  --color-success: #4fbf5f;
+  --color-success-content: #05170a;
+  /* Ember — warnings, and achievement unlocks. */
+  --color-warning: #ffa24c;
+  --color-warning-content: #2a1402;
+  --color-error: #e5534b;
+  --color-error-content: #1f0605;
+
+  /* Squarer than daisyUI's defaults, like Steam. */
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.375rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Large headings and Big Picture titles (the wordmark's family). */
+  --font-display: "Sora Variable", "Inter Variable", ui-sans-serif, sans-serif;
+}
+
+/*
+ * TV mode (Big Picture, html.any360-tv): focus is moved by a controller, i.e.
+ * programmatically, which browsers may not mark :focus-visible. Every focus
+ * stop then shows plain :focus, in the accent colour, including inside the
+ * options window. Game cards draw their own (enlarged, outlined) state.
+ */
+.any360-tv :where([data-nav]:not([data-game-id])):focus {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Any360 Pistes v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Sora:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0f141c; --s1:#141a24; --line:#243044; --text:#c9d4e0; --muted:#8a9ab0; --green:#6BBE2D; --blue:#1F8FE5; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 Inter, system-ui, sans-serif; }
+  main { max-width:1120px; margin:0 auto; padding:48px 16px 96px; }
+  h1,h2 { font-family:Sora, Inter, sans-serif; color:#e6edf5; letter-spacing:-.01em; }
+  h1 { font-size:32px; margin:0 0 6px; } h2 { font-size:21px; margin:0 0 4px; }
+  .lead { color:var(--muted); max-width:72ch; margin:0 0 8px; }
+  .card { background:var(--s1); border:1px solid var(--line); border-radius:16px; padding:28px; margin-top:28px; }
+  .risk { display:inline-block; font-size:12px; font-weight:600; padding:2px 10px; border-radius:99px; margin-left:8px; vertical-align:3px; }
+  .r-hi { background:#ff6b6b22; color:#ff9b9b; } .r-mid { background:#ffa24c22; color:#ffc08a; } .r-lo { background:#6bbe2d22; color:#a6e35a; }
+  .stage { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px; }
+  .bgd, .bgl { border-radius:12px; padding:24px; display:flex; align-items:flex-end; gap:24px; flex-wrap:wrap; }
+  .bgd { background:#171a21; } .bgl { background:#fff; }
+  .wm { display:flex; align-items:center; gap:14px; font:700 40px Sora, sans-serif; letter-spacing:-.01em; color:#e6edf5; width:100%; }
+  .bgl .wm { color:#141a24; }
+  .wm img { height:56px; } .wm b { color:var(--green); font-weight:700; } .bgl .wm b { color:#2F7D16; }
+  .tile { width:72px; height:72px; border-radius:16px; background:linear-gradient(#26314a,#121822); display:grid; place-items:center; }
+  .tile img { width:52px; }
+  .sz { text-align:center; font-size:11px; color:var(--muted); } .sz img { display:block; margin:0 auto 6px; }
+  ul { margin:14px 0 0; padding-left:20px; } li { margin:4px 0; }
+  @media (max-width:760px){ .stage{ grid-template-columns:1fr; } .wm{ font-size:30px; } .wm img{ height:42px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pistes v2: « A » + clin d'œil 360</h1>
+  <p class="lead">Les trois gardent le A de <b>Any</b>, en vert lime <code>#6BBE2D</code> et bleu <code>#1F8FE5</code>, pas le vert Xbox <code>#107C10</code>. Elles sont classées de la plus proche de l'esprit Xbox 360 à la plus sûre juridiquement.</p>
+
+  <div class="card">
+    <h2>D1 · Orbe <span class="risk r-hi">risque élevé</span></h2>
+    <p class="lead">Une sphère dégradée du vert au bleu, tranchée par un A. C'est la plus nostalgique et la plus forte à 16 px. Mais une « sphère verte coupée par une lettre » reprend la structure même du logo Xbox : c'est ce qui déclenche le plus facilement une plainte.</p>
+    <div class="stage">
+      <div class="bgd"><div class="wm"><img src="directions/v2-d1-orbe.svg" alt="">Any<b>360</b></div>
+        <div class="tile"><img src="directions/v2-d1-orbe.svg" alt=""></div>
+        <div class="sz"><img src="directions/v2-d1-orbe.svg" width="64" alt="">64</div><div class="sz"><img src="directions/v2-d1-orbe.svg" width="32" alt="">32</div><div class="sz"><img src="directions/v2-d1-orbe.svg" width="16" alt="">16</div></div>
+      <div class="bgl"><div class="wm"><img src="directions/v2-d1-orbe.svg" alt="">Any<b>360</b></div>
+        <div class="sz"><img src="directions/v2-d1-orbe.svg" width="64" alt="">64</div><div class="sz"><img src="directions/v2-d1-orbe.svg" width="32" alt="">32</div><div class="sz"><img src="directions/v2-d1-orbe.svg" width="16" alt="">16</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>D2 · Anneau <span class="risk r-mid">risque modéré</span></h2>
+    <p class="lead">Un A argent dans un anneau en quatre quartiers, deux verts et deux bleus. Il rappelle l'anneau lumineux du bouton power de la 360, pas le logo lui-même. Il marche très bien comme tuile focalisée : l'anneau peut s'« allumer » au focus manette. Pour rester sûr, il faut éviter le dégradé chromé type 2005 et la sphère.</p>
+    <div class="stage">
+      <div class="bgd"><div class="wm"><img src="directions/v2-d2-anneau.svg" alt="">Any<b>360</b></div>
+        <div class="tile"><img src="directions/v2-d2-anneau.svg" alt=""></div>
+        <div class="sz"><img src="directions/v2-d2-anneau.svg" width="64" alt="">64</div><div class="sz"><img src="directions/v2-d2-anneau.svg" width="32" alt="">32</div><div class="sz"><img src="directions/v2-d2-anneau.svg" width="16" alt="">16</div></div>
+      <div class="bgl"><div class="wm"><img src="directions/v2-d2-anneau.svg" alt="">Any<b>360</b></div>
+        <div class="sz"><img src="directions/v2-d2-anneau.svg" width="64" alt="">64</div><div class="sz"><img src="directions/v2-d2-anneau.svg" width="32" alt="">32</div><div class="sz"><img src="directions/v2-d2-anneau.svg" width="16" alt="">16</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>D3 · Lames <span class="risk r-lo">risque faible</span></h2>
+    <p class="lead">Un X dont on a coupé les bras du haut, ce qui en fait un A : une lame verte et une lame bleue qui se croisent. L'idée, c'est le jeu 360 transformé en jeu « Any ». Le clin d'œil passe par le geste et les couleurs, sans sphère. C'est encore une esquisse : elle manque de corps à 32 px et serait à épaissir.</p>
+    <div class="stage">
+      <div class="bgd"><div class="wm"><img src="directions/v2-d3-lames.svg" alt="">Any<b>360</b></div>
+        <div class="tile"><img src="directions/v2-d3-lames.svg" alt=""></div>
+        <div class="sz"><img src="directions/v2-d3-lames.svg" width="64" alt="">64</div><div class="sz"><img src="directions/v2-d3-lames.svg" width="32" alt="">32</div><div class="sz"><img src="directions/v2-d3-lames.svg" width="16" alt="">16</div></div>
+      <div class="bgl"><div class="wm"><img src="directions/v2-d3-lames.svg" alt="">Any<b>360</b></div>
+        <div class="sz"><img src="directions/v2-d3-lames.svg" width="64" alt="">64</div><div class="sz"><img src="directions/v2-d3-lames.svg" width="32" alt="">32</div><div class="sz"><img src="directions/v2-d3-lames.svg" width="16" alt="">16</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Combinaisons possibles</h2>
+    <ul>
+      <li><b>D2 + D3</b> : le A en lames dans l'anneau en quartiers. C'est le plus « 360 » sans sphère.</li>
+      <li><b>D1 adoucie</b> : on garde l'orbe, mais aplatie (pas de reflet ni d'effet 3D), en bleu dominant avec un seul accent vert.</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>
