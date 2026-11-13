@@ -5,10 +5,11 @@ name: CI
 # and on demand (Actions › CI › Run workflow); a GitHub Release with every
 # installer for tags v*.
 #
-# One secret is needed: NETVUE_PACKAGES_TOKEN, a classic personal access token
-# with `repo` and `read:packages`. NetVue is a private repository: its NuGet and
-# npm packages are on GitHub Packages, and Cargo fetches the Tauri shell from
-# its git repository. A workflow's own GITHUB_TOKEN can read neither.
+# NetVue's NuGet and npm packages come from GitHub Packages, which needs a
+# token even for public packages: the workflow's own GITHUB_TOKEN reads them
+# (NetVue is public). Cargo fetches the Tauri shell from NetVue's public git
+# repository. An optional secret NETVUE_PACKAGES_TOKEN (classic PAT, repo +
+# read:packages) takes over if NetVue ever goes private again.
 
 on:
   push:
@@ -24,7 +25,13 @@ concurrency:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  NETVUE_TOKEN: ${{ secrets.NETVUE_PACKAGES_TOKEN }}
+  NETVUE_TOKEN: ${{ secrets.NETVUE_PACKAGES_TOKEN || github.token }}
+  NETVUE_PAT: ${{ secrets.NETVUE_PACKAGES_TOKEN }}
+
+# The workflow token reads NetVue's packages; the release job also writes a release.
+permissions:
+  contents: read
+  packages: read
 
 jobs:
   tests:
@@ -36,14 +43,6 @@ jobs:
         os: [windows-latest, ubuntu-latest]
     steps:
       - uses: actions/checkout@v4
-
-      - name: Check the NetVue token
-        shell: bash
-        run: |
-          if [ -z "$NETVUE_TOKEN" ]; then
-            echo "::error::Missing secret NETVUE_PACKAGES_TOKEN: a classic PAT with repo + read:packages (NetVue is private; its packages are on GitHub Packages)."
-            exit 1
-          fi
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -110,9 +109,10 @@ jobs:
       - name: NetVue packages from GitHub Packages
         run: node tools/ci/use-github-packages.mjs
 
-      - name: Cargo can fetch the private NetVue repository
+      - name: Cargo can fetch NetVue with the PAT, if NetVue is private
+        if: env.NETVUE_PAT != ''
         shell: bash
-        run: git config --global url."https://x-access-token:${NETVUE_TOKEN}@github.com/GaetanVigner/NetVue".insteadOf "https://github.com/GaetanVigner/NetVue"
+        run: git config --global url."https://x-access-token:${NETVUE_PAT}@github.com/GaetanVigner/NetVue".insteadOf "https://github.com/GaetanVigner/NetVue"
 
       - name: npm install
         run: npm install --no-audit --no-fund

@@ -62,6 +62,6 @@ describe('use-github-packages', () => {
   })
 
   it('refuses to run without a token, saying which secret to add', () => {
-    expect(() => apply(tmpdir(), { token: '', user: 'bot' })).toThrow(/NETVUE_PACKAGES_TOKEN/)
+    expect(() => apply(tmpdir(), { token: '', user: 'bot' })).toThrow(/GITHUB_TOKEN/)
   })
 })

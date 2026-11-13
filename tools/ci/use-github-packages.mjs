@@ -18,8 +18,8 @@
  *     The version stays pinned by the lock; npm fetches it from the registry.
  *
  * Usage: NETVUE_TOKEN=… node tools/ci/use-github-packages.mjs [repoRoot]
- * The token needs read:packages (and repo, for Cargo's git dependency, which
- * the workflow configures separately).
+ * The token needs to read packages: the workflow's GITHUB_TOKEN does, NetVue
+ * being public.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -79,7 +79,7 @@ export function unpinNetVueTarballs(lock) {
 
 export function apply(root, { token, user }) {
   if (!token) {
-    throw new Error('NETVUE_TOKEN is empty: add the NETVUE_PACKAGES_TOKEN secret (a PAT with read:packages and repo).')
+    throw new Error('NETVUE_TOKEN is empty: GitHub Packages needs a token even for public packages (the workflow passes GITHUB_TOKEN, or the NETVUE_PACKAGES_TOKEN secret).')
   }
 
   writeFileSync(join(root, 'nuget.config'), nugetConfig(user, token))

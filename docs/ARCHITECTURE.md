@@ -139,9 +139,9 @@ une release GitHub pour chaque tag `v*`.
 
 En local, les paquets NetVue viennent du flux local et de Verdaccio ; en CI,
 `tools/ci/use-github-packages.mjs` bascule vers GitHub Packages (où la CI de
-NetVue les publie) et Cargo prend `netvue-shell` dans le dépôt NetVue. Il faut
-un secret **`NETVUE_PACKAGES_TOKEN`** (PAT classique `repo` + `read:packages`) :
-NetVue est privé. Pour compiler le shell contre un NetVue local, définir
+NetVue les publie) et Cargo prend `netvue-shell` dans le dépôt NetVue, public :
+le jeton du workflow suffit. Un secret `NETVUE_PACKAGES_TOKEN` (PAT classique
+`repo` + `read:packages`) prend le relais si NetVue redevient privé. Pour compiler le shell contre un NetVue local, définir
 `NETVUE_ROOT` (par exemple `F:\NetVue`) avant `run-edition.ps1`.
 
 ## Bibliothèque (module Library)
