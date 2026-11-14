@@ -21,6 +21,9 @@ avec le module Library, `%APPDATA%\Any360Launcher\library`, les dossiers
 ajoutés depuis « Ajouter un jeu » (chacun contenant un `any360.game.json`,
 enregistrés dans `library.json`) et `ANY360_LIBRARY`. Un manifeste peut
 donner ses jaquettes (`cover`, `hero`) : images à côté de lui ou URL https.
+Les jeux Any360 ont un dossier standard par titre, à ajouter une fois :
+`%LOCALAPPDATA%\Any360	itles` (format et outil de jaquettes : `docs/TITLE_BUNDLE.md`
+d'Any360).
 
 ## Tests
 
