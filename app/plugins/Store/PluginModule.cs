@@ -60,7 +60,14 @@ public sealed class StoreService(CatalogClient catalog, Installer installer, Job
         _last = file;
 
         // Covers and banners into the bundles: a few small files, in parallel, at most a few seconds.
-        var art = Task.WhenAll(file.Titles.Select(t => StoreArt.SyncAsync(t, catalog)));
+        var art = Task.WhenAll(file.Titles.Select(async t =>
+        {
+            // New artwork for a game already installed: its manifest points to it.
+            if (await StoreArt.SyncAsync(t, catalog) > 0)
+            {
+                Installer.WriteManifestIfReady(t);
+            }
+        }));
         await Task.WhenAny(art, Task.Delay(TimeSpan.FromSeconds(8)));
 
         return new StoreCatalogView(

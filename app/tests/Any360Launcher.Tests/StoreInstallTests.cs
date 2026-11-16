@@ -309,6 +309,16 @@ public sealed class InstallerTests
         Assert.Equal($"--game_data_root={paths.Game}", m.GetProperty("arguments")[0].GetString());
         Assert.Equal("v1.0", m.GetProperty("version").GetString());
         Assert.Equal(2, m.GetProperty("achievementsTotal").GetInt32());
+        Assert.False(m.TryGetProperty("cover", out _)); // no artwork yet
+
+        // Artwork arriving later is picked up by the manifest.
+        Directory.CreateDirectory(Path.Combine(paths.Bundle, "art"));
+        File.WriteAllBytes(Path.Combine(paths.Bundle, "art", "cover.jpg"), [1]);
+        Assert.True(Installer.WriteManifestIfReady(title));
+        using (var again = JsonDocument.Parse(File.ReadAllText(paths.Manifest)))
+        {
+            Assert.Equal("art/cover.jpg", again.RootElement.GetProperty("cover").GetString());
+        }
         Assert.Equal("4D5307DC", m.GetProperty("titleId").GetString());
 
         // The library finds it without any folder added.

@@ -52,5 +52,11 @@ $exePath = Get-ChildItem $out -Filter "$crate*" | Where-Object { $_.Extension -i
 if (-not $exePath) { throw "No built shell in $out - run without -NoBuild first." }
 
 if ($Log) { $env:NETVUE_LOG = '1' }
+# The store reads the catalog and releases on GitHub. With the GitHub CLI logged in, its token is passed to
+# the launcher (this process only): more requests an hour, and repositories a public request cannot see.
+if (-not $env:ANY360_GITHUB_TOKEN -and (Get-Command gh -ErrorAction SilentlyContinue)) {
+    $token = (& gh auth token 2>$null)
+    if ($LASTEXITCODE -eq 0 -and $token) { $env:ANY360_GITHUB_TOKEN = $token.Trim() }
+}
 Write-Host "== $($exePath.FullName)" -ForegroundColor Cyan
 & $exePath.FullName
