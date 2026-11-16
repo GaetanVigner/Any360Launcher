@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { FolderOpen, Plus } from 'lucide-vue-next'
+import { FolderOpen, Plus, Store } from 'lucide-vue-next'
 import { GameCapsule, GameShelf, LibrarySidebar, type Game } from '@any360/ui'
-import { games, status } from '@any360/launcher'
+import { games, sections, status } from '@any360/launcher'
 import AddGameDialog from './AddGameDialog.vue'
 
 /** The library home: list + search on the left, "Récents" and the full grid. */
 const router = useRouter()
 const query = ref('')
 const adding = ref(false)
+// The Store module, when the edition has it, is where games come from.
+const store = computed(() => sections.find(s => s.id === 'store'))
 
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase()
@@ -40,9 +42,14 @@ const open = (game: Game) => router.push({ name: 'game', params: { id: game.id }
               Ajoutez le dossier d’un jeu Any360 : le launcher lit son manifeste
               <code class="text-primary">any360.game.json</code>.
             </p>
-            <button type="button" class="btn btn-primary mt-6 gap-2" data-nav @click="adding = true">
-              <Plus class="size-4" aria-hidden="true" /> Ajouter un jeu
-            </button>
+            <div class="mt-6 flex flex-wrap justify-center gap-2">
+              <button v-if="store" type="button" class="btn btn-primary gap-2" data-nav @click="router.push(store.to)">
+                <Store class="size-4" aria-hidden="true" /> Parcourir le magasin
+              </button>
+              <button type="button" class="btn gap-2" :class="store ? '' : 'btn-primary'" data-nav @click="adding = true">
+                <Plus class="size-4" aria-hidden="true" /> Ajouter un jeu
+              </button>
+            </div>
           </div>
         </div>
       </div>

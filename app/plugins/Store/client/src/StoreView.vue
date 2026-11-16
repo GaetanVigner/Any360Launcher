@@ -1,0 +1,154 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { Disc3, Download, ExternalLink, Play, X } from 'lucide-vue-next'
+import { GameCover } from '@any360/ui'
+import { notify, refresh } from '@any360/launcher'
+import {
+  activate, cancel, getCatalog, getJobs, install, jobPercent, jobText, pickDisc, stateLabel,
+  type Job, type StoreCatalog, type StoreTitle,
+} from './store'
+
+/**
+ * The store: every Any360 port of the catalog. A title goes through two
+ * steps, both from here: download the port (its latest GitHub release),
+ * then activate it with the player's own disc (.iso or extracted folder),
+ * which the launcher checks and copies. Then it is in the library.
+ */
+const router = useRouter()
+const catalog = ref<StoreCatalog | null>(null)
+const loading = ref(true)
+const jobs = ref<Record<string, Job>>({})
+let timer: number | undefined
+
+async function load() {
+  try {
+    catalog.value = await getCatalog()
+    jobs.value = Object.fromEntries(catalog.value.titles.filter(t => t.job).map(t => [t.id, t.job!]))
+  } catch (e) {
+    catalog.value = { titles: [], problem: `Magasin injoignable : ${(e as Error).message}`, source: '' }
+  } finally {
+    loading.value = false
+  }
+  watchJobs()
+}
+
+/** While a job runs, its progress is polled; when it ends, the catalog and the library are reloaded. */
+function watchJobs() {
+  window.clearTimeout(timer)
+  if (!Object.values(jobs.value).some(j => j.status === 'running')) {
+    return
+  }
+  timer = window.setTimeout(async () => {
+    const previous = jobs.value
+    const list = await getJobs().catch(() => [] as Job[])
+    jobs.value = Object.fromEntries(list.map(j => [j.titleId, j]))
+    const finished = list.filter(j => previous[j.titleId]?.status === 'running' && j.status !== 'running')
+    for (const job of finished) {
+      notify(job.message ?? (job.status === 'done' ? 'Terminé.' : 'Échec.'), job.status === 'done' ? 'success' : job.status === 'error' ? 'error' : 'info')
+    }
+    if (finished.length) {
+      await Promise.all([load(), refresh()])
+    } else {
+      watchJobs()
+    }
+  }, 700)
+}
+
+async function start(action: Promise<{ ok: boolean; error?: string | null }>) {
+  const result = await action
+  if (!result.ok) {
+    notify(result.error ?? 'Impossible.', 'error')
+  }
+  await load()
+}
+
+const download = (title: StoreTitle) => start(install(title.id))
+
+async function useDisc(title: StoreTitle) {
+  const path = await pickDisc()
+  if (path) {
+    await start(activate(title.id, path))
+  }
+}
+
+const running = (title: StoreTitle) => jobs.value[title.id]?.status === 'running'
+const lastError = (title: StoreTitle) => {
+  const job = jobs.value[title.id]
+  return job && job.status === 'error' ? job.message : null
+}
+const empty = computed(() => !loading.value && (catalog.value?.titles.length ?? 0) === 0)
+
+onMounted(load)
+onBeforeUnmount(() => window.clearTimeout(timer))
+</script>
+
+<template>
+  <main class="flex h-full flex-col gap-6 overflow-y-auto p-6">
+    <header class="flex flex-wrap items-end gap-4">
+      <div>
+        <h1 class="font-display text-2xl font-semibold">Magasin</h1>
+        <p class="text-sm text-base-content/70">
+          Les jeux portés avec Any360. Téléchargez le portage, puis activez-le avec votre propre disque (.iso) : le jeu n’est pas fourni.
+        </p>
+      </div>
+    </header>
+
+    <div v-if="catalog?.problem" role="alert" class="alert alert-warning alert-soft">{{ catalog.problem }}</div>
+
+    <div v-if="loading" class="grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-5">
+      <div v-for="i in 4" :key="i" class="skeleton h-44 w-full" />
+    </div>
+
+    <p v-else-if="empty" class="text-base-content/60">Le catalogue est vide.</p>
+
+    <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] gap-5">
+      <article v-for="title in catalog!.titles" :key="title.id" class="card card-side bg-base-200 shadow-sm">
+        <figure class="w-28 shrink-0">
+          <GameCover :id="title.id" :title="title.title" />
+        </figure>
+        <div class="card-body gap-2 p-4">
+          <div class="flex items-start gap-2">
+            <h2 class="card-title text-base">{{ title.title }}</h2>
+            <span class="badge badge-sm ml-auto shrink-0" :class="stateLabel[title.state].kind">{{ stateLabel[title.state].badge }}</span>
+          </div>
+          <p v-if="title.description" class="line-clamp-2 text-xs text-base-content/70">{{ title.description }}</p>
+          <a :href="`https://github.com/${title.repo}`" target="_blank" rel="noreferrer" class="link link-hover flex items-center gap-1 text-xs text-base-content/60">
+            {{ title.repo }} <ExternalLink class="size-3" aria-hidden="true" />
+          </a>
+
+          <div v-if="running(title)" class="mt-auto flex flex-col gap-1">
+            <p class="truncate text-xs">{{ jobText(jobs[title.id]!) }}</p>
+            <div class="flex items-center gap-2">
+              <progress class="progress progress-primary" :value="jobPercent(jobs[title.id]!)" max="100" />
+              <button type="button" class="btn btn-ghost btn-xs btn-square" data-nav aria-label="Annuler" @click="start(cancel(title.id))">
+                <X class="size-4" />
+              </button>
+            </div>
+          </div>
+
+          <template v-else>
+            <p v-if="lastError(title)" role="alert" class="text-xs text-error">{{ lastError(title) }}</p>
+            <div class="card-actions mt-auto justify-end">
+              <button
+                v-if="title.state === 'available' || title.state === 'needs-build'"
+                type="button" class="btn btn-primary btn-sm gap-2" data-nav @click="download(title)"
+              ><Download class="size-4" aria-hidden="true" /> Télécharger</button>
+              <button
+                v-if="title.state === 'needs-disc'"
+                type="button" class="btn btn-primary btn-sm gap-2" data-nav @click="useDisc(title)"
+              ><Disc3 class="size-4" aria-hidden="true" /> Activer avec le disque…</button>
+              <template v-if="title.state === 'installed'">
+                <span v-if="title.version" class="self-center text-xs text-base-content/60">{{ title.version }}</span>
+                <button type="button" class="btn btn-ghost btn-sm" data-nav @click="useDisc(title)">Changer de disque</button>
+                <button type="button" class="btn btn-primary btn-sm gap-2" data-nav @click="router.push({ name: 'game', params: { id: title.id } })">
+                  <Play class="size-4" aria-hidden="true" /> Jouer
+                </button>
+              </template>
+            </div>
+          </template>
+        </div>
+      </article>
+    </div>
+  </main>
+</template>
