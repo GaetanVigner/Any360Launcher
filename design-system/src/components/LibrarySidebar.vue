@@ -56,7 +56,7 @@ const groups = computed(() => [
         </li>
       </ul>
       <p v-if="groups.length === 0" class="px-3 py-6 text-center text-sm text-base-content/60">
-        Aucun jeu ne correspond à « {{ query }} ».
+        {{ query.trim() ? `Aucun jeu ne correspond à « ${query} ».` : 'Aucun jeu pour l’instant.' }}
       </p>
     </div>
   </aside>

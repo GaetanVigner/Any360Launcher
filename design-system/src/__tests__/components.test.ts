@@ -118,6 +118,12 @@ describe('LibrarySidebar', () => {
     expect(mount(LibrarySidebar, { props: { games, query: 'zzz' } }).text()).toContain('Aucun jeu ne correspond')
   })
 
+  it('with no game at all says so, without quoting an empty search', () => {
+    const text = mount(LibrarySidebar, { props: { games: [] } }).text()
+    expect(text).toContain('Aucun jeu pour l’instant.')
+    expect(text).not.toContain('« »')
+  })
+
   it('emits select and marks the selected game', async () => {
     const wrapper = mount(LibrarySidebar, { props: { games, selectedId: 'crackdown' } })
     expect(wrapper.get('.menu-active').text()).toContain('Crackdown')
