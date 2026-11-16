@@ -151,13 +151,40 @@ public sealed record InstallPaths(string Bundle)
     public static InstallPaths For(string id) => new(Path.Combine(LauncherPaths.TitlesRoot, id));
 }
 
+/// <summary>
+/// GitHub requests: a User-Agent (GitHub requires one) and, when
+/// ANY360_GITHUB_TOKEN or GITHUB_TOKEN is set, that token — more requests an
+/// hour, and the repositories a public request cannot see. Redirects to the
+/// download host drop it (HttpClient does not forward Authorization across hosts).
+/// </summary>
+public static class GitHubAuth
+{
+    public static string? Token =>
+        Environment.GetEnvironmentVariable("ANY360_GITHUB_TOKEN") is { Length: > 0 } token ? token
+        : Environment.GetEnvironmentVariable("GITHUB_TOKEN") is { Length: > 0 } fallback ? fallback
+        : null;
+
+    public static void Apply(HttpClient http)
+    {
+        http.DefaultRequestHeaders.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("Any360Launcher", "1.0"));
+        if (Token is { } token)
+        {
+            http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+        }
+    }
+}
+
 /// <summary>Reads the catalog: ANY360_CATALOG (a URL or a file) or the default URL, cached for offline starts.</summary>
 public sealed class CatalogClient(HttpMessageHandler? handler = null)
 {
-    private readonly HttpClient _http = new(handler ?? new HttpClientHandler(), disposeHandler: handler is null)
+    private readonly HttpClient _http = CreateClient(handler);
+
+    private static HttpClient CreateClient(HttpMessageHandler? handler)
     {
-        Timeout = TimeSpan.FromSeconds(20),
-    };
+        var http = new HttpClient(handler ?? new HttpClientHandler(), disposeHandler: handler is null) { Timeout = TimeSpan.FromSeconds(20) };
+        GitHubAuth.Apply(http);
+        return http;
+    }
 
     private static string CacheFile => Path.Combine(LauncherPaths.DataRoot, "catalog-cache.json");
 

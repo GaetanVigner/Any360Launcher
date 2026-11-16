@@ -5,7 +5,8 @@ using System.Text.Json;
 
 namespace Store;
 
-public sealed record GitHubAsset(string Name, string BrowserDownloadUrl, long Size);
+/// <summary>A release file; Url is its API address (application/octet-stream), which works with or without a token.</summary>
+public sealed record GitHubAsset(string Name, string Url, long Size);
 
 public sealed record GitHubRelease(string TagName, List<GitHubAsset> Assets);
 
@@ -29,12 +30,13 @@ public sealed class Installer(HttpMessageHandler? handler = null)
 {
     private const long SpaceMargin = 64L << 20;
 
+
     private readonly HttpClient _http = CreateClient(handler);
 
     private static HttpClient CreateClient(HttpMessageHandler? handler)
     {
         var http = new HttpClient(handler ?? new HttpClientHandler(), disposeHandler: handler is null) { Timeout = Timeout.InfiniteTimeSpan };
-        http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Any360Launcher", "1.0"));
+        GitHubAuth.Apply(http);
         return http;
     }
 
@@ -73,7 +75,9 @@ public sealed class Installer(HttpMessageHandler? handler = null)
         Directory.CreateDirectory(paths.Bundle);
         var zip = Path.Combine(paths.Bundle, "build.zip.download");
         progress.Restart($"Téléchargement de {asset.Name}", asset.Size);
-        using (var response = await _http.GetAsync(asset.BrowserDownloadUrl, HttpCompletionOption.ResponseHeadersRead, cancel))
+        using var download = new HttpRequestMessage(HttpMethod.Get, asset.Url);
+        download.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/octet-stream"));
+        using (var response = await _http.SendAsync(download, HttpCompletionOption.ResponseHeadersRead, cancel))
         {
             response.EnsureSuccessStatusCode();
             await using var body = await response.Content.ReadAsStreamAsync(cancel);
@@ -126,7 +130,7 @@ public sealed class Installer(HttpMessageHandler? handler = null)
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancel));
         var root = json.RootElement;
         var assets = root.GetProperty("assets").EnumerateArray()
-            .Select(a => new GitHubAsset(a.GetProperty("name").GetString() ?? "", a.GetProperty("browser_download_url").GetString() ?? "", a.GetProperty("size").GetInt64()))
+            .Select(a => new GitHubAsset(a.GetProperty("name").GetString() ?? "", a.GetProperty("url").GetString() ?? "", a.GetProperty("size").GetInt64()))
             .ToList();
         return new GitHubRelease(root.GetProperty("tag_name").GetString() ?? "?", assets);
     }

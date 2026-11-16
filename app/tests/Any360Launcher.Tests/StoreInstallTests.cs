@@ -237,10 +237,12 @@ public sealed class InstallerTests
             var url = request.RequestUri!.ToString();
             if (url.EndsWith("/releases/latest", StringComparison.Ordinal))
             {
-                var json = $$"""{ "tag_name": "v1.0", "assets": [ { "name": "{{assetName}}", "browser_download_url": "https://dl.example/{{assetName}}", "size": {{zip.Length}} } ] }""";
+                var json = $$"""{ "tag_name": "v1.0", "assets": [ { "name": "{{assetName}}", "url": "https://api.github.com/repos/owner/demo/releases/assets/1", "size": {{zip.Length}} } ] }""";
                 return Task.FromResult(new HttpResponseMessage(latest) { Content = new StringContent(json) });
             }
 
+            Assert.Contains("application/octet-stream", request.Headers.Accept.ToString());
+            Assert.Equal("Any360Launcher/1.0", request.Headers.UserAgent.ToString());
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(zip) });
         }
     }
@@ -393,6 +395,26 @@ public sealed class InstallerTests
         Assert.True(jobs.Cancel("c"));
         await jobs.WaitAsync("c");
         Assert.Equal("cancelled", jobs.Get("c")!.Status);
+    }
+
+    [Fact]
+    public void A_github_token_is_sent_when_set()
+    {
+        Environment.SetEnvironmentVariable("ANY360_GITHUB_TOKEN", "t0k");
+        try
+        {
+            using var http = new HttpClient();
+            GitHubAuth.Apply(http);
+            Assert.Equal("Bearer t0k", http.DefaultRequestHeaders.Authorization!.ToString());
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("ANY360_GITHUB_TOKEN", null);
+        }
+
+        using var anonymous = new HttpClient();
+        GitHubAuth.Apply(anonymous);
+        Assert.Null(Environment.GetEnvironmentVariable("GITHUB_TOKEN") is null ? anonymous.DefaultRequestHeaders.Authorization : null);
     }
 
     [Fact]
