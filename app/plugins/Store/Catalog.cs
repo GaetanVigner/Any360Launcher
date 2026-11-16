@@ -15,7 +15,8 @@ namespace Store;
 ///     "executable": [ { "os": "windows", "path": "crackdown.exe" } ],
 ///     "arguments": ["--game_data_root={game}", "--user_data_root={userData}"],
 ///     "options": [ { "key": "fpsLimit", "argument": "--crackdown_frame_rate={value}" } ],
-///     "saves": "{userData}"
+///     "saves": "{userData}",
+///     "cover": "art/crackdown/cover.jpg", "hero": "art/crackdown/hero.jpg"
 /// } ] }
 /// </code>
 ///
@@ -36,7 +37,9 @@ public sealed record CatalogTitle(
     List<CatalogExecutable> Executable,
     List<string>? Arguments,
     List<ManifestOption>? Options,
-    string? Saves);
+    string? Saves,
+    string? Cover = null,
+    string? Hero = null);
 
 public sealed record CatalogDisc(string XexSha256, long XexSize, List<string>? Excluded);
 
@@ -60,6 +63,9 @@ public static partial class Catalog
 
     [GeneratedRegex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")]
     private static partial Regex RepoPattern();
+
+    [GeneratedRegex(@"^(https://|art/)(?!.*\.\.)\S*\.(jpg|jpeg|png|webp)$", RegexOptions.IgnoreCase)]
+    private static partial Regex ArtPattern();
 
     /// <summary>Every problem of a catalog, empty when it is valid.</summary>
     public static List<string> Validate(CatalogFile catalog)
@@ -108,6 +114,14 @@ public static partial class Catalog
                 if ((t.Executable ?? []).All(e => e.Os != asset.Os))
                 {
                     errors.Add($"{at}: no executable for {asset.Os}");
+                }
+            }
+
+            foreach (var (kind, value) in new[] { ("cover", t.Cover), ("hero", t.Hero) })
+            {
+                if (value is not null && !ArtPattern().IsMatch(value))
+                {
+                    errors.Add($"{at}: {kind} must be art/<file>.jpg|png|webp or an https URL");
                 }
             }
 
@@ -189,6 +203,24 @@ public sealed class CatalogClient(HttpMessageHandler? handler = null)
     private static string CacheFile => Path.Combine(LauncherPaths.DataRoot, "catalog-cache.json");
 
     public static string Source => Environment.GetEnvironmentVariable("ANY360_CATALOG") is { Length: > 0 } source ? source : Catalog.DefaultUrl;
+
+    /// <summary>A path of the catalog's repository ("art/x/cover.jpg") as a URL or file next to the catalog; https URLs as they are.</summary>
+    public static string ResolveRelative(string value)
+    {
+        if (value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            return value;
+        }
+
+        return Source.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+            ? new Uri(new Uri(Source), value).ToString()
+            : Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(Source))!, value));
+    }
+
+    public async Task<byte[]> ReadAsync(string location, CancellationToken cancel = default) =>
+        location.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+            ? await _http.GetByteArrayAsync(location, cancel)
+            : await File.ReadAllBytesAsync(location, cancel);
 
     /// <summary>The catalog and, when it came from the cache or failed, why.</summary>
     public async Task<(CatalogFile Catalog, string? Problem)> LoadAsync()

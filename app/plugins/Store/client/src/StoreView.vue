@@ -102,20 +102,25 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
     <p v-else-if="empty" class="text-base-content/60">Le catalogue est vide.</p>
 
-    <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] gap-5">
-      <article v-for="title in catalog!.titles" :key="title.id" class="card card-side bg-base-200 shadow-sm">
-        <figure class="w-28 shrink-0">
-          <GameCover :id="title.id" :title="title.title" />
+    <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-5">
+      <article v-for="title in catalog!.titles" :key="title.id" class="card overflow-hidden bg-base-200 shadow-sm">
+        <figure class="aspect-[3.1/1] w-full bg-base-300">
+          <GameCover :id="title.id" :title="title.title" :src="title.heroUrl ?? undefined" variant="hero" />
         </figure>
-        <div class="card-body gap-2 p-4">
-          <div class="flex items-start gap-2">
-            <h2 class="card-title text-base">{{ title.title }}</h2>
-            <span class="badge badge-sm ml-auto shrink-0" :class="stateLabel[title.state].kind">{{ stateLabel[title.state].badge }}</span>
+        <div class="card-body min-w-0 gap-2 p-4">
+          <div class="flex items-start gap-3">
+            <img v-if="title.coverUrl" :src="title.coverUrl" alt="" class="-mt-12 aspect-[2/3] w-16 shrink-0 rounded-box shadow-lg ring-2 ring-base-200" />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <h2 class="card-title min-w-0 flex-1 truncate text-base" :title="title.title">{{ title.title }}</h2>
+                <span class="badge badge-sm shrink-0" :class="stateLabel[title.state].kind">{{ stateLabel[title.state].badge }}</span>
+              </div>
+              <a :href="`https://github.com/${title.repo}`" target="_blank" rel="noreferrer" class="link link-hover flex items-center gap-1 text-xs text-base-content/60">
+                <span class="truncate">{{ title.repo }}</span> <ExternalLink class="size-3 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
           </div>
-          <p v-if="title.description" class="line-clamp-2 text-xs text-base-content/70">{{ title.description }}</p>
-          <a :href="`https://github.com/${title.repo}`" target="_blank" rel="noreferrer" class="link link-hover flex items-center gap-1 text-xs text-base-content/60">
-            {{ title.repo }} <ExternalLink class="size-3" aria-hidden="true" />
-          </a>
+          <p class="line-clamp-2 min-h-[2lh] text-sm text-base-content/70">{{ title.description }}</p>
 
           <div v-if="running(title)" class="mt-auto flex flex-col gap-1">
             <p class="truncate text-xs">{{ jobText(jobs[title.id]!) }}</p>
@@ -129,7 +134,8 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
           <template v-else>
             <p v-if="lastError(title)" role="alert" class="text-xs text-error">{{ lastError(title) }}</p>
-            <div class="card-actions mt-auto justify-end">
+            <div class="card-actions mt-auto items-center justify-end">
+              <span v-if="title.state === 'installed' && title.version" class="mr-auto text-xs text-base-content/60">{{ title.version }}</span>
               <button
                 v-if="title.state === 'available' || title.state === 'needs-build'"
                 type="button" class="btn btn-primary btn-sm gap-2" data-nav @click="download(title)"
@@ -139,7 +145,6 @@ onBeforeUnmount(() => window.clearTimeout(timer))
                 type="button" class="btn btn-primary btn-sm gap-2" data-nav @click="useDisc(title)"
               ><Disc3 class="size-4" aria-hidden="true" /> Activer avec le disque…</button>
               <template v-if="title.state === 'installed'">
-                <span v-if="title.version" class="self-center text-xs text-base-content/60">{{ title.version }}</span>
                 <button type="button" class="btn btn-ghost btn-sm" data-nav @click="useDisc(title)">Changer de disque</button>
                 <button type="button" class="btn btn-primary btn-sm gap-2" data-nav @click="router.push({ name: 'game', params: { id: title.id } })">
                   <Play class="size-4" aria-hidden="true" /> Jouer

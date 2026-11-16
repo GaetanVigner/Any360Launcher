@@ -28,6 +28,7 @@ public sealed record GameOptions(Dictionary<string, string> Global, Dictionary<s
 ///   POST options {game?, key, value}   value null = back to global / removed
 ///   GET  art?id=…&amp;kind=cover|hero      a game's artwork file (see GameManifest.LocalImage)
 ///   GET  asset?id=…&amp;path=…             any image of the game's folder (achievement icons…)
+///   GET  bundle-art?id=…&amp;kind=cover|hero  an Any360 title bundle's artwork, installed or not (the store)
 /// </summary>
 public static class LauncherCore
 {
@@ -104,6 +105,19 @@ public static class LauncherCore
                 });
         });
 
+        routes.Map("GET", "/api/launcher/bundle-art", request =>
+        {
+            var path = BundleArt(request.Query.GetValueOrDefault("id") ?? "", request.Query.GetValueOrDefault("kind") ?? "");
+            return Task.FromResult(path is null
+                ? NetVueResponse.NotFound()
+                : new NetVueResponse
+                {
+                    ContentType = GameManifest.ImageTypes[Path.GetExtension(path)],
+                    Body = File.ReadAllBytes(path),
+                    Headers = new Dictionary<string, string> { ["Cache-Control"] = "max-age=31536000, immutable" },
+                });
+        });
+
         routes.MapGet("/api/launcher/options", request =>
         {
             var store = services.GetRequiredService<OptionsStore>();
@@ -127,6 +141,22 @@ public static class LauncherCore
             services.GetRequiredService<OptionsStore>().Set(change.Game, change.Key, change.Value);
             return new LaunchResult(true, null);
         });
+    }
+
+    /// <summary>
+    /// A title bundle's cover or hero (TitlesRoot/&lt;id&gt;/art/&lt;kind&gt;.jpg|png|webp),
+    /// installed or not — the store shows games before they are. Ids are
+    /// lowercase letters, digits and dashes; nothing outside art/ is served.
+    /// </summary>
+    public static string? BundleArt(string id, string kind)
+    {
+        if (kind is not ("cover" or "hero") || id.Length is 0 or > 41 || !id.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '-'))
+        {
+            return null;
+        }
+
+        var folder = Path.Combine(LauncherPaths.TitlesRoot, id, "art");
+        return GameManifest.ImageTypes.Keys.Select(ext => Path.Combine(folder, kind + ext)).FirstOrDefault(File.Exists);
     }
 
     /// <summary>

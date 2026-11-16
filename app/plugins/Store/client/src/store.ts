@@ -21,6 +21,8 @@ export interface StoreTitle {
   state: TitleState
   version?: string | null
   job?: Job | null
+  coverUrl?: string | null
+  heroUrl?: string | null
 }
 
 export interface StoreCatalog {

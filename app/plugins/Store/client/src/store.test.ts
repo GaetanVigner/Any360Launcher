@@ -87,6 +87,15 @@ describe('StoreView', () => {
     expect(cards[2]!.text()).toContain('v1.0')
   })
 
+  it('shows the banner and the cover when the catalog has them, a drawn cover otherwise', async () => {
+    backend([title({ id: 'a', heroUrl: '/hero-a.jpg', coverUrl: '/cover-a.jpg' }), title({ id: 'b', title: 'Bravo' })])
+    const { wrapper } = await screen()
+    const [withArt, without] = wrapper.findAll('article')
+    expect(withArt!.findAll('img').map(i => i.attributes('src'))).toEqual(['/hero-a.jpg', '/cover-a.jpg'])
+    expect(without!.find('img').exists()).toBe(false)
+    expect(without!.find('svg[aria-label="Bravo"]').exists()).toBe(true)
+  })
+
   it('downloads a port', async () => {
     const posted = backend([title({})])
     const { wrapper } = await screen()

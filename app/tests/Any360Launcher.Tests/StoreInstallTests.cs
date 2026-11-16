@@ -398,6 +398,60 @@ public sealed class InstallerTests
     }
 
     [Fact]
+    public async Task Catalog_artwork_goes_into_the_bundle_without_replacing_anyone_else_s()
+    {
+        var source = TestEnvironment.NewFolder("catalog");
+        Directory.CreateDirectory(Path.Combine(source, "art", "x"));
+        File.WriteAllBytes(Path.Combine(source, "art", "x", "cover.jpg"), [1]);
+        File.WriteAllBytes(Path.Combine(source, "art", "x", "hero.png"), [2]);
+        File.WriteAllText(Path.Combine(source, "catalog.json"), "{}");
+        Environment.SetEnvironmentVariable("ANY360_CATALOG", Path.Combine(source, "catalog.json"));
+        try
+        {
+            var id = NewId();
+            var title = Title(id) with { Cover = "art/x/cover.jpg", Hero = "art/x/hero.png" };
+            var client = new CatalogClient();
+            var art = Path.Combine(InstallPaths.For(id).Bundle, "art");
+
+            Assert.Equal(2, await StoreArt.SyncAsync(title, client));
+            Assert.Equal([1], File.ReadAllBytes(Path.Combine(art, "cover.jpg")));
+            Assert.Equal([2], File.ReadAllBytes(Path.Combine(art, "hero.png")));
+            Assert.StartsWith($"/api/launcher/bundle-art?id={id}&kind=hero&v=", StoreArt.Url(id, "hero"));
+            Assert.Equal(Path.Combine(art, "cover.jpg"), LauncherCore.BundleArt(id, "cover"));
+            Assert.Equal(0, await StoreArt.SyncAsync(title, client)); // unchanged
+
+            // The catalog changes its cover: replaced. The player's own banner: kept.
+            File.WriteAllBytes(Path.Combine(source, "art", "x", "cover2.jpg"), [3]);
+            File.WriteAllBytes(Path.Combine(art, "hero.png"), [9]);
+            File.WriteAllText(Path.Combine(art, "catalog-art.json"), """[ { "file": "cover.jpg", "source": "old" } ]""");
+            Assert.Equal(1, await StoreArt.SyncAsync(title with { Cover = "art/x/cover2.jpg" }, client));
+            Assert.Equal([3], File.ReadAllBytes(Path.Combine(art, "cover.jpg")));
+            Assert.Equal([9], File.ReadAllBytes(Path.Combine(art, "hero.png")));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("ANY360_CATALOG", null);
+        }
+    }
+
+    [Theory]
+    [InlineData("../x", "cover")]
+    [InlineData("a/b", "cover")]
+    [InlineData("demo", "icon")]
+    [InlineData("", "hero")]
+    public void Bundle_art_serves_only_cover_and_hero_of_a_plain_id(string id, string kind) =>
+        Assert.Null(LauncherCore.BundleArt(id, kind));
+
+    [Theory]
+    [InlineData("art/x/cover.jpg", true)]
+    [InlineData("https://cdn.example/c.webp", true)]
+    [InlineData("art/../secret.jpg", false)]
+    [InlineData("http://x/c.jpg", false)]
+    [InlineData("art/x/cover.gif", false)]
+    public void Catalog_artwork_paths(string value, bool valid) =>
+        Assert.Equal(valid, Catalog.Validate(new CatalogFile(1, [CatalogTests.Title() with { Cover = value }])).Count == 0);
+
+    [Fact]
     public void A_github_token_is_sent_when_set()
     {
         Environment.SetEnvironmentVariable("ANY360_GITHUB_TOKEN", "t0k");

@@ -44,7 +44,7 @@ public sealed record StoreResult(bool Ok, string? Error);
 
 public sealed record PickResult(string? Path);
 
-public sealed record StoreTitleView(string Id, string Title, string? TitleId, string Repo, string? Description, string State, string? Version, JobView? Job);
+public sealed record StoreTitleView(string Id, string Title, string? TitleId, string Repo, string? Description, string State, string? Version, JobView? Job, string? CoverUrl, string? HeroUrl);
 
 public sealed record StoreCatalogView(List<StoreTitleView> Titles, string? Problem, string Source);
 
@@ -58,9 +58,14 @@ public sealed class StoreService(CatalogClient catalog, Installer installer, Job
     {
         var (file, problem) = await catalog.LoadAsync();
         _last = file;
+
+        // Covers and banners into the bundles: a few small files, in parallel, at most a few seconds.
+        var art = Task.WhenAll(file.Titles.Select(t => StoreArt.SyncAsync(t, catalog)));
+        await Task.WhenAny(art, Task.Delay(TimeSpan.FromSeconds(8)));
+
         return new StoreCatalogView(
             [.. file.Titles.Select(t => new StoreTitleView(t.Id, t.Title, t.TitleId, t.Repo, t.Description, Installer.State(t),
-                Installer.ReadRelease(InstallPaths.For(t.Id))?.Tag, jobs.Get(t.Id)))],
+                Installer.ReadRelease(InstallPaths.For(t.Id))?.Tag, jobs.Get(t.Id), StoreArt.Url(t.Id, "cover"), StoreArt.Url(t.Id, "hero")))],
             problem,
             CatalogClient.Source);
     }
