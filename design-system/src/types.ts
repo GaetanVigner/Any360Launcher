@@ -32,6 +32,9 @@ export interface Achievement {
   /** 0..1 for progress-based achievements still locked. */
   progress?: number
   hidden?: boolean
+  /** Its icon (the game's own artwork); a trophy or a lock is drawn without one. */
+  icon?: string
+  gamerscore?: number
 }
 
 export interface Release {

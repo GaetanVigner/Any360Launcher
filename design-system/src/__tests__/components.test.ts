@@ -193,6 +193,23 @@ describe('AchievementList', () => {
     expect(wrapper.text()).not.toContain('spoiler')
   })
 
+  it('shows each icon, greyed while locked, never a secret one, and the gamerscore', () => {
+    const wrapper = mount(AchievementList, {
+      props: {
+        achievements: [
+          { id: 'u', name: 'U', description: 'd', unlockedAt: 'hier', icon: '/u.png', gamerscore: 20 },
+          { id: 'l', name: 'L', description: 'd', icon: '/l.png', gamerscore: 10 },
+          { id: 's', name: 'S', description: 'd', hidden: true, icon: '/s.png' },
+        ],
+      },
+    })
+    const images = wrapper.findAll('img')
+    expect(images.map(i => i.attributes('src'))).toEqual(['/u.png', '/l.png'])
+    expect(images[1]!.classes()).toContain('grayscale')
+    expect(images[0]!.classes()).not.toContain('grayscale')
+    expect(wrapper.text()).toContain('20 G')
+  })
+
   it('honours a limit', () => {
     expect(mount(AchievementList, { props: { achievements, limit: 2 } }).findAll('.list-row')).toHaveLength(2)
   })

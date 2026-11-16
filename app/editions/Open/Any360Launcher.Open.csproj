@@ -30,6 +30,7 @@
 		<TrimmerRootAssembly Include="GitHubUpdates" />
 		<TrimmerRootAssembly Include="BigPicture" />
 		<TrimmerRootAssembly Include="Saves" />
+		<TrimmerRootAssembly Include="Achievements" />
 		<ProjectReference Include="..\..\Any360Launcher.Client\Any360Launcher.Client.esproj" ReferenceOutputAssembly="false" />
 		<Content Include="..\..\Any360Launcher.App\Window.json" Link="Window.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 	</ItemGroup>
@@ -40,6 +41,7 @@
 		<NetVuePlugin Include="..\..\plugins\GitHubUpdates\GitHubUpdates.csproj" />
 		<NetVuePlugin Include="..\..\plugins\BigPicture\BigPicture.csproj" />
 		<NetVuePlugin Include="..\..\plugins\Saves\Saves.csproj" />
+		<NetVuePlugin Include="..\..\plugins\Achievements\Achievements.csproj" />
 	</ItemGroup>
 
 </Project>

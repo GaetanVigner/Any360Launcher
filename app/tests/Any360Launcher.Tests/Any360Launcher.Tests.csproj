@@ -24,6 +24,7 @@
 		<ProjectReference Include="..\..\plugins\Playtime\Playtime.csproj" />
 		<ProjectReference Include="..\..\plugins\GitHubUpdates\GitHubUpdates.csproj" />
 		<ProjectReference Include="..\..\plugins\Saves\Saves.csproj" />
+		<ProjectReference Include="..\..\plugins\Achievements\Achievements.csproj" />
 	</ItemGroup>
 
 </Project>

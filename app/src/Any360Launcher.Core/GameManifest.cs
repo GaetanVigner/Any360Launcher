@@ -18,7 +18,8 @@ namespace Any360Launcher.Core;
 ///   "options": [ { "key": "fpsLimit", "argument": "--crackdown_frame_rate={value}" } ],
 ///   "achievementsTotal": 50,
 ///   "cover": "art/cover.png", "hero": "art/hero.jpg",
-///   "saves": "user_data/saves"
+///   "saves": "user_data/saves",
+///   "titleId": "4D5307DC", "userData": "user_data"
 /// }
 /// </code>
 ///
@@ -42,7 +43,9 @@ public sealed record GameManifest(
     int AchievementsTotal,
     string? Cover = null,
     string? Hero = null,
-    string? Saves = null)
+    string? Saves = null,
+    string? TitleId = null,
+    string? UserData = null)
 {
     /// <summary>Image types the launcher serves as artwork.</summary>
     public static readonly IReadOnlyDictionary<string, string> ImageTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -124,9 +127,17 @@ public sealed record GameManifest(
     /// or null. Paths leaving the folder, URLs and other file types are refused:
     /// the art route must never serve an arbitrary file.
     /// </summary>
-    public string? LocalImage(string kind)
+    public string? LocalImage(string kind) => ImageValue(kind) is { } value ? LocalAsset(value) : null;
+
+    /// <summary>
+    /// An image file of the game's folder (achievement icons, artwork) by its
+    /// relative path, or null. Same rule as the artwork: inside the folder,
+    /// image types only, existing.
+    /// </summary>
+    public string? LocalAsset(string relative)
     {
-        if (ImageValue(kind) is not { } value || Folder.Length == 0 || value.Contains("://", StringComparison.Ordinal))
+        var value = relative;
+        if (string.IsNullOrWhiteSpace(value) || Folder.Length == 0 || value.Contains("://", StringComparison.Ordinal))
         {
             return null;
         }

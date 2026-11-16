@@ -18,7 +18,16 @@ const sorted = computed(() => {
 <template>
   <ul class="list rounded-box bg-base-200">
     <li v-for="a in sorted" :key="a.id" class="list-row items-center">
+      <img
+        v-if="a.icon && !(a.hidden && !a.unlockedAt)"
+        :src="a.icon"
+        alt=""
+        loading="lazy"
+        class="size-10 rounded-field"
+        :class="a.unlockedAt ? '' : 'opacity-60 grayscale'"
+      />
       <div
+        v-else
         class="grid size-10 place-items-center rounded-field"
         :class="a.unlockedAt ? 'bg-warning/15 text-warning' : 'bg-base-300 text-base-content/40'"
       >
@@ -39,7 +48,10 @@ const sorted = computed(() => {
           max="100"
         />
       </div>
-      <span v-if="a.unlockedAt" class="text-xs text-base-content/60">{{ a.unlockedAt }}</span>
+      <div class="flex flex-col items-end gap-0.5">
+        <span v-if="a.gamerscore !== undefined" class="badge badge-sm" :class="a.unlockedAt ? 'badge-warning badge-soft' : 'badge-ghost'">{{ a.gamerscore }} G</span>
+        <span v-if="a.unlockedAt" class="text-xs text-base-content/60">{{ a.unlockedAt }}</span>
+      </div>
     </li>
   </ul>
 </template>

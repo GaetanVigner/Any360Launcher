@@ -27,6 +27,7 @@ public sealed record GameOptions(Dictionary<string, string> Global, Dictionary<s
 ///   GET  options?game=…        global values, the game's overrides, its command line
 ///   POST options {game?, key, value}   value null = back to global / removed
 ///   GET  art?id=…&amp;kind=cover|hero      a game's artwork file (see GameManifest.LocalImage)
+///   GET  asset?id=…&amp;path=…             any image of the game's folder (achievement icons…)
 /// </summary>
 public static class LauncherCore
 {
@@ -89,6 +90,20 @@ public static class LauncherCore
             });
         });
 
+        routes.Map("GET", "/api/launcher/asset", request =>
+        {
+            var game = Runner().Find(request.Query.GetValueOrDefault("id") ?? "");
+            var path = game?.LocalAsset(request.Query.GetValueOrDefault("path") ?? "");
+            return Task.FromResult(path is null
+                ? NetVueResponse.NotFound()
+                : new NetVueResponse
+                {
+                    ContentType = GameManifest.ImageTypes[Path.GetExtension(path)],
+                    Body = File.ReadAllBytes(path),
+                    Headers = new Dictionary<string, string> { ["Cache-Control"] = "max-age=86400" },
+                });
+        });
+
         routes.MapGet("/api/launcher/options", request =>
         {
             var store = services.GetRequiredService<OptionsStore>();
@@ -127,5 +142,12 @@ public static class LauncherCore
         public GameRunner? Runner => _runner;
 
         public GameRunner For(IServiceProvider services) => _runner ??= new GameRunner(services, options);
+
+        /// <summary>
+        /// The runner, for a module: created if no route has asked for it yet
+        /// (a module's route can be the first request of the session).
+        /// </summary>
+        public static GameRunner? From(IServiceProvider? services) =>
+            services?.GetService<GameRunnerHolder>() is { } holder ? holder.For(services) : null;
     }
 }

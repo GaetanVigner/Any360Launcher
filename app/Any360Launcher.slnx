@@ -20,6 +20,7 @@
     <Project Path="plugins/GitHubUpdates/GitHubUpdates.csproj" />
     <Project Path="plugins/BigPicture/BigPicture.csproj" />
     <Project Path="plugins/Saves/Saves.csproj" />
+    <Project Path="plugins/Achievements/Achievements.csproj" />
   </Folder>
   <Folder Name="/editions/">
     <Project Path="editions/Open/Any360Launcher.Open.csproj" />

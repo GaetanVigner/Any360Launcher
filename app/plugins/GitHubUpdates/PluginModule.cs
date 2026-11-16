@@ -26,7 +26,7 @@ public sealed class PluginModule : IAppModule
     {
         api.MapGet("releases", async query =>
         {
-            var runner = _services?.GetService<LauncherCore.GameRunnerHolder>()?.Runner;
+            var runner = LauncherCore.GameRunnerHolder.From(_services);
             var game = runner?.Find(query.GetValueOrDefault("id", ""));
 
             // (object?) so the lambda is a Task<object?> handler — see IPluginApiBuilder.

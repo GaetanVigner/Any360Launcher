@@ -55,7 +55,7 @@ public sealed class SaveService(SaveStore store) : ISessionObserver, IGameDetail
 
     public void Use(IServiceProvider services) => _services = services;
 
-    private GameRunner? Runner => _services?.GetService<LauncherCore.GameRunnerHolder>()?.Runner;
+    private GameRunner? Runner => LauncherCore.GameRunnerHolder.From(_services);
 
     private GameManifest? Find(string? id) => id is { Length: > 0 } ? Runner?.Find(id) : null;
 
