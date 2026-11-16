@@ -19,7 +19,8 @@ namespace Any360Launcher.Core;
 ///   "achievementsTotal": 50,
 ///   "cover": "art/cover.png", "hero": "art/hero.jpg",
 ///   "saves": "user_data/saves",
-///   "titleId": "4D5307DC", "userData": "user_data"
+///   "titleId": "4D5307DC", "userData": "user_data",
+///   "disc": { "xexSha256": "7AAA…", "xexSize": 14270464, "folder": "game" }
 /// }
 /// </code>
 ///
@@ -30,6 +31,12 @@ namespace Any360Launcher.Core;
 /// "executable" may also be a single string, for a manifest that only ships
 /// on one OS. "cover" (portrait 2:3) and "hero" (wide ~3.4:1) are images
 /// next to the manifest, or https URLs; without them the UI draws a cover.
+///
+/// "disc" says the game files come from the player's disc: until its folder
+/// holds default.xex the game is "needs-disc" and the launcher offers to
+/// activate it (DiscInstaller) instead of starting it. Arguments and option
+/// arguments may use {game} (that folder), {userData} and {folder} (the
+/// manifest's folder), resolved at launch, so an unpacked game can move.
 /// </summary>
 public sealed record GameManifest(
     string Id,
@@ -45,7 +52,8 @@ public sealed record GameManifest(
     string? Hero = null,
     string? Saves = null,
     string? TitleId = null,
-    string? UserData = null)
+    string? UserData = null,
+    DiscSpec? Disc = null)
 {
     /// <summary>Image types the launcher serves as artwork.</summary>
     public static readonly IReadOnlyDictionary<string, string> ImageTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -72,6 +80,39 @@ public sealed record GameManifest(
         };
 
         return string.IsNullOrWhiteSpace(path) ? null : Path.GetFullPath(Path.Combine(Folder, path));
+    }
+
+    /// <summary>Where the disc's files are (absolute), or null when the game needs no disc.</summary>
+    public string? ResolveGameFolder() =>
+        Disc is null ? null : Path.GetFullPath(Path.Combine(Folder, Disc.Folder is { Length: > 0 } f ? f : DiscSpec.DefaultFolder));
+
+    /// <summary>True while a game that needs a disc has not been activated with it.</summary>
+    public bool NeedsDisc() => ResolveGameFolder() is { } game && !File.Exists(Path.Combine(game, "default.xex"));
+
+    /// <summary>"userData" resolved against the manifest's folder, or null.</summary>
+    public string? ResolveUserData() =>
+        string.IsNullOrWhiteSpace(UserData) ? null : Path.GetFullPath(Path.Combine(Folder, Environment.ExpandEnvironmentVariables(UserData)));
+
+    /// <summary>{folder}, {game} and {userData} replaced by this game's absolute paths (those it has).</summary>
+    public string ExpandPlaceholders(string value)
+    {
+        if (!value.Contains('{'))
+        {
+            return value;
+        }
+
+        value = value.Replace("{folder}", Path.GetFullPath(Folder.Length > 0 ? Folder : "."), StringComparison.Ordinal);
+        if (ResolveGameFolder() is { } game)
+        {
+            value = value.Replace("{game}", game, StringComparison.Ordinal);
+        }
+
+        if (ResolveUserData() is { } userData)
+        {
+            value = value.Replace("{userData}", userData, StringComparison.Ordinal);
+        }
+
+        return value;
     }
 
     public string ResolveWorkingDirectory(string executable) =>

@@ -16,7 +16,7 @@ app/
 │   └─ BigPicture/     mode manette / TV (client uniquement)
 ├─ editions/
 │   ├─ Open/           cœur + Library, Playtime, GitHubUpdates, BigPicture
-│   ├─ Standalone/     cœur seul + games/<un jeu>.json
+│   ├─ Standalone/     cœur + Achievements, Playtime + games/<id>/ (un seul jeu)
 │   └─ <Edition>/shell coquille Tauri (3 lignes de Rust + tauri.conf.json)
 └─ Any360Launcher.App/           hôte de développement (Photino, modules chargés à chaud)
 ```
@@ -32,11 +32,22 @@ appelés à l'identique par chaque édition et par l'hôte de dev :
 | `POST /api/launcher/launch {id}` | lance le jeu avec ses options |
 | `GET /api/launcher/options?game=…` | options globales, surcharges du jeu, sa ligne de commande |
 | `POST /api/launcher/options {game?, key, value}` | `value: null` = retour au global |
+| `POST /api/launcher/activate {id, path}` | jeu `needs-disc` : copie ses fichiers depuis l'image disque ou le dossier extrait (tâche de fond) |
+| `POST /api/launcher/pick` | la fenêtre système de choix de fichier (image disque) |
+| `GET /api/launcher/jobs` · `POST /api/launcher/cancel {id}` | progression / annulation des activations |
 
 - **Manifeste de jeu** ([exemple](game-manifest.example.json)) : exécutable par
   OS, arguments, et `options` — la correspondance entre une option du launcher
   et l'argument que le jeu comprend (`"fpsLimit" → "--crackdown_frame_rate={value}"`).
   Le launcher ne devine jamais la ligne de commande d'un jeu.
+- **Disque** : un manifeste avec `"disc"` (`xexSha256`, `xexSize`, `excluded`,
+  `folder`) est `needs-disc` tant que `<folder>/default.xex` manque ; la page du
+  jeu propose alors « Activer avec le disque… » au lieu de Jouer.
+  `DiscInstaller` (cœur, `src/…/Disc/` : lecteur XDVDFS, XEX/SPA, fenêtre de
+  fichier, tâches) vérifie le default.xex, copie les fichiers puis lit titre et
+  succès du XEX à côté du manifeste. Le module Store s'en sert aussi.
+- **Chemins** : les arguments peuvent utiliser `{game}`, `{userData}` et
+  `{folder}`, résolus au lancement : un jeu décompressé peut être déplacé.
 - **Options** : un jeu global + des surcharges par jeu (`options.json` dans les
   données du launcher), valeur effective = `surcharge ?? global`.
 
@@ -52,7 +63,8 @@ appelés à l'identique par chaque édition et par l'hôte de dev :
 **Client (`@any360/launcher`)** — partagé avec les bundles des modules par la
 même technique que `vue` dans NetVue (global + shim d'import map, voir
 `Any360Launcher.Client/vite.shims.ts`) : `games`, `refresh`, `launch`,
-`getOptions` / `setOption`, `openOptions`, `notify`, `registerSection`.
+`getOptions` / `setOption`, `openOptions`, `notify`, `registerSection`,
+`activate` / `followActivation` / `activations`, `jobText` / `jobPercent`.
 `@any360/ui` est partagé de la même façon : une seule instance du design system.
 
 ## Points d'extension de l'interface
@@ -74,7 +86,7 @@ elles existent : sans Playtime, le hero n'a simplement pas de statistique.
 
 | Édition | Modules | Distribution |
 |---|---|---|
-| **Standalone** | aucun (cœur + un manifeste dans `games/`) | avec un seul jeu |
+| **Standalone** | Achievements, Playtime (cœur + le jeu dans `games/<id>/`) | dans la release de chaque portage : `<Repo>-<tag>-windows-x64-standalone.zip`, fait par Any360Catalog `tools/package_standalone.py` |
 | **Open** | Library, Playtime, GitHubUpdates, BigPicture, Saves | open source ; sauvegardes locales, synchro vers un dossier au choix |
 | **Steam** | Open + `edition.json` (synchro vers `{data}/steam-cloud`, Big Picture sur Steam Deck) | uniquement sur Steam : [`tools/steam/README.md`](../tools/steam/README.md) |
 | **Cloud** *(à venir)* | Open + modules d'un dépôt séparé, éventuellement privé/payant | — |

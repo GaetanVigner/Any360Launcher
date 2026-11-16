@@ -32,7 +32,7 @@ public sealed record CatalogTitle(
     string? TitleId,
     string Repo,
     string? Description,
-    CatalogDisc Disc,
+    DiscSpec Disc,
     List<CatalogAsset> Assets,
     List<CatalogExecutable> Executable,
     List<string>? Arguments,
@@ -41,7 +41,6 @@ public sealed record CatalogTitle(
     string? Cover = null,
     string? Hero = null);
 
-public sealed record CatalogDisc(string XexSha256, long XexSize, List<string>? Excluded);
 
 public sealed record CatalogAsset(string Os, string Name);
 

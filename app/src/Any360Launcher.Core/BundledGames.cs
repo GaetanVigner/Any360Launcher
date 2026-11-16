@@ -81,12 +81,26 @@ public static class ManifestFolder
 
 /// <summary>
 /// The games shipped with the launcher itself: <c>games/</c> next to it. Empty
-/// for the open launcher; the one game of a standalone edition.
+/// for the open launcher; the one game of a standalone edition. Either a
+/// manifest file (games/&lt;id&gt;.json) or a whole title bundle
+/// (games/&lt;id&gt;/any360.game.json with its build/, game/… beside it: only
+/// that file is read, never the game's own JSON files).
 /// </summary>
 public sealed class BundledGameSource(Func<string> contentRoot) : IGameSource
 {
     // Asked each time: under Tauri the folder is the one the shell passes to
     // netvue_start, which is only known once the engine has started (and on
     // Android it is not the process's base directory).
-    public IEnumerable<GameManifest> Load() => ManifestFolder.Read(Path.Combine(contentRoot(), "games"));
+    public IEnumerable<GameManifest> Load()
+    {
+        var folder = Path.Combine(contentRoot(), "games");
+        if (!Directory.Exists(folder))
+        {
+            return [];
+        }
+
+        return Directory.EnumerateFiles(folder, "*.json", SearchOption.TopDirectoryOnly).SelectMany(ManifestFolder.ReadFile)
+            .Concat(Directory.EnumerateDirectories(folder).SelectMany(d => ManifestFolder.Scan(d, depth: 1)))
+            .ToList();
+    }
 }

@@ -107,7 +107,11 @@ Game Center sur Windows…), sans `if` dans le code.
 | Android | Google Play / APK | NativeAOT Android, Play Games Services |
 | iOS | App Store / TestFlight | Pas de code exécutable téléchargé : jeux embarqués ou sideload ; Game Center |
 
-### Phase 7 — Store
+- **Standalone par portage** *(fait)* : chaque release d'un portage a aussi
+  `…-windows-x64-standalone.zip` — le launcher réduit à ce jeu (Activer avec le
+  disque, Jouer, réglages, succès, temps de jeu), portable (dossier déplaçable).
+
+### Phase 7 — Store *(en cours : catalogue GaetanVigner/Any360Catalog, téléchargement des releases, activation par le disque — dans le cœur, partagée avec l'édition Standalone —, jaquettes ; reste fenêtre de fichier et vraie ISO testées par l'utilisateur, mises à jour)*
 - **Catalogue = un dépôt GitHub** (`any360-catalog`) : une entrée JSON par jeu
   porté (dépôt, images, plateformes, compatibilité, état), validée par CI.
 - Le launcher lit l'index (raw GitHub / Pages), affiche le store, installe

@@ -88,6 +88,16 @@ describe('GameHero', () => {
     expect(wrapper.emitted('settings')).toHaveLength(1)
   })
 
+  it('offers to activate a game that needs its disc, unless an activation runs', async () => {
+    const hero = mount(GameHero, { props: { game: game({ state: 'needs-disc' }) } })
+    const button = hero.findAll('button').find(b => b.text().includes('Activer avec le disque'))!
+    expect(hero.text()).not.toContain('Jouer')
+    await button.trigger('click')
+    expect(hero.emitted('activate')).toHaveLength(1)
+    const busy = mount(GameHero, { props: { game: game({ state: 'needs-disc' }), busy: true } })
+    expect(busy.findAll('button').find(b => b.text().includes('Activer'))!.attributes('disabled')).toBeDefined()
+  })
+
   it('offers Installer / Mettre à jour, and disables Jouer while running', () => {
     expect(mount(GameHero, { props: { game: game({ state: 'not-installed' }) } }).text()).toContain('Installer')
     expect(mount(GameHero, { props: { game: game({ state: 'update-available' }) } }).text()).toContain('Mettre à jour')

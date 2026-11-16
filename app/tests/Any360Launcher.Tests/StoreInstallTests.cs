@@ -156,7 +156,7 @@ public sealed class CatalogTests
 {
     public static CatalogTitle Title(string id = "demo", string sha = "", long size = 3) => new(
         id, "Demo", "4D5307DC", "owner/demo", "A demo",
-        new CatalogDisc(sha.Length > 0 ? sha : new string('A', 64), size, null),
+        new DiscSpec(sha.Length > 0 ? sha : new string('A', 64), size, null),
         [new CatalogAsset(Catalog.CurrentOs, "Demo-*-x64.zip")],
         [new CatalogExecutable(Catalog.CurrentOs, "bin/demo.exe")],
         ["--game_data_root={game}", "--user_data_root={userData}", "--x"],
@@ -172,7 +172,7 @@ public sealed class CatalogTests
     [Fact]
     public void Every_problem_is_listed()
     {
-        var bad = Title("Bad Id") with { Repo = "nope", Disc = new CatalogDisc("xyz", 0, null), Assets = [new CatalogAsset("plan9", "x.zip")], Arguments = ["{gaem}"] };
+        var bad = Title("Bad Id") with { Repo = "nope", Disc = new DiscSpec("xyz", 0, null), Assets = [new CatalogAsset("plan9", "x.zip")], Arguments = ["{gaem}"] };
         var errors = Catalog.Validate(new CatalogFile(2, [bad, Title(), Title()]));
         Assert.Contains(errors, e => e.Contains("version 2"));
         Assert.Contains(errors, e => e.Contains("lowercase"));
@@ -188,6 +188,7 @@ public sealed class CatalogTests
     [InlineData("Demo-*-x64.zip", "demo-v1.2-X64.ZIP", true)]
     [InlineData("Demo-*-x64.zip", "Demo-v1.2-arm64.zip", false)]
     [InlineData("Demo.zip", "Demo.zip.sha256", false)]
+    [InlineData("CrackdownRewrite-*-windows-x64.zip", "CrackdownRewrite-v2026.11.16-windows-x64-standalone.zip", false)] // the release's standalone archive is never the store's download
     public void Asset_patterns(string pattern, string name, bool matches) => Assert.Equal(matches, Catalog.AssetMatches(pattern, name));
 
     [Fact]

@@ -1,16 +1,11 @@
+import type { Job } from '@any360/launcher'
+
 /** The Store module's API (/api/Store/…). */
 
 export type TitleState = 'available' | 'needs-disc' | 'needs-build' | 'installed'
 
-export interface Job {
-  titleId: string
-  kind: 'install' | 'activate'
-  phase: string
-  done: number
-  total: number
-  status: 'running' | 'done' | 'error' | 'cancelled'
-  message?: string | null
-}
+// Jobs look the same everywhere: the core's (disc activation) and the store's (download).
+export { jobPercent, jobText, type Job } from '@any360/launcher'
 
 export interface StoreTitle {
   id: string
@@ -65,20 +60,6 @@ export async function pickDisc(): Promise<string | null> {
 }
 
 /** "1,2 Go / 6,6 Go", "34 %". */
-export function jobText(job: Job): string {
-  if (job.total <= 0) {
-    return job.phase
-  }
-  const gb = (bytes: number) => `${(bytes / 2 ** 30).toFixed(1).replace('.', ',')} Go`
-  const mb = (bytes: number) => `${Math.round(bytes / 2 ** 20)} Mo`
-  const size = job.total >= 2 ** 30 ? gb : mb
-  return `${job.phase} — ${size(job.done)} / ${size(job.total)}`
-}
-
-export function jobPercent(job: Job): number | undefined {
-  return job.total > 0 ? Math.min(100, Math.round((job.done / job.total) * 100)) : undefined
-}
-
 /** What a title's state means, and the next step. */
 export const stateLabel: Record<TitleState, { badge: string; kind: string }> = {
   available: { badge: 'Disponible', kind: 'badge-ghost' },

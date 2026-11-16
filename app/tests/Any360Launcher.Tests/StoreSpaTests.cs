@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Any360Launcher.Core;
 using Store;
 
 namespace Any360Launcher.Tests;

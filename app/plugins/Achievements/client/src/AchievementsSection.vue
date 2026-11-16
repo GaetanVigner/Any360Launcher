@@ -13,9 +13,13 @@ const props = defineProps<{ game: Game }>()
 const summary = ref<AchievementSummary | null>(null)
 const filter = ref<Filter>('all')
 
-watch(() => props.game.id, async id => {
-  summary.value = null
-  filter.value = 'all'
+// Read again when the game changes, and when its state or counts do: the list
+// appears once the disc is activated, and new unlocks show after a session.
+watch(() => [props.game.id, props.game.state, props.game.achievements?.total, props.game.achievements?.unlocked] as const, async ([id], previous) => {
+  if (previous?.[0] !== id) {
+    summary.value = null
+    filter.value = 'all'
+  }
   try {
     summary.value = await getAchievements(id)
   } catch {

@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace Store;
+namespace Any360Launcher.Core;
 
 /// <summary>A long task (download, disc copy) as the client polls it.</summary>
 public sealed record JobView(string TitleId, string Kind, string Phase, long Done, long Total, string Status, string? Message);
@@ -67,7 +67,7 @@ public sealed class JobRegistry
             {
                 job.Status = "error";
                 job.Message = e.Message;
-                Console.Error.WriteLine($"[store] {kind} {titleId}: {e}");
+                Console.Error.WriteLine($"[jobs] {kind} {titleId}: {e}");
             }
         });
         return null;

@@ -1,6 +1,5 @@
 using System.IO.Compression;
 using System.Net.Http.Headers;
-using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace Store;
@@ -28,9 +27,6 @@ public sealed record InstalledRelease(string Tag, string Asset);
 /// </summary>
 public sealed class Installer(HttpMessageHandler? handler = null)
 {
-    private const long SpaceMargin = 64L << 20;
-
-
     private readonly HttpClient _http = CreateClient(handler);
 
     private static HttpClient CreateClient(HttpMessageHandler? handler)
@@ -93,7 +89,7 @@ public sealed class Installer(HttpMessageHandler? handler = null)
 
         progress.Restart("Décompression", 0);
         var staging = paths.Build + ".new";
-        DeleteDirectory(staging);
+        DiscInstaller.DeleteDirectory(staging);
         try
         {
             ZipFile.ExtractToDirectory(zip, staging);
@@ -101,11 +97,11 @@ public sealed class Installer(HttpMessageHandler? handler = null)
             var entries = Directory.GetFileSystemEntries(staging);
             var root = entries.Length == 1 && Directory.Exists(entries[0]) ? entries[0] : staging;
             File.WriteAllBytes(Path.Combine(root, ".any360-release.json"), NetVueJson.SerializeToUtf8Bytes(new InstalledRelease(release.TagName, asset.Name)));
-            Swap(root, paths.Build);
+            DiscInstaller.Swap(root, paths.Build);
         }
         finally
         {
-            DeleteDirectory(staging);
+            DiscInstaller.DeleteDirectory(staging);
             File.Delete(zip);
         }
 
@@ -137,139 +133,13 @@ public sealed class Installer(HttpMessageHandler? handler = null)
 
     // ---- 2. the game ----------------------------------------------------------------
 
-    /// <summary>The source's files: an XDVDFS image, or a folder holding default.xex.</summary>
-    private sealed class DiscSource : IDisposable
-    {
-        private readonly XdvdfsImage? _image;
-        private readonly string? _folder;
-
-        public List<(string Path, long Size)> Files { get; }
-
-        public DiscSource(string path)
-        {
-            if (Directory.Exists(path))
-            {
-                _folder = path;
-                Files = [.. Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories)
-                    .Select(f => (Path.GetRelativePath(path, f).Replace('\\', '/'), new FileInfo(f).Length))];
-            }
-            else if (File.Exists(path))
-            {
-                try
-                {
-                    _image = XdvdfsImage.Open(path);
-                }
-                catch (XdvdfsException e) when (e.Status == XdvdfsStatus.NotAnImage)
-                {
-                    throw new InvalidOperationException("Ce fichier n'est pas une image de disque Xbox 360.");
-                }
-
-                Files = [.. _image.Files.Select(f => (f.Path, f.Size))];
-            }
-            else
-            {
-                throw new InvalidOperationException("Ce fichier ou dossier n'existe pas.");
-            }
-        }
-
-        public void CopyTo(string relative, Stream destination, Action<long> progress, CancellationToken cancel)
-        {
-            if (_image is not null)
-            {
-                _image.CopyTo(_image.Find(relative)!, destination, progress, cancel);
-                return;
-            }
-
-            using var source = File.OpenRead(Path.Combine(_folder!, relative));
-            var buffer = new byte[1 << 20];
-            int read;
-            while ((read = source.Read(buffer)) > 0)
-            {
-                cancel.ThrowIfCancellationRequested();
-                destination.Write(buffer, 0, read);
-                progress(read);
-            }
-        }
-
-        public void Dispose() => _image?.Dispose();
-    }
-
-    public Task<string> ActivateDiscAsync(CatalogTitle title, string source, JobProgress progress, CancellationToken cancel) =>
-        Task.Run(() => ActivateDisc(title, source, progress, cancel), cancel);
-
-    private string ActivateDisc(CatalogTitle title, string source, JobProgress progress, CancellationToken cancel)
+    public async Task<string> ActivateDiscAsync(CatalogTitle title, string source, JobProgress progress, CancellationToken cancel)
     {
         var paths = InstallPaths.For(title.Id);
-        progress.Restart("Lecture du disque", 0);
-        using var disc = new DiscSource(source);
-
-        var xex = disc.Files.FirstOrDefault(f => string.Equals(f.Path, "default.xex", StringComparison.OrdinalIgnoreCase));
-        if (xex.Path is null)
-        {
-            throw new InvalidOperationException("Pas de default.xex à la racine : ce n'est pas un disque de jeu Xbox 360.");
-        }
-
-        progress.Restart("Vérification de la version du jeu", xex.Size);
-        string sha;
-        using (var hasher = new HashingStream())
-        {
-            disc.CopyTo(xex.Path, hasher, progress.Add, cancel);
-            sha = hasher.Hex();
-        }
-
-        if (xex.Size != title.Disc.XexSize || !string.Equals(sha, title.Disc.XexSha256, StringComparison.OrdinalIgnoreCase))
-        {
-            throw new InvalidOperationException($"Ce disque n'est pas la version de {title.Title} que ce portage prend en charge (default.xex différent).");
-        }
-
-        var excluded = title.Disc.Excluded ?? ["$SystemUpdate/"];
-        var files = disc.Files.Where(f => !excluded.Any(p => f.Path.StartsWith(p, StringComparison.OrdinalIgnoreCase))).ToList();
-        var total = files.Sum(f => f.Size);
         Directory.CreateDirectory(paths.Bundle);
-        var free = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(paths.Bundle))!).AvailableFreeSpace;
-        if (free < total + SpaceMargin)
-        {
-            throw new InvalidOperationException($"Espace disque insuffisant : {total / (1 << 30):0.0} Go nécessaires, {free / (1 << 30):0.0} Go libres.");
-        }
-
-        var staging = paths.Game + ".new";
-        DeleteDirectory(staging);
-        try
-        {
-            progress.Restart("Copie des fichiers du jeu", total);
-            foreach (var (relative, size) in files)
-            {
-                cancel.ThrowIfCancellationRequested();
-                var target = Path.GetFullPath(Path.Combine(staging, relative));
-                if (!target.StartsWith(Path.GetFullPath(staging) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-                {
-                    throw new InvalidOperationException($"Chemin dangereux dans le disque : {relative}");
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                using (var output = File.Create(target))
-                {
-                    disc.CopyTo(relative, output, progress.Add, cancel);
-                }
-
-                if (new FileInfo(target).Length != size)
-                {
-                    throw new InvalidOperationException($"Copie incomplète : {relative}");
-                }
-            }
-
-            progress.Restart("Finalisation", 0);
-            Swap(staging, paths.Game);
-        }
-        finally
-        {
-            DeleteDirectory(staging);
-        }
-
-        progress.Restart("Lecture des succès du jeu", 0);
-        var (info, achievements) = SpaExtractor.Extract(Path.Combine(paths.Game, "default.xex"), paths.Bundle);
+        var done = await DiscInstaller.ActivateAsync(title.Disc, source, paths.Game, paths.Bundle, progress, cancel);
         WriteManifestIfReady(title);
-        return $"{info.Names.GetValueOrDefault(info.DefaultLanguage) ?? title.Title} activé : {files.Count} fichiers, {achievements} succès.";
+        return $"{DiscInstaller.Name(done.Title, title.Title)} activé : {done.Files} fichiers, {done.Achievements} succès.";
     }
 
     // ---- 3. the manifest ------------------------------------------------------------
@@ -295,6 +165,7 @@ public sealed class Installer(HttpMessageHandler? handler = null)
             ["arguments"] = (title.Arguments ?? []).Select(a => Catalog.Resolve(a, paths)).ToList(),
             ["options"] = title.Options,
             ["userData"] = "user_data",
+            ["disc"] = title.Disc,
             ["saves"] = title.Saves is { Length: > 0 } saves ? Catalog.Resolve(saves, paths) : null,
             ["achievementsTotal"] = 0,
         };
@@ -336,77 +207,6 @@ public sealed class Installer(HttpMessageHandler? handler = null)
         catch
         {
             return null;
-        }
-    }
-
-    // ---- files ----------------------------------------------------------------------
-
-    /// <summary>Puts a staged folder in place, the previous one kept until the new one is there.</summary>
-    private static void Swap(string staged, string target)
-    {
-        var backup = target + ".old";
-        DeleteDirectory(backup);
-        if (Directory.Exists(target))
-        {
-            Directory.Move(target, backup);
-        }
-
-        try
-        {
-            Directory.Move(staged, target);
-        }
-        catch
-        {
-            if (Directory.Exists(backup) && !Directory.Exists(target))
-            {
-                Directory.Move(backup, target);
-            }
-
-            throw;
-        }
-
-        DeleteDirectory(backup);
-    }
-
-    private static void DeleteDirectory(string path)
-    {
-        if (Directory.Exists(path))
-        {
-            Directory.Delete(path, recursive: true);
-        }
-    }
-
-    /// <summary>A write-only stream that hashes what it is given.</summary>
-    private sealed class HashingStream : Stream
-    {
-        private readonly IncrementalHash _hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-
-        public string Hex() => Convert.ToHexString(_hash.GetHashAndReset());
-
-        public override void Write(byte[] buffer, int offset, int count) => _hash.AppendData(buffer, offset, count);
-
-        public override bool CanRead => false;
-
-        public override bool CanSeek => false;
-
-        public override bool CanWrite => true;
-
-        public override long Length => 0;
-
-        public override long Position { get; set; }
-
-        public override void Flush() { }
-
-        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-
-        public override void SetLength(long value) => throw new NotSupportedException();
-
-        protected override void Dispose(bool disposing)
-        {
-            _hash.Dispose();
-            base.Dispose(disposing);
         }
     }
 }

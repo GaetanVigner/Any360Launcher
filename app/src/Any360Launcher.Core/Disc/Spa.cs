@@ -1,8 +1,9 @@
+using NetVue.Core;
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Store;
+namespace Any360Launcher.Core;
 
 /// <summary>
 /// A title's metadata from its XEX: the C# twin of Any360's

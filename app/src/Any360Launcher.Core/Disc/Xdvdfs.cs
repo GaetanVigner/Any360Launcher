@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
-namespace Store;
+namespace Any360Launcher.Core;
 
 /// <summary>
 /// A read-only Xbox 360 game disc image (XDVDFS). A port of CrackdownRewrite's

@@ -41,7 +41,9 @@ if (-not $NoBuild) {
         $cargoArgs += @('--config', "patch.'https://github.com/GaetanVigner/NetVue'.netvue-shell.path='$shellPath'")
         Write-Host "   netvue-shell from $shellPath" -ForegroundColor DarkGray
     }
-    cargo @cargoArgs
+    # From editions/: cargo reads editions/.cargo/config.toml (the shared target folder) only from there.
+    Push-Location (Join-Path $root 'editions')
+    try { cargo @cargoArgs } finally { Pop-Location }
     if ($LASTEXITCODE) { throw "cargo build failed ($LASTEXITCODE)" }
 
     $exe = if ($IsWindows -or $env:OS -eq 'Windows_NT') { "$crate.exe" } else { $crate }

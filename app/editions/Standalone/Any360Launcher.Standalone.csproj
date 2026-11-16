@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<!--
-	  Any360 Launcher — Standalone: one game, nothing else. The core alone (its page, Jouer, options) with the game manifest in games/ bundled next to it. For someone who wants just that game.
+	  Any360 Launcher — Standalone: one game, nothing else. The core (its page, Activer avec le disque, Jouer, options) with the game bundled next to it in games/, plus its achievements and playtime. For someone who wants just that game: each port's release ships it (Any360Catalog tools/package_standalone.py puts the port's build and manifest in games/<id>/).
 
 	  An edition = the launcher core + a list of modules, compiled into one
 	  NativeAOT library for its Tauri shell (./shell). Nothing else differs.
@@ -29,7 +29,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- No modules: the core only. -->
+		<!-- Only what concerns the one game: no library, store, updates or Big Picture. -->
+		<TrimmerRootAssembly Include="Achievements" />
+		<TrimmerRootAssembly Include="Playtime" />
+		<NetVuePlugin Include="..\..\plugins\Achievements\Achievements.csproj" />
+		<NetVuePlugin Include="..\..\plugins\Playtime\Playtime.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

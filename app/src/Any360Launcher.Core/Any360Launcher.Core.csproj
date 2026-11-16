@@ -16,6 +16,8 @@
 		<Nullable>enable</Nullable>
 		<IsAotCompatible>true</IsAotCompatible>
 		<RootNamespace>Any360Launcher.Core</RootNamespace>
+		<!-- The Windows file dialog (Disc/FilePicker) passes pointers. -->
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	</PropertyGroup>
 
 	<ItemGroup>

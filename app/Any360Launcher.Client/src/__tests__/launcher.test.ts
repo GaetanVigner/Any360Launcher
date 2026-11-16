@@ -154,3 +154,61 @@ describe('shell', () => {
     expect(notify).toHaveBeenCalledWith('Salut', 'info')
   })
 })
+
+describe('disc activation', () => {
+  const job = (status: launcher.Job['status'], message: string | null = null): launcher.Job =>
+    ({ titleId: 'crackdown', kind: 'activate', phase: 'Copie des fichiers du jeu', done: 2 ** 30, total: 4 * 2 ** 30, status, message })
+
+  it('picks the disc, starts the copy and follows it to the end', async () => {
+    const notify = vi.fn()
+    launcher.connectShell({ openOptions: () => {}, notify })
+    const states = [job('running'), job('done', 'Crackdown activé : 10 fichiers, 50 succès.')]
+    const calls = backend({
+      '/api/launcher/pick': { path: 'D:\ISO\Crackdown.iso' },
+      '/api/launcher/activate': { started: true },
+      '/api/launcher/jobs': () => [states.length > 1 ? states.shift() : states[0]],
+      '/api/launcher/games': [{ ...crackdown }],
+    })
+    vi.useFakeTimers()
+    const done = launcher.activate({ ...crackdown, state: 'needs-disc' })
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(await done).toBe(true)
+    expect(calls.find(c => c.url === '/api/launcher/activate')!.body).toEqual({ id: 'crackdown', path: 'D:\ISO\Crackdown.iso' })
+    expect(launcher.activations.crackdown!.status).toBe('done')
+    expect(notify).toHaveBeenCalledWith('Crackdown activé : 10 fichiers, 50 succès.', 'success')
+    expect(launcher.games.value[0]!.state).toBe('installed')
+  })
+
+  it('does nothing when the dialog is cancelled, and says why the core refused', async () => {
+    const notify = vi.fn()
+    launcher.connectShell({ openOptions: () => {}, notify })
+    let calls = backend({ '/api/launcher/pick': { path: null } })
+    expect(await launcher.activate(crackdown)).toBe(false)
+    expect(calls.map(c => c.url)).toEqual(['/api/launcher/pick'])
+
+    calls = backend({ '/api/launcher/activate': { started: false, error: 'Choisissez l’image du disque.' } })
+    expect(await launcher.activateFrom(crackdown, ' ')).toBe(false)
+    expect(notify).toHaveBeenCalledWith('Choisissez l’image du disque.', 'error')
+  })
+
+  it('reports a failed copy, forgets a game with no job, and cancels', async () => {
+    const notify = vi.fn()
+    launcher.connectShell({ openOptions: () => {}, notify })
+    let jobs = [job('error', 'Ce disque n’est pas la bonne version')]
+    const calls = backend({ '/api/launcher/jobs': () => jobs, '/api/launcher/games': [], '/api/launcher/cancel': { started: true } })
+    expect((await launcher.followActivation('crackdown'))?.status).toBe('error')
+    expect(notify).toHaveBeenCalledWith('Ce disque n’est pas la bonne version', 'error')
+    jobs = []
+    expect(await launcher.followActivation('crackdown')).toBeUndefined()
+    expect(launcher.activations.crackdown).toBeUndefined()
+
+    await launcher.cancelActivation('crackdown')
+    expect(calls.at(-1)).toEqual({ url: '/api/launcher/cancel', body: { id: 'crackdown' } })
+  })
+
+  it('writes progress in Go or Mo', () => {
+    expect(launcher.jobText(job('running'))).toBe('Copie des fichiers du jeu — 1,0 Go / 4,0 Go')
+    expect(launcher.jobPercent(job('running'))).toBe(25)
+    expect(launcher.jobPercent({ ...job('running'), total: 0 })).toBeUndefined()
+  })
+})

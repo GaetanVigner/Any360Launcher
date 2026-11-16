@@ -1,6 +1,7 @@
 /** What the components display. Shapes follow docs/ROADMAP.md; the launcher's API will return these. */
 
-export type InstallState = 'installed' | 'update-available' | 'not-installed' | 'running'
+/** needs-disc: the port is there, the game files must come from the player's disc first (Activer avec le disque). */
+export type InstallState = 'installed' | 'update-available' | 'not-installed' | 'needs-disc' | 'running'
 
 export interface Game {
   id: string

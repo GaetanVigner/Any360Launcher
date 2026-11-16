@@ -83,4 +83,24 @@ describe('AchievementsSection', () => {
     await flushPromises()
     expect(offline.find('section').exists()).toBe(false)
   })
+
+  it('appears once the game is activated, and reads new unlocks after a session', async () => {
+    let answer: AchievementSummary = { items: [], unlocked: 0, total: 0, gamerscore: 0, gamerscoreTotal: 0 }
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(answer))))
+    const wrapper = mount(AchievementsSection, { props: { game: { ...game, state: 'needs-disc' as const } } })
+    await flushPromises()
+    expect(wrapper.find('section').exists()).toBe(false)
+
+    answer = { ...summary, unlocked: 0 }
+    await wrapper.setProps({ game: { ...game, achievements: { unlocked: 0, total: 3 } } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('0 / 3')
+    await wrapper.findAll('[role="tab"]').find(t => t.text() === 'À obtenir')!.trigger('click')
+
+    answer = summary
+    await wrapper.setProps({ game: { ...game, achievements: { unlocked: 2, total: 3 } } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('2 / 3')
+    expect(wrapper.findAll('.list-row')).toHaveLength(1) // same game: the chosen tab stays
+  })
 })

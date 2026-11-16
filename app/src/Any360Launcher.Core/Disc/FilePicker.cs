@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-namespace Store;
+namespace Any360Launcher.Core;
 
 /// <summary>
 /// The system's "open file" dialog, from the .NET side (it works the same

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Clock, Download, Info, Play, Settings, Trophy } from 'lucide-vue-next'
+import { Clock, Disc3, Download, Info, Play, Settings, Trophy } from 'lucide-vue-next'
 import type { Game } from '../types'
 import { formatPlaytime, percent } from '../format'
 import GameCover from './GameCover.vue'
@@ -7,10 +7,11 @@ import GameCover from './GameCover.vue'
 /**
  * The top of a game page, Steam's arrangement: a wide hero image fading into
  * the page, then one bar with the main action (Jouer / Installer / Mettre à
- * jour) and the facts that matter before playing.
+ * jour / Activer avec le disque) and the facts that matter before playing.
+ * `busy` disables the main action (an activation in progress).
  */
-defineProps<{ game: Game }>()
-defineEmits<{ play: []; settings: [] }>()
+defineProps<{ game: Game; busy?: boolean }>()
+defineEmits<{ play: []; settings: []; activate: [] }>()
 </script>
 
 <template>
@@ -35,11 +36,19 @@ defineEmits<{ play: []; settings: [] }>()
         class="btn btn-primary btn-lg gap-2"
       ><Download class="size-5" aria-hidden="true" /> Mettre à jour</button>
       <button
+        v-else-if="game.state === 'needs-disc'"
+        type="button"
+        data-nav
+        class="btn btn-primary btn-lg gap-2"
+        :disabled="busy"
+        @click="$emit('activate')"
+      ><Disc3 class="size-5" aria-hidden="true" /> Activer avec le disque…</button>
+      <button
         v-else
         type="button"
         data-nav
         class="btn btn-primary btn-lg min-w-40 gap-2"
-        :disabled="game.state === 'running'"
+        :disabled="busy || game.state === 'running'"
         @click="$emit('play')"
       >
         <Play class="size-5" aria-hidden="true" />

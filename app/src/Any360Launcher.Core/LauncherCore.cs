@@ -9,6 +9,10 @@ public sealed record LaunchResult(bool Started, string? Error);
 
 public sealed record OptionChange(string? Game, string Key, string? Value);
 
+public sealed record ActivateBody(string? Id, string? Path);
+
+public sealed record PickedFile(string? Path);
+
 public sealed record GameOptions(Dictionary<string, string> Global, Dictionary<string, string> Overrides, List<string> Arguments);
 
 /// <summary>
@@ -29,6 +33,10 @@ public sealed record GameOptions(Dictionary<string, string> Global, Dictionary<s
 ///   GET  art?id=…&amp;kind=cover|hero      a game's artwork file (see GameManifest.LocalImage)
 ///   GET  asset?id=…&amp;path=…             any image of the game's folder (achievement icons…)
 ///   GET  bundle-art?id=…&amp;kind=cover|hero  an Any360 title bundle's artwork, installed or not (the store)
+///   POST activate {id, path}   installs a "needs-disc" game's files from its disc image or folder (a job)
+///   POST pick                  the system's file dialog for a disc image: {path} or {path: null}
+///   GET  jobs                  every activation's progress
+///   POST cancel {id}
 /// </summary>
 public static class LauncherCore
 {
@@ -72,6 +80,21 @@ public static class LauncherCore
             var error = Runner().Launch(body.Id);
             return new LaunchResult(error is null, error);
         });
+
+        routes.MapPost("/api/launcher/activate", request =>
+        {
+            var body = request.ReadJson<ActivateBody>();
+            var error = Runner().Activate(body?.Id ?? "", body?.Path);
+            return new LaunchResult(error is null, error);
+        });
+
+        routes.MapPost("/api/launcher/pick", async _ =>
+            (object?)new PickedFile(await FilePicker.PickFileAsync("Choisir l'image du disque", "Image disque Xbox 360", "*.iso")));
+
+        routes.MapGet("/api/launcher/jobs", _ => Runner().Jobs.All());
+
+        routes.MapPost("/api/launcher/cancel", request =>
+            new LaunchResult(Runner().Jobs.Cancel(request.ReadJson<LaunchBody>()?.Id ?? ""), null));
 
         routes.Map("GET", "/api/launcher/art", request =>
         {

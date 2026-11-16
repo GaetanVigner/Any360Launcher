@@ -55,8 +55,9 @@ public sealed class GameRunner(IServiceProvider services, OptionsStore options)
             ["id"] = game.Id,
             ["title"] = game.Title,
             ["state"] = IsRunning(game.Id) ? "running"
-                : game.ResolveExecutable() is { } exe && File.Exists(exe) ? "installed"
-                : "not-installed",
+                : game.ResolveExecutable() is not { } exe || !File.Exists(exe) ? "not-installed"
+                : game.NeedsDisc() ? "needs-disc"
+                : "installed",
             ["repo"] = game.Repo,
             ["version"] = game.Version,
             ["coverUrl"] = ArtUrl(game, "cover"),
@@ -89,14 +90,52 @@ public sealed class GameRunner(IServiceProvider services, OptionsStore options)
     public IReadOnlyList<string> ArgumentsFor(GameManifest game)
     {
         var effective = options.Effective(game.Id);
-        var arguments = new List<string>(game.Arguments ?? []);
-        arguments.AddRange(game.ArgumentsFor(effective));
+        var arguments = new List<string>((game.Arguments ?? []).Select(game.ExpandPlaceholders));
+        arguments.AddRange(game.ArgumentsFor(effective).Select(game.ExpandPlaceholders));
         if (effective.TryGetValue("launchArguments", out var extra) && !string.IsNullOrWhiteSpace(extra))
         {
             arguments.AddRange(extra.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         }
 
         return arguments;
+    }
+
+    /// <summary>Activations in progress or finished (one per game at a time).</summary>
+    public JobRegistry Jobs { get; } = new();
+
+    /// <summary>
+    /// Starts activating a game that needs its disc (see GameManifest.Disc):
+    /// the files go to its game folder, the title's metadata next to its
+    /// manifest. Null when the job started, otherwise why it could not.
+    /// </summary>
+    public string? Activate(string id, string? source)
+    {
+        var game = Find(id);
+        if (game is null)
+        {
+            return $"Jeu inconnu : {id}";
+        }
+
+        if (game.Disc is not { } disc)
+        {
+            return "Ce jeu ne s'active pas avec un disque.";
+        }
+
+        if (string.IsNullOrWhiteSpace(source))
+        {
+            return "Choisissez l'image du disque.";
+        }
+
+        if (IsRunning(game.Id))
+        {
+            return "Le jeu est lancé : quittez-le d'abord.";
+        }
+
+        return Jobs.Start(game.Id, "activate", async (progress, cancel) =>
+        {
+            var done = await DiscInstaller.ActivateAsync(disc, source, game.ResolveGameFolder()!, game.Folder, progress, cancel);
+            return $"{DiscInstaller.Name(done.Title, game.Title)} activé : {done.Files} fichiers, {done.Achievements} succès.";
+        });
     }
 
     /// <summary>Starts a game. Null on success, otherwise why it could not start.</summary>
@@ -117,6 +156,11 @@ public sealed class GameRunner(IServiceProvider services, OptionsStore options)
         if (executable is null || !File.Exists(executable))
         {
             return "Exécutable introuvable pour ce système.";
+        }
+
+        if (game.NeedsDisc())
+        {
+            return "Activez d'abord le jeu avec son disque.";
         }
 
         var start = new ProcessStartInfo(executable)
