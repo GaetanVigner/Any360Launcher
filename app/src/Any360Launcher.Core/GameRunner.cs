@@ -64,6 +64,12 @@ public sealed class GameRunner(IServiceProvider services, OptionsStore options)
             ["heroUrl"] = ArtUrl(game, "hero"),
         };
 
+        // Why a game cannot start: the executable it names for this system, missing (or "" when it names none).
+        if (view["state"] is "not-installed")
+        {
+            view["missingExecutable"] = game.ResolveExecutable() ?? "";
+        }
+
         foreach (var details in services.GetServices<IGameDetails>())
         {
             try

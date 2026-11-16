@@ -32,6 +32,13 @@ onMounted(() => followActivation(props.id))
 
     <main v-if="game" class="flex-1 overflow-y-auto">
       <GameHero :game="game" :busy="running" @play="launch(game)" @settings="openOptions(game)" @activate="activate(game)" />
+      <div v-if="game.state === 'not-installed'" role="status" class="mx-6 mt-6 rounded-box border border-base-300 bg-base-200 p-4 text-sm" data-missing>
+        <template v-if="game.missingExecutable">
+          {{ game.title }} n’est pas installé ici : son exécutable est introuvable
+          (<code class="break-all">{{ game.missingExecutable }}</code>).
+        </template>
+        <template v-else>{{ game.title }} n’a pas de version pour ce système.</template>
+      </div>
       <div v-if="game.state === 'needs-disc' || running" class="mx-6 mt-6 rounded-box border border-base-300 bg-base-200 p-4" data-activation>
         <template v-if="running && job">
           <div class="flex items-center gap-3">

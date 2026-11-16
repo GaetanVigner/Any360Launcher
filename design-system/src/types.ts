@@ -11,6 +11,8 @@ export interface Game {
   /** Wide header (≈ 3.4:1) for the game page / Big Picture hero. */
   heroUrl?: string
   state: InstallState
+  /** not-installed: the executable the game names for this system, missing ("" when it names none). */
+  missingExecutable?: string
   /**
    * Fields below come from optional launcher modules (Playtime, Achievements…):
    * absent when the module is not in the edition, and the components then

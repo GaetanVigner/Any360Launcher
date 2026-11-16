@@ -87,6 +87,7 @@ public sealed class GameRunnerTests
         Assert.Equal("installed", view["state"]);
         Assert.Equal(2, view["extra"]);
         Assert.Equal("not-installed", runner.View(missing)["state"]);
+        Assert.Equal(missing.ResolveExecutable() ?? "", runner.View(missing)["missingExecutable"]);
     }
 
     [Fact]

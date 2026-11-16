@@ -9,8 +9,13 @@ import GameCover from './GameCover.vue'
  * the page, then one bar with the main action (Jouer / Installer / Mettre à
  * jour / Activer avec le disque) and the facts that matter before playing.
  * `busy` disables the main action (an activation in progress).
+ *
+ * Installer and Mettre à jour show only when the page handles them (@install,
+ * @update: declared as props so their presence is known). Without a handler a
+ * missing game says so (disabled "Non installé") and an update leaves Jouer:
+ * never a button that does nothing.
  */
-defineProps<{ game: Game; busy?: boolean }>()
+const props = defineProps<{ game: Game; busy?: boolean; onInstall?: () => void; onUpdate?: () => void }>()
 defineEmits<{ play: []; settings: []; activate: [] }>()
 </script>
 
@@ -24,16 +29,26 @@ defineEmits<{ play: []; settings: []; activate: [] }>()
 
     <div class="flex flex-wrap items-center gap-6 bg-base-200 px-6 py-3">
       <button
-        v-if="game.state === 'not-installed'"
+        v-if="game.state === 'not-installed' && props.onInstall"
         type="button"
         data-nav
         class="btn btn-primary btn-lg gap-2"
+        :disabled="busy"
+        @click="props.onInstall()"
       ><Download class="size-5" aria-hidden="true" /> Installer</button>
       <button
-        v-else-if="game.state === 'update-available'"
+        v-else-if="game.state === 'not-installed'"
+        type="button"
+        class="btn btn-lg gap-2"
+        disabled
+      >Non installé</button>
+      <button
+        v-else-if="game.state === 'update-available' && props.onUpdate"
         type="button"
         data-nav
         class="btn btn-primary btn-lg gap-2"
+        :disabled="busy"
+        @click="props.onUpdate()"
       ><Download class="size-5" aria-hidden="true" /> Mettre à jour</button>
       <button
         v-else-if="game.state === 'needs-disc'"

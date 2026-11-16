@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import AchievementList from '../components/AchievementList.vue'
 import AppNavbar from '../components/AppNavbar.vue'
@@ -98,9 +98,24 @@ describe('GameHero', () => {
     expect(busy.findAll('button').find(b => b.text().includes('Activer'))!.attributes('disabled')).toBeDefined()
   })
 
+  it('never shows an Installer or Mettre à jour that nothing handles', () => {
+    const missing = mount(GameHero, { props: { game: game({ state: 'not-installed' }) } })
+    expect(missing.text()).not.toContain('Installer')
+    expect(missing.findAll('button').find(b => b.text().includes('Non installé'))!.attributes('disabled')).toBeDefined()
+    const update = mount(GameHero, { props: { game: game({ state: 'update-available' }) } })
+    expect(update.text()).not.toContain('Mettre à jour')
+    expect(update.findAll('button').find(b => b.text().includes('Jouer'))!.attributes('disabled')).toBeUndefined()
+  })
+
   it('offers Installer / Mettre à jour, and disables Jouer while running', () => {
-    expect(mount(GameHero, { props: { game: game({ state: 'not-installed' }) } }).text()).toContain('Installer')
-    expect(mount(GameHero, { props: { game: game({ state: 'update-available' }) } }).text()).toContain('Mettre à jour')
+    const onInstall = vi.fn()
+    const onUpdate = vi.fn()
+    const install = mount(GameHero, { props: { game: game({ state: 'not-installed' }), onInstall } })
+    install.findAll('button').find(b => b.text().includes('Installer'))!.trigger('click')
+    expect(onInstall).toHaveBeenCalledOnce()
+    const update = mount(GameHero, { props: { game: game({ state: 'update-available' }), onUpdate } })
+    update.findAll('button').find(b => b.text().includes('Mettre à jour'))!.trigger('click')
+    expect(onUpdate).toHaveBeenCalledOnce()
     const running = mount(GameHero, { props: { game: game({ state: 'running' }) } })
     expect(running.findAll('button').find(b => b.text().includes('En cours'))!.attributes('disabled')).toBeDefined()
   })
