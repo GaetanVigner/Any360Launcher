@@ -44,6 +44,8 @@ public sealed record LibrarySettings(List<string> Folders);
 /// <summary>
 /// Where the library's games come from:
 ///   - %APPDATA%\Any360Launcher\library (created on first run): manifests dropped there;
+///   - Any360's title bundles (LauncherPaths.TitlesRoot: the games the Store
+///     installed, or any360 tools prepared), always, without being added;
 ///   - the folders the user added from the launcher (library.json): a game's
 ///     install folder (its any360.game.json), a folder of games, or one manifest file;
 ///   - every folder in ANY360_LIBRARY (separated like PATH): a games drive, a dev checkout.
@@ -62,6 +64,7 @@ public sealed class LibraryFolders : IGameSource
         var home = Path.Combine(LauncherPaths.DataRoot, "library");
         Directory.CreateDirectory(home);
         var games = ManifestFolder.Read(home).ToList();
+        games.AddRange(ManifestFolder.Scan(LauncherPaths.TitlesRoot));
 
         foreach (var folder in Folders())
         {

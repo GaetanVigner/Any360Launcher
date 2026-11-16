@@ -53,6 +53,7 @@
 		<ProjectReference Include="..\plugins\BigPicture\BigPicture.csproj" ReferenceOutputAssembly="false" Private="false" />
 		<ProjectReference Include="..\plugins\Saves\Saves.csproj" ReferenceOutputAssembly="false" Private="false" />
 		<ProjectReference Include="..\plugins\Achievements\Achievements.csproj" ReferenceOutputAssembly="false" Private="false" />
+		<ProjectReference Include="..\plugins\Store\Store.csproj" ReferenceOutputAssembly="false" Private="false" />
 	</ItemGroup>
 
 	<ItemGroup>

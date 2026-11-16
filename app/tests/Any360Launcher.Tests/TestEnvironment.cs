@@ -23,6 +23,8 @@ internal static class TestEnvironment
     {
         Directory.CreateDirectory(DataRoot);
         Environment.SetEnvironmentVariable("ANY360_LAUNCHER_DATA", DataRoot);
+        // Any360's title bundles too: the Library reads them by default.
+        Environment.SetEnvironmentVariable("ANY360_HOME", Path.Combine(DataRoot, "any360-home"));
         Environment.SetEnvironmentVariable("ANY360_LIBRARY", null);
     }
 

@@ -1,0 +1,401 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Any360Launcher.Core;
+using Library;
+using Store;
+
+namespace Any360Launcher.Tests;
+
+/// <summary>Builds XDVDFS images the way Xbox 360 discs lay them out (tests only).</summary>
+public static class DiscImage
+{
+    private const int Sector = XdvdfsImage.SectorBytes;
+
+    /// <summary>files: path (with '/') → content. Subfolders become directory entries.</summary>
+    public static byte[] Build(Dictionary<string, byte[]> files, long partitionOffset = 0)
+    {
+        var sectors = new List<byte[]>();
+        int Allocate(byte[] data)
+        {
+            var first = 33 + sectors.Count;
+            for (var i = 0; i < Math.Max(1, (data.Length + Sector - 1) / Sector); i++)
+            {
+                var chunk = new byte[Sector];
+                data.AsSpan(i * Sector, Math.Min(Sector, Math.Max(0, data.Length - i * Sector))).CopyTo(chunk);
+                sectors.Add(chunk);
+            }
+
+            return first;
+        }
+
+        (int Sector, int Size) Directory(string prefix)
+        {
+            var names = files.Keys.Where(p => p.StartsWith(prefix, StringComparison.Ordinal))
+                .Select(p => p[prefix.Length..].Split('/')[0]).Distinct().ToList();
+            var entries = new List<(string Name, int Sector, int Size, bool Dir)>();
+            foreach (var name in names)
+            {
+                if (files.TryGetValue(prefix + name, out var data))
+                {
+                    entries.Add((name, Allocate(data), data.Length, false));
+                }
+                else
+                {
+                    var (s, size) = Directory(prefix + name + "/");
+                    entries.Add((name, s, size, true));
+                }
+            }
+
+            // A right-leaning chain: each entry's right child is the next one.
+            var dir = new List<byte>();
+            var offsets = new List<int>();
+            foreach (var e in entries)
+            {
+                offsets.Add(dir.Count);
+                var length = 14 + e.Name.Length;
+                dir.AddRange(new byte[length + (4 - length % 4) % 4]);
+            }
+
+            var bytes = dir.ToArray();
+            for (var i = 0; i < entries.Count; i++)
+            {
+                var at = bytes.AsSpan(offsets[i]);
+                BinaryPrimitives.WriteUInt16LittleEndian(at, 0);
+                BinaryPrimitives.WriteUInt16LittleEndian(at[2..], (ushort)(i + 1 < entries.Count ? offsets[i + 1] / 4 : 0));
+                BinaryPrimitives.WriteUInt32LittleEndian(at[4..], (uint)entries[i].Sector);
+                BinaryPrimitives.WriteUInt32LittleEndian(at[8..], (uint)entries[i].Size);
+                at[12] = (byte)(entries[i].Dir ? 0x10 : 0x20);
+                at[13] = (byte)entries[i].Name.Length;
+                Encoding.ASCII.GetBytes(entries[i].Name).CopyTo(at[14..]);
+            }
+
+            return (Allocate(bytes), bytes.Length);
+        }
+
+        var (root, rootSize) = Directory("");
+        var descriptor = new byte[Sector];
+        var magic = Encoding.ASCII.GetBytes("MICROSOFT*XBOX*MEDIA");
+        magic.CopyTo(descriptor, 0);
+        magic.CopyTo(descriptor, 0x7EC);
+        BinaryPrimitives.WriteUInt32LittleEndian(descriptor.AsSpan(20), (uint)root);
+        BinaryPrimitives.WriteUInt32LittleEndian(descriptor.AsSpan(24), (uint)rootSize);
+
+        using var image = new MemoryStream();
+        image.Write(new byte[partitionOffset + 32L * Sector]);
+        image.Write(descriptor);
+        foreach (var sector in sectors)
+        {
+            image.Write(sector);
+        }
+
+        return image.ToArray();
+    }
+}
+
+public sealed class XdvdfsTests
+{
+    private static string Write(byte[] image)
+    {
+        var path = Path.Combine(TestEnvironment.NewFolder("iso"), "disc.iso");
+        File.WriteAllBytes(path, image);
+        return path;
+    }
+
+    [Theory]
+    [InlineData(0L)]
+    [InlineData(0xFD90000L)] // XGD2 game partition
+    public void Lists_files_and_folders_and_reads_them(long partition)
+    {
+        var big = RandomNumberGenerator.GetBytes(5000);
+        var path = Write(DiscImage.Build(new()
+        {
+            ["default.xex"] = [1, 2, 3],
+            ["Audio/Music.xwb"] = big,
+            ["Audio/Voices/en.xwb"] = [9],
+            ["$SystemUpdate/su.bin"] = [7],
+        }, partition));
+
+        using var image = XdvdfsImage.Open(path);
+        Assert.Equal(partition, image.PartitionOffset);
+        Assert.Equal(["$SystemUpdate/su.bin", "Audio/Music.xwb", "Audio/Voices/en.xwb", "default.xex"], image.Files.Select(f => f.Path).Order(StringComparer.Ordinal));
+        var music = image.Find("audio/MUSIC.xwb")!;
+        using var copy = new MemoryStream();
+        image.CopyTo(music, copy);
+        Assert.Equal(big, copy.ToArray());
+    }
+
+    [Fact]
+    public void Not_an_image_and_truncated_images_are_reported()
+    {
+        var notImage = Write(new byte[100_000]);
+        Assert.Equal(XdvdfsStatus.NotAnImage, Assert.Throws<XdvdfsException>(() => XdvdfsImage.Open(notImage)).Status);
+
+        // The builder writes the directory last: cutting the end loses it.
+        var full = DiscImage.Build(new() { ["default.xex"] = new byte[4096] });
+        var truncated = Write(full[..(full.Length - 3000)]);
+        Assert.Equal(XdvdfsStatus.Truncated, Assert.Throws<XdvdfsException>(() => XdvdfsImage.Open(truncated)).Status);
+    }
+
+    [Theory]
+    [InlineData("CON")]
+    [InlineData("lpt1.txt")]
+    [InlineData("a:b")]
+    [InlineData("..")]
+    [InlineData("trailing.")]
+    public void Unsafe_names_are_refused(string name) => Assert.False(XdvdfsImage.IsSafeName(name));
+
+    [Fact]
+    public void Plain_names_are_fine() => Assert.True(XdvdfsImage.IsSafeName("$SystemUpdate"));
+}
+
+public sealed class CatalogTests
+{
+    public static CatalogTitle Title(string id = "demo", string sha = "", long size = 3) => new(
+        id, "Demo", "4D5307DC", "owner/demo", "A demo",
+        new CatalogDisc(sha.Length > 0 ? sha : new string('A', 64), size, null),
+        [new CatalogAsset(Catalog.CurrentOs, "Demo-*-x64.zip")],
+        [new CatalogExecutable(Catalog.CurrentOs, "bin/demo.exe")],
+        ["--game_data_root={game}", "--user_data_root={userData}", "--x"],
+        [new ManifestOption("fpsLimit", "--fps={value}")],
+        "{userData}/saves");
+
+    [Fact]
+    public void A_good_catalog_validates()
+    {
+        Assert.Empty(Catalog.Validate(new CatalogFile(1, [Title()])));
+    }
+
+    [Fact]
+    public void Every_problem_is_listed()
+    {
+        var bad = Title("Bad Id") with { Repo = "nope", Disc = new CatalogDisc("xyz", 0, null), Assets = [new CatalogAsset("plan9", "x.zip")], Arguments = ["{gaem}"] };
+        var errors = Catalog.Validate(new CatalogFile(2, [bad, Title(), Title()]));
+        Assert.Contains(errors, e => e.Contains("version 2"));
+        Assert.Contains(errors, e => e.Contains("lowercase"));
+        Assert.Contains(errors, e => e.Contains("owner/name"));
+        Assert.Contains(errors, e => e.Contains("xexSha256"));
+        Assert.Contains(errors, e => e.Contains("no executable for plan9"));
+        Assert.Contains(errors, e => e.Contains("{gaem}"));
+        Assert.Contains(errors, e => e.Contains("listed twice"));
+    }
+
+    [Theory]
+    [InlineData("Demo-*-x64.zip", "Demo-v1.2-x64.zip", true)]
+    [InlineData("Demo-*-x64.zip", "demo-v1.2-X64.ZIP", true)]
+    [InlineData("Demo-*-x64.zip", "Demo-v1.2-arm64.zip", false)]
+    [InlineData("Demo.zip", "Demo.zip.sha256", false)]
+    public void Asset_patterns(string pattern, string name, bool matches) => Assert.Equal(matches, Catalog.AssetMatches(pattern, name));
+
+    [Fact]
+    public void Placeholders_become_the_bundle_folders()
+    {
+        var paths = new InstallPaths("/b");
+        Assert.Equal($"--game_data_root={Path.Combine("/b", "game")}", Catalog.Resolve("--game_data_root={game}", paths));
+        Assert.Equal(Path.Combine("/b", "user_data") + "/saves", Catalog.Resolve("{userData}/saves", paths));
+    }
+
+    [Fact]
+    public async Task The_catalog_is_read_from_a_file_and_falls_back_to_the_last_good_one()
+    {
+        var file = Path.Combine(TestEnvironment.NewFolder("catalog"), "catalog.json");
+        File.WriteAllBytes(file, NetVue.Core.NetVueJson.SerializeToUtf8Bytes(new CatalogFile(1, [Title()])));
+        Environment.SetEnvironmentVariable("ANY360_CATALOG", file);
+        try
+        {
+            var (catalog, problem) = await new CatalogClient().LoadAsync();
+            Assert.Null(problem);
+            Assert.Equal("demo", Assert.Single(catalog.Titles).Id);
+
+            File.WriteAllText(file, "{ broken");
+            var (cached, why) = await new CatalogClient().LoadAsync();
+            Assert.Equal("demo", Assert.Single(cached.Titles).Id);
+            Assert.Contains("dernière version connue", why);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("ANY360_CATALOG", null);
+        }
+    }
+}
+
+public sealed class InstallerTests
+{
+    private static readonly byte[] Xex = StoreSpaTests.Xex(StoreSpaTests.DemoSpa());
+    private static readonly string XexSha = Convert.ToHexString(SHA256.HashData(Xex));
+
+    private static CatalogTitle Title(string id) => CatalogTests.Title(id, XexSha, Xex.Length);
+
+    /// <summary>GitHub's latest release of owner/demo, with a build zip.</summary>
+    private sealed class FakeGitHub(byte[] zip, string assetName = "Demo-v1.0-x64.zip", HttpStatusCode latest = HttpStatusCode.OK) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var url = request.RequestUri!.ToString();
+            if (url.EndsWith("/releases/latest", StringComparison.Ordinal))
+            {
+                var json = $$"""{ "tag_name": "v1.0", "assets": [ { "name": "{{assetName}}", "browser_download_url": "https://dl.example/{{assetName}}", "size": {{zip.Length}} } ] }""";
+                return Task.FromResult(new HttpResponseMessage(latest) { Content = new StringContent(json) });
+            }
+
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(zip) });
+        }
+    }
+
+    private static byte[] BuildZip(bool withExe = true, string top = "Demo-v1.0")
+    {
+        using var buffer = new MemoryStream();
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            if (withExe)
+            {
+                using var w = zip.CreateEntry($"{top}/bin/demo.exe").Open();
+                w.Write([0x4D, 0x5A]);
+            }
+
+            using var r = zip.CreateEntry($"{top}/README.txt").Open();
+            r.Write("hi"u8);
+        }
+
+        return buffer.ToArray();
+    }
+
+    private static string Iso(Dictionary<string, byte[]>? extra = null, byte[]? xex = null)
+    {
+        var files = new Dictionary<string, byte[]> { ["default.xex"] = xex ?? Xex, ["data/level1.pak"] = [1, 2, 3, 4], ["$SystemUpdate/su.bin"] = [5] };
+        foreach (var (k, v) in extra ?? [])
+        {
+            files[k] = v;
+        }
+
+        var path = Path.Combine(TestEnvironment.NewFolder("iso"), "disc.iso");
+        File.WriteAllBytes(path, DiscImage.Build(files));
+        return path;
+    }
+
+    private static string NewId() => "t" + Guid.NewGuid().ToString("N")[..8];
+
+    [Fact]
+    public async Task Download_then_disc_makes_a_game_of_the_library()
+    {
+        var id = NewId();
+        var title = Title(id);
+        var installer = new Installer(new FakeGitHub(BuildZip()));
+        Assert.Equal("available", Installer.State(title));
+
+        var message = await installer.DownloadBuildAsync(title, new JobProgress(), CancellationToken.None);
+        Assert.Contains("v1.0", message);
+        Assert.Equal("needs-disc", Installer.State(title));
+        var paths = InstallPaths.For(id);
+        Assert.True(File.Exists(Path.Combine(paths.Build, "bin", "demo.exe"))); // the zip's top folder is the build
+        Assert.False(File.Exists(paths.Manifest));
+
+        var progress = new JobProgress();
+        var activated = await installer.ActivateDiscAsync(title, Iso(), progress, CancellationToken.None);
+        Assert.Contains("2 succès", activated);
+        Assert.Equal("installed", Installer.State(title));
+        Assert.True(File.Exists(Path.Combine(paths.Game, "data", "level1.pak")));
+        Assert.False(Directory.Exists(Path.Combine(paths.Game, "$SystemUpdate")));
+        Assert.True(File.Exists(Path.Combine(paths.Bundle, "achievements.json")));
+
+        using var manifest = JsonDocument.Parse(File.ReadAllText(paths.Manifest));
+        var m = manifest.RootElement;
+        Assert.Equal("build/bin/demo.exe", m.GetProperty("executable").GetProperty(Catalog.CurrentOs).GetString());
+        Assert.Equal($"--game_data_root={paths.Game}", m.GetProperty("arguments")[0].GetString());
+        Assert.Equal("v1.0", m.GetProperty("version").GetString());
+        Assert.Equal(2, m.GetProperty("achievementsTotal").GetInt32());
+        Assert.Equal("4D5307DC", m.GetProperty("titleId").GetString());
+
+        // The library finds it without any folder added.
+        var game = new LibraryFolders().Load().Single(g => g.Id == id);
+        Assert.Equal(Path.Combine(paths.Build, "bin", "demo.exe"), game.ResolveExecutable());
+    }
+
+    [Fact]
+    public async Task The_wrong_version_of_the_game_is_refused_and_nothing_is_copied()
+    {
+        var id = NewId();
+        var title = Title(id);
+        var other = StoreSpaTests.Xex(StoreSpaTests.DemoSpa(), titleId: 0x11111111);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            new Installer().ActivateDiscAsync(title, Iso(xex: other), new JobProgress(), CancellationToken.None));
+        Assert.Contains("pas la version", error.Message);
+        Assert.False(Directory.Exists(InstallPaths.For(id).Game));
+    }
+
+    [Fact]
+    public async Task An_extracted_disc_folder_works_too()
+    {
+        var id = NewId();
+        var folder = TestEnvironment.NewFolder("disc");
+        File.WriteAllBytes(Path.Combine(folder, "default.xex"), Xex);
+        Directory.CreateDirectory(Path.Combine(folder, "data"));
+        File.WriteAllBytes(Path.Combine(folder, "data", "a.pak"), [1]);
+
+        await new Installer().ActivateDiscAsync(Title(id), folder, new JobProgress(), CancellationToken.None);
+        Assert.True(File.Exists(Path.Combine(InstallPaths.For(id).Game, "data", "a.pak")));
+        Assert.Equal("needs-build", Installer.State(Title(id)));
+    }
+
+    [Fact]
+    public async Task A_cancelled_copy_keeps_the_previous_game_files()
+    {
+        var id = NewId();
+        var title = Title(id);
+        await new Installer().ActivateDiscAsync(title, Iso(), new JobProgress(), CancellationToken.None);
+        var before = Directory.GetFiles(InstallPaths.For(id).Game, "*", SearchOption.AllDirectories).Length;
+
+        using var cancel = new CancellationTokenSource();
+        cancel.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new Installer().ActivateDiscAsync(title, Iso(), new JobProgress(), cancel.Token));
+        Assert.Equal(before, Directory.GetFiles(InstallPaths.For(id).Game, "*", SearchOption.AllDirectories).Length);
+        Assert.False(Directory.Exists(InstallPaths.For(id).Game + ".new"));
+    }
+
+    [Fact]
+    public async Task Release_problems_say_what_is_missing()
+    {
+        var title = Title(NewId());
+        var none = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            new Installer(new FakeGitHub(BuildZip(), latest: HttpStatusCode.NotFound)).DownloadBuildAsync(title, new JobProgress(), CancellationToken.None));
+        Assert.Contains("aucune version", none.Message);
+
+        var wrongAsset = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            new Installer(new FakeGitHub(BuildZip(), "Other.zip")).DownloadBuildAsync(title, new JobProgress(), CancellationToken.None));
+        Assert.Contains("Demo-*-x64.zip", wrongAsset.Message);
+
+        var noExe = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            new Installer(new FakeGitHub(BuildZip(withExe: false))).DownloadBuildAsync(title, new JobProgress(), CancellationToken.None));
+        Assert.Contains("bin/demo.exe", noExe.Message);
+    }
+
+    [Fact]
+    public async Task Jobs_run_in_the_background_one_per_title()
+    {
+        var jobs = new JobRegistry();
+        var gate = new TaskCompletionSource();
+        Assert.Null(jobs.Start("a", "install", async (p, c) => { p.Restart("x", 10); p.Add(4); await gate.Task; return "ok"; }));
+        Assert.NotNull(jobs.Start("a", "install", (p, c) => Task.FromResult("again")));
+        await Task.Delay(50);
+        Assert.Equal(("running", 4L, 10L), (jobs.Get("a")!.Status, jobs.Get("a")!.Done, jobs.Get("a")!.Total));
+        gate.SetResult();
+        await jobs.WaitAsync("a");
+        Assert.Equal(("done", "ok"), (jobs.Get("a")!.Status, jobs.Get("a")!.Message));
+
+        Assert.Null(jobs.Start("b", "activate", (p, c) => throw new InvalidOperationException("boom")));
+        await jobs.WaitAsync("b");
+        Assert.Equal(("error", "boom"), (jobs.Get("b")!.Status, jobs.Get("b")!.Message));
+
+        Assert.Null(jobs.Start("c", "activate", async (p, c) => { await Task.Delay(5000, c); return "never"; }));
+        Assert.True(jobs.Cancel("c"));
+        await jobs.WaitAsync("c");
+        Assert.Equal("cancelled", jobs.Get("c")!.Status);
+    }
+
+    [Fact]
+    public void The_windows_file_filter_is_well_formed() =>
+        Assert.Equal("Image (*.iso)\0*.iso\0Tous les fichiers (*.*)\0*.*\0\0", FilePicker.WindowsFilter("Image", "*.iso"));
+}

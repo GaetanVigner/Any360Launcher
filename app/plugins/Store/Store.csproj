@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Store: the catalog of Any360 ports; download a port, activate it with its disc. -->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<!-- Flat output: the dynamic host finds plugins/<name>/bin/<name>.dll. -->
+		<OutputPath>bin\</OutputPath>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<EnableDynamicLoading>true</EnableDynamicLoading>
+		<!-- The Windows file dialog (FilePicker) passes pointers. -->
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="NetVue.Core" Version="0.10.0" Private="false" ExcludeAssets="runtime" />
+		<!-- The launcher's contracts. Private: the host's copy is the one used. -->
+		<ProjectReference Include="..\..\src\Any360Launcher.Core\Any360Launcher.Core.csproj" Private="false" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="NetVue.Core" />
+		<Using Include="Any360Launcher.Core" />
+	</ItemGroup>
+
+	<!-- Building the module also builds its Vue bundle (client/dist), so a
+	     plain build of the dev host or of an edition has every screen. The
+	     root npm workspace must be installed (npm install at the repo root). -->
+	<Target Name="BuildClientBundle" AfterTargets="Build" Condition="Exists('$(MSBuildProjectDirectory)\client\package.json')">
+		<Exec Command="npm run build" WorkingDirectory="$(MSBuildProjectDirectory)\client" />
+	</Target>
+
+</Project>
