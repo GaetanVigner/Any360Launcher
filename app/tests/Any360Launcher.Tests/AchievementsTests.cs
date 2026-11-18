@@ -146,8 +146,16 @@ public sealed class AchievementsTests
         var explicitOne = TestEnvironment.Manifest(folder: folder) with { UserData = "ud" };
         Assert.Equal(Path.Combine(folder, "ud"), AchievementService.UserData(explicitOne));
 
-        var fromArgument = TestEnvironment.Manifest(folder: folder, arguments: ["--x", "--user_data_root=F:/Games/Crackdown/user_data"]);
-        Assert.Equal(Path.GetFullPath("F:/Games/Crackdown/user_data"), AchievementService.UserData(fromArgument));
+        // An absolute path on every system (F:/… is relative on Linux), and one relative to the game's folder.
+        var absolute = Path.Combine(Path.GetTempPath(), "Games", "Crackdown", "user_data");
+        var fromArgument = TestEnvironment.Manifest(folder: folder, arguments: ["--x", $"--user_data_root={absolute}"]);
+        Assert.Equal(Path.GetFullPath(absolute), AchievementService.UserData(fromArgument));
+        var relative = TestEnvironment.Manifest(folder: folder, arguments: ["--user_data_root=saves/ud"]);
+        Assert.Equal(Path.GetFullPath(Path.Combine(folder, "saves", "ud")), AchievementService.UserData(relative));
+
+        // A placeholder, as release manifests write it: resolved as at launch.
+        var placeholder = TestEnvironment.Manifest(folder: folder, arguments: ["--user_data_root={folder}/user_data"]);
+        Assert.Equal(Path.GetFullPath(Path.Combine(folder, "user_data")), AchievementService.UserData(placeholder));
 
         var byDefault = TestEnvironment.Manifest(folder: folder, executable: "out/codbo.exe");
         Assert.Equal(Path.Combine("D:/Docs", "codbo"), AchievementService.UserData(byDefault, () => "D:/Docs"));

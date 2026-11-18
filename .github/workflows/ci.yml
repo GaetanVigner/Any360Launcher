@@ -117,6 +117,12 @@ jobs:
       - name: npm install
         run: npm install --no-audit --no-fund
 
+      - name: Restore the modules
+        # NetVue builds an edition's modules (its NetVuePlugin items) without restoring them first: on a fresh
+        # checkout their project.assets.json is missing and the publish fails (NETSDK1004).
+        shell: bash
+        run: for p in app/plugins/*/*.csproj app/src/*/*.csproj; do dotnet restore "$p" -r ${{ matrix.target.rid }}; done
+
       - name: NativeAOT library (dotnet publish)
         run: dotnet publish app/editions/${{ matrix.edition }} -c Release -r ${{ matrix.target.rid }} -o app/publish/${{ matrix.edition }}
 

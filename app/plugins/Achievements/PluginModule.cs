@@ -143,7 +143,8 @@ public sealed class AchievementService : IGameDetails
         const string flag = "--user_data_root=";
         if (game.Arguments?.FirstOrDefault(a => a.StartsWith(flag, StringComparison.Ordinal)) is { } argument)
         {
-            return Path.GetFullPath(Path.Combine(game.Folder, argument[flag.Length..].Trim('"')));
+            // The launcher resolves {folder}, {game} and {userData} at launch: the same here.
+            return Path.GetFullPath(Path.Combine(game.Folder, game.ExpandPlaceholders(argument[flag.Length..].Trim('"'))));
         }
 
         if (game.ResolveExecutable() is { } exe)

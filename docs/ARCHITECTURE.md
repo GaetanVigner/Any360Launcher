@@ -156,6 +156,23 @@ le jeton du workflow suffit. Un secret `NETVUE_PACKAGES_TOKEN` (PAT classique
 `repo` + `read:packages`) prend le relais si NetVue redevient privé. Pour compiler le shell contre un NetVue local, définir
 `NETVUE_ROOT` (par exemple `F:\NetVue`) avant `run-edition.ps1`.
 
+Avant le publish, chaque projet de `app/plugins` et `app/src` est restauré pour le RID : NetVue compile les modules
+d'une édition sans les restaurer, et sur un checkout neuf le publish échoue (NETSDK1004).
+
+**Build local** (tant que GitHub Actions est désactivé sur le compte) : `tools/ci/build-local.ps1` fait sur cette
+machine ce que fait le workflow, pour `win-x64` et `linux-x64` : le dernier commit (`git archive HEAD`, pas les
+fichiers en cours), les tests, puis chaque édition (NSIS ; AppImage et `.deb` ; contenu du dépôt Steam), le tout dans
+`dist/local/<commit>/` (journaux dans `logs/`). La partie Linux tourne dans une distribution WSL Ubuntu 22.04 par
+`tools/ci/build-linux.sh` (utilisable aussi seul sur une vraie machine Ubuntu 22.04) ; la préparer une fois avec
+`tools/ci/setup-linux.sh` (en root : `wsl -d Ubuntu-22.04 -u root -- bash tools/ci/setup-linux.sh <utilisateur>`).
+Les paquets NetVue viennent du checkout NetVue local (`-NetVue`, `F:\NetVue` par défaut) : son flux NuGet, son
+registre npm (démarré au besoin puis arrêté) et, pour Linux, sa caisse `netvue-shell`. macOS demande un Mac.
+
+```powershell
+.\tools\ci\build-local.ps1                                   # Windows + Linux, les trois éditions, avec les tests
+.\tools\ci\build-local.ps1 -Platforms linux -Editions Standalone -SkipTests
+```
+
 ## Bibliothèque (module Library)
 
 | Route | Rôle |

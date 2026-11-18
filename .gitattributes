@@ -1,5 +1,7 @@
 * text=auto
 *.ps1 text eol=crlf
 *.sh text eol=lf
+# Node scripts start with a shebang, which a CR breaks (Vitest: "Invalid or unexpected token")
+*.mjs text eol=lf
 *.png binary
 *.ico binary

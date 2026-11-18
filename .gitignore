@@ -30,3 +30,6 @@ app/.dev-data/
 # Steam uploads (tools/steam/README.md)
 tools/steam/content/
 tools/steam/output/
+
+# tools/ci/build-local.ps1: local CI builds
+/dist/
