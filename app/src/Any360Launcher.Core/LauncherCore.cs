@@ -33,6 +33,7 @@ public sealed record GameOptions(Dictionary<string, string> Global, Dictionary<s
 ///   GET  art?id=…&amp;kind=cover|hero      a game's artwork file (see GameManifest.LocalImage)
 ///   GET  asset?id=…&amp;path=…             any image of the game's folder (achievement icons…)
 ///   GET  bundle-art?id=…&amp;kind=cover|hero  an Any360 title bundle's artwork, installed or not (the store)
+///   GET  user-image?id=…&amp;path=…        an image of the title's user data (its screenshots; GameManifest.UserDataImage)
 ///   POST activate {id, path}   installs a "needs-disc" game's files from its disc image or folder (a job)
 ///   POST pick                  the system's file dialog for a disc image: {path} or {path: null}
 ///   GET  jobs                  every activation's progress
@@ -125,6 +126,21 @@ public static class LauncherCore
                     ContentType = GameManifest.ImageTypes[Path.GetExtension(path)],
                     Body = File.ReadAllBytes(path),
                     Headers = new Dictionary<string, string> { ["Cache-Control"] = "max-age=86400" },
+                });
+        });
+
+        routes.Map("GET", "/api/launcher/user-image", request =>
+        {
+            var game = Runner().Find(request.Query.GetValueOrDefault("id") ?? "");
+            var path = game?.UserDataImage(request.Query.GetValueOrDefault("path") ?? "");
+            return Task.FromResult(path is null
+                ? NetVueResponse.NotFound()
+                : new NetVueResponse
+                {
+                    ContentType = GameManifest.ImageTypes[Path.GetExtension(path)],
+                    Body = File.ReadAllBytes(path),
+                    // The URL carries the file's date (v=…), as the artwork's does.
+                    Headers = new Dictionary<string, string> { ["Cache-Control"] = "max-age=31536000, immutable" },
                 });
         });
 

@@ -15,8 +15,8 @@ app/
 │   ├─ GitHubUpdates/  historique des releases du dépôt du jeu
 │   └─ BigPicture/     mode manette / TV (client uniquement)
 ├─ editions/
-│   ├─ Open/           cœur + Library, Playtime, GitHubUpdates, BigPicture
-│   ├─ Standalone/     cœur + Achievements, Playtime + games/<id>/ (un seul jeu)
+│   ├─ Open/           cœur + Library, Playtime, GitHubUpdates, BigPicture, Saves, Achievements, Store, Screenshots
+│   ├─ Standalone/     cœur + Achievements, Playtime, Screenshots + games/<id>/ (un seul jeu)
 │   └─ <Edition>/shell coquille Tauri (3 lignes de Rust + tauri.conf.json)
 └─ Any360Launcher.App/           hôte de développement (Photino, modules chargés à chaud)
 ```
@@ -58,7 +58,7 @@ appelés à l'identique par chaque édition et par l'hôte de dev :
 |---|---|
 | `IGameSource` | Library (dossiers de l'utilisateur) ; le cœur fournit `games/` à côté de l'app |
 | `ISessionObserver` | Playtime ; demain : synchro des saves, Steam rich presence |
-| `IGameDetails` | Playtime ajoute `playtimeMinutes`, `lastPlayed` ; demain Achievements |
+| `IGameDetails` | Playtime ajoute `playtimeMinutes`, `lastPlayed` ; Achievements `achievements` ; Screenshots `screenshots` |
 
 **Client (`@any360/launcher`)** — partagé avec les bundles des modules par la
 même technique que `vue` dans NetVue (global + shim d'import map, voir
@@ -86,8 +86,8 @@ elles existent : sans Playtime, le hero n'a simplement pas de statistique.
 
 | Édition | Modules | Distribution |
 |---|---|---|
-| **Standalone** | Achievements, Playtime (cœur + le jeu dans `games/<id>/`) | dans la release de chaque portage : `<Repo>-<tag>-windows-x64-standalone.zip`, fait par Any360Catalog `tools/package_standalone.py` |
-| **Open** | Library, Playtime, GitHubUpdates, BigPicture, Saves | open source ; sauvegardes locales, synchro vers un dossier au choix |
+| **Standalone** | Achievements, Playtime, Screenshots (cœur + le jeu dans `games/<id>/`) | dans la release de chaque portage : `<Repo>-<tag>-windows-x64-standalone.zip`, fait par Any360Catalog `tools/package_standalone.py` |
+| **Open** | Library, Playtime, GitHubUpdates, BigPicture, Saves, Achievements, Store, Screenshots | open source ; sauvegardes locales, synchro vers un dossier au choix |
 | **Steam** | Open + `edition.json` (synchro vers `{data}/steam-cloud`, Big Picture sur Steam Deck) | uniquement sur Steam : [`tools/steam/README.md`](../tools/steam/README.md) |
 | **Cloud** *(à venir)* | Open + modules d'un dépôt séparé, éventuellement privé/payant | — |
 
@@ -202,3 +202,21 @@ une URL distante doit être en https. Sans jaquette, l'UI dessine une couverture
   démarrent (corrigé dans NetVue, commit `d33a0e0` de la PR NetVue#6).
 - Les dépendances NetVue viennent du dépôt local (`nuget.config`, `.npmrc`,
   chemin du crate `netvue-shell`) tant que NetVue n'est pas publié.
+
+## Captures d'écran (module Screenshots)
+
+La touche F5 d'Any360 (`bind_any360_screenshot`) écrit `any360_<n>.png` dans `<données utilisateur>/screenshots`, le
+dossier de données du titre (Any360 `bb1222a`) : inscriptible sur tous les systèmes, et indépendant de la façon dont le
+jeu a été lancé. Le cœur trouve ce dossier de la même façon partout (`GameManifest.ResolveTitleUserData`) : le
+`userData` du manifeste, sinon son argument `--user_data_root` (placeholders résolus comme au lancement), sinon le
+défaut du runtime ReXGlue, `<dossier utilisateur>/<nom de l'exécutable>` — sous Windows `Documents` (ReXGlue 0.10) ou
+le dossier local des applications (SDK plus récents, celui des Simpsons), le premier qui existe ; ailleurs
+`$XDG_DATA_HOME`, sinon `~/.local/share`. Les manifestes du Magasin et des standalones déclarent toujours `userData`.
+
+Le module liste ces images (`GET /api/Screenshots/list?id=`, les plus récentes d'abord) et ouvre le dossier dans le
+gestionnaire de fichiers du système (`POST open`, `SystemShell.OpenFolder` : Explorer, `open`, `xdg-open`) ; les images
+passent par la route du cœur `user-image`, limitée aux images du dossier de données du jeu. Sur la page du jeu, la
+section « Captures d'écran » : les 8 dernières en vignettes puis « Tout voir », une visionneuse (flèches, Échap,
+boutons utilisables à la manette) et, sans capture, l'indication F5. Relue quand l'état du jeu change (après une
+session). Tests : `ScreenshotsTests` (.NET), `screenshots.test.ts`.
+

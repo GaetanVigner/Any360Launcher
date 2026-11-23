@@ -95,6 +95,65 @@ public sealed record GameManifest(
     public string? ResolveUserData() =>
         string.IsNullOrWhiteSpace(UserData) ? null : Path.GetFullPath(Path.Combine(Folder, Environment.ExpandEnvironmentVariables(UserData)));
 
+    /// <summary>
+    /// Where the running port keeps its user data (saves, achievements, Any360's screenshots and captures): the
+    /// manifest's "userData", else its --user_data_root argument (placeholders resolved as at launch), else the
+    /// ReXGlue runtime's own default, &lt;user folder&gt;/&lt;executable name&gt;: the first of
+    /// <see cref="RuntimeUserFolders"/> that holds it, the first one when none does yet. <paramref name="userFolder"/>
+    /// replaces those folders (tests). Null without any.
+    /// </summary>
+    public string? ResolveTitleUserData(Func<string>? userFolder = null)
+    {
+        if (ResolveUserData() is { } explicitFolder)
+        {
+            return explicitFolder;
+        }
+
+        const string flag = "--user_data_root=";
+        if (Arguments?.FirstOrDefault(a => a.StartsWith(flag, StringComparison.Ordinal)) is { } argument)
+        {
+            return Path.GetFullPath(Path.Combine(Folder, ExpandPlaceholders(argument[flag.Length..].Trim('"'))));
+        }
+
+        if (ResolveExecutable() is not { } exe)
+        {
+            return null;
+        }
+
+        var name = Path.GetFileNameWithoutExtension(exe);
+        var candidates = (userFolder is null ? RuntimeUserFolders() : [userFolder()])
+            .Where(f => f.Length > 0)
+            .Select(f => Path.Combine(f, name))
+            .ToList();
+        return candidates.FirstOrDefault(Directory.Exists) ?? candidates.FirstOrDefault();
+    }
+
+    /// <summary>
+    /// The folders ReXGlue runtimes put a title's user data in when none is given (rex::filesystem::GetUserFolder),
+    /// most likely first. Windows: Documents (ReXGlue 0.10), then the local application data folder (later SDKs, as
+    /// The Simpsons Game's in-tree one, moved there). Elsewhere: $XDG_DATA_HOME, else ~/.local/share.
+    /// </summary>
+    public static IReadOnlyList<string> RuntimeUserFolders()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return [Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)];
+        }
+
+        if (Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } xdg)
+        {
+            return [xdg];
+        }
+
+        var home = Environment.GetEnvironmentVariable("HOME") is { Length: > 0 } h ? h : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        return home.Length > 0 ? [Path.Combine(home, ".local", "share")] : [];
+    }
+
+    /// <summary>An image file of the title's user data (its screenshots) by its relative path, or null (see <see cref="ImageInside"/>).</summary>
+    public string? UserDataImage(string relative, Func<string>? userFolder = null) =>
+        ResolveTitleUserData(userFolder) is { } root ? ImageInside(root, relative) : null;
+
     /// <summary>{folder}, {game} and {userData} replaced by this game's absolute paths (those it has).</summary>
     public string ExpandPlaceholders(string value)
     {
@@ -177,16 +236,21 @@ public sealed record GameManifest(
     /// relative path, or null. Same rule as the artwork: inside the folder,
     /// image types only, existing.
     /// </summary>
-    public string? LocalAsset(string relative)
+    public string? LocalAsset(string relative) => Folder.Length == 0 ? null : ImageInside(Folder, relative);
+
+    /// <summary>
+    /// An existing image file under <paramref name="root"/> by its relative path, or null: paths leaving the folder,
+    /// URLs and other file types are refused (the image routes must never serve an arbitrary file).
+    /// </summary>
+    public static string? ImageInside(string root, string relative)
     {
-        var value = relative;
-        if (string.IsNullOrWhiteSpace(value) || Folder.Length == 0 || value.Contains("://", StringComparison.Ordinal))
+        if (string.IsNullOrWhiteSpace(relative) || root.Length == 0 || relative.Contains("://", StringComparison.Ordinal))
         {
             return null;
         }
 
-        var folder = Path.GetFullPath(Folder);
-        var path = Path.GetFullPath(Path.Combine(folder, value));
+        var folder = Path.GetFullPath(root);
+        var path = Path.GetFullPath(Path.Combine(folder, relative));
         var inside = path.StartsWith(Path.TrimEndingDirectorySeparator(folder) + Path.DirectorySeparatorChar,
             OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
         return inside && ImageTypes.ContainsKey(Path.GetExtension(path)) && File.Exists(path) ? path : null;

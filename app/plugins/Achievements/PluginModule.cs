@@ -132,29 +132,8 @@ public sealed class AchievementService : IGameDetails
         }
     }
 
-    /// <summary>Where the runtime keeps the game's user data (see the class comment).</summary>
-    public static string? UserData(GameManifest game, Func<string>? documents = null)
-    {
-        if (game.UserData is { Length: > 0 } explicitFolder)
-        {
-            return Path.GetFullPath(Path.Combine(game.Folder, Environment.ExpandEnvironmentVariables(explicitFolder)));
-        }
-
-        const string flag = "--user_data_root=";
-        if (game.Arguments?.FirstOrDefault(a => a.StartsWith(flag, StringComparison.Ordinal)) is { } argument)
-        {
-            // The launcher resolves {folder}, {game} and {userData} at launch: the same here.
-            return Path.GetFullPath(Path.Combine(game.Folder, game.ExpandPlaceholders(argument[flag.Length..].Trim('"'))));
-        }
-
-        if (game.ResolveExecutable() is { } exe)
-        {
-            var docs = (documents ?? (() => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)))();
-            return docs.Length > 0 ? Path.Combine(docs, Path.GetFileNameWithoutExtension(exe)) : null;
-        }
-
-        return null;
-    }
+    /// <summary>Where the runtime keeps the game's user data (the core's rule, GameManifest.ResolveTitleUserData).</summary>
+    public static string? UserData(GameManifest game, Func<string>? documents = null) => game.ResolveTitleUserData(documents);
 
     public static string? UnlocksFile(GameManifest game) =>
         UserData(game) is { } root && TitleId(game) is { } titleId

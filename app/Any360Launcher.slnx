@@ -21,6 +21,7 @@
     <Project Path="plugins/BigPicture/BigPicture.csproj" />
     <Project Path="plugins/Saves/Saves.csproj" />
     <Project Path="plugins/Achievements/Achievements.csproj" />
+    <Project Path="plugins/Screenshots/Screenshots.csproj" />
     <Project Path="plugins/Store/Store.csproj" />
   </Folder>
   <Folder Name="/editions/">
