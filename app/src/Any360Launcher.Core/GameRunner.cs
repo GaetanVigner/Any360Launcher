@@ -7,7 +7,8 @@ namespace Any360Launcher.Core;
 /// <summary>
 /// The core's one job: find a game and start it with its options. Every
 /// IGameSource is asked for games; starting one passes the manifest's own
-/// arguments, then its mapped options (global + overrides), then the game's
+/// arguments, then its mapped options (global + overrides), then Any360's
+/// own switches (Any360Options), then the game's
 /// free "launchArguments" option; every ISessionObserver hears about the
 /// start and the end.
 ///
@@ -98,6 +99,7 @@ public sealed class GameRunner(IServiceProvider services, OptionsStore options)
         var effective = options.Effective(game.Id);
         var arguments = new List<string>((game.Arguments ?? []).Select(game.ExpandPlaceholders));
         arguments.AddRange(game.ArgumentsFor(effective).Select(game.ExpandPlaceholders));
+        arguments.AddRange(Any360Options.ArgumentsFor(game, effective));
         if (effective.TryGetValue("launchArguments", out var extra) && !string.IsNullOrWhiteSpace(extra))
         {
             arguments.AddRange(extra.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));

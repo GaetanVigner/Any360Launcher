@@ -101,6 +101,21 @@ public sealed class GameRunnerTests
     }
 
     [Fact]
+    public void The_frame_counter_is_passed_to_every_game_only_when_on()
+    {
+        var game = TestEnvironment.Manifest("g", "G", "g.exe", ["--base"], [new ManifestOption("fpsLimit", "--fps={value}")]);
+        var mapped = TestEnvironment.Manifest("m", "M", "m.exe", [], [new ManifestOption("fpsOverlay", "--own_counter={value}")]);
+        var (runner, options) = Create(s => s.AddSingleton<IGameSource>(new ListSource(game, mapped)));
+
+        Assert.Equal(["--base", "--fps=60"], runner.ArgumentsFor(game));  // off by default: nothing passed
+        options.Set(null, "fpsOverlay", "true");
+        Assert.Equal(["--base", "--fps=60", "--any360_fps_overlay=true"], runner.ArgumentsFor(game));
+        Assert.Equal(["--own_counter=true"], runner.ArgumentsFor(mapped));  // a manifest's own mapping wins
+        options.Set("g", "fpsOverlay", "false");
+        Assert.Equal(["--base", "--fps=60"], runner.ArgumentsFor(game));  // a game's override off
+    }
+
+    [Fact]
     public void Launch_refuses_unknown_games_and_missing_executables()
     {
         var missing = TestEnvironment.Manifest("gone", "Gone", Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid() + ".exe"));

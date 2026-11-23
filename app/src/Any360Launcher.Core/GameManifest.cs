@@ -26,7 +26,9 @@ namespace Any360Launcher.Core;
 ///
 /// "options" is how a game says which launcher options it understands and
 /// how to pass them: the launcher never guesses a game's command line. An
-/// option the manifest does not map is kept in the store but not passed.
+/// option the manifest does not map is kept in the store but not passed,
+/// except Any360's own switches (Any360Options: --any360_fps_overlay),
+/// which every Any360 build understands.
 ///
 /// "executable" may also be a single string, for a manifest that only ships
 /// on one OS. "cover" (portrait 2:3) and "hero" (wide ~3.4:1) are images

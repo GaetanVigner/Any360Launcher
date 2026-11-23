@@ -125,6 +125,12 @@ async function set(key: string, next: string | null) {
                 :checked="value('vsync') === 'true'" @change="set('vsync', String(($event.target as HTMLInputElement).checked))"
               />
             </OptionRow>
+            <OptionRow label="Compteur d’images par seconde" description="Affiché par Any360 en haut à gauche de l’image : images par seconde, temps d’image, médiane et creux (10 % / 1 %), temps GPU." :scope="scope" :overridden="overridden('fpsOverlay')" @reset="set('fpsOverlay', null)">
+              <input
+                type="checkbox" class="toggle toggle-primary" data-nav aria-label="Compteur d’images par seconde"
+                :checked="value('fpsOverlay') === 'true'" @change="set('fpsOverlay', String(($event.target as HTMLInputElement).checked))"
+              />
+            </OptionRow>
           </template>
 
           <template v-else-if="category === 'controls'">
