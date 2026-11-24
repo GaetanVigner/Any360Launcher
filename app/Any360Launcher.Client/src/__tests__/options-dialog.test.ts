@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import OptionsDialog from '../components/OptionsDialog.vue'
 
 // The options window's Vidéo rows: Any360's frame counter (fpsOverlay, passed as --any360_fps_overlay=true by the core).
@@ -37,5 +38,19 @@ describe('OptionsDialog', () => {
     await toggle.setValue(false)
     await flushPromises()
     expect(posted.at(-1)).toEqual({ game: null, key: 'fpsOverlay', value: 'false' })
+  })
+
+  it('takes the whole screen in Big Picture, with its bar of what each button does', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:any(.*)', component: { render: () => null } }] })
+    await router.push('/bigpicture')
+    const wrapper = mount(OptionsDialog, { props: { open: false }, global: { plugins: [router] } })
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    expect(wrapper.find('.modal-box').classes()).toContain('w-screen')
+    expect(wrapper.find('[data-hints]').text()).toContain('Changer')
+    await router.push('/')
+    await flushPromises()
+    expect(wrapper.find('.modal-box').classes()).toContain('max-w-5xl')
+    expect(wrapper.find('[data-hints]').exists()).toBe(false)
   })
 })

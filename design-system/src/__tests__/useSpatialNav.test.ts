@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { useSpatialNav } from '../composables/useSpatialNav'
+import { adjust, useSpatialNav } from '../composables/useSpatialNav'
 
 // A 3x2 grid of focus stops at known positions (jsdom has no layout):
 //   a b c
@@ -123,3 +123,24 @@ describe('useSpatialNav', () => {
     expect(document.activeElement).toBe(document.body)
   })
 })
+
+describe('adjust', () => {
+  it('steps a slider and a list with left / right, firing change, and stops at their ends', () => {
+    const range = Object.assign(document.createElement('input'), { type: 'range', min: '1', max: '3', step: '1', value: '2' })
+    const changes: string[] = []
+    range.addEventListener('change', () => changes.push(range.value))
+    expect(adjust(range, 1)).toBe(true)
+    expect(adjust(range, 1)).toBe(false) // at its end: focus may move on
+    expect(adjust(range, -1)).toBe(true)
+    expect(changes).toEqual(['3', '2'])
+
+    const select = document.createElement('select')
+    for (const v of ['1', '2', '4']) select.add(new Option(v, v))
+    select.selectedIndex = 0
+    expect(adjust(select, -1)).toBe(false)
+    expect(adjust(select, 1)).toBe(true)
+    expect(select.value).toBe('2')
+    expect(adjust(document.createElement('button'), 1)).toBe(false)
+  })
+})
+

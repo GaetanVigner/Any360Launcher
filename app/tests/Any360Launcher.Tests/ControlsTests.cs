@@ -47,6 +47,22 @@ public sealed class ControlsTests
     }
 
     [Fact]
+    public void The_keyboard_and_mouse_player_is_passed_when_set()
+    {
+        var controls = new ControlsArguments(() => TestEnvironment.NewFolder("bindings"));
+        var game = TestEnvironment.Manifest(folder: TestEnvironment.NewFolder());
+        Assert.Equal(["--any360_keyboard_player=2"], controls.ArgumentsFor(game, new Dictionary<string, string> { ["keyboardPlayer"] = "2" }));
+        Assert.Equal(["--any360_keyboard_player=0"], controls.ArgumentsFor(game, new Dictionary<string, string> { ["keyboardPlayer"] = "0" }));
+        Assert.Empty(controls.ArgumentsFor(game, new Dictionary<string, string> { ["keyboardPlayer"] = "7" }));
+        Assert.Empty(controls.ArgumentsFor(game, new Dictionary<string, string>()));
+
+        var both = controls.ArgumentsFor(game, new Dictionary<string, string> { ["keyboardPlayer"] = "1", ["inputBindings"] = Swap }).ToList();
+        Assert.Equal(2, both.Count);
+        Assert.StartsWith("--any360_input_bindings=", both[0]);
+        Assert.Equal("--any360_keyboard_player=1", both[1]);
+    }
+
+    [Fact]
     public void The_core_asks_modules_for_their_arguments_after_any360_s_switches()
     {
         File.Delete(LauncherPaths.OptionsFile);

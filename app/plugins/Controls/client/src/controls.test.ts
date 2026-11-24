@@ -10,6 +10,7 @@ import {
   duplicates, identity, POSITIONS, readLayouts, TARGETS, valid, writeLayouts, type Layouts,
 } from './layout'
 import { confirmPosition, familyOf, heldPositions, readPads } from './pads'
+import { defaultKeyboard, KEY_TARGETS, keyDuplicates, keyName, mouseName, readKeyboard, writeKeyboard } from './keyboard'
 
 // --- A fake Gamepad API ----------------------------------------------------------------------------------------------
 
@@ -73,14 +74,15 @@ describe('layouts', () => {
   it('finds the controls that share a button', () => {
     const layout = { ...identity(), a: 'east' as const }
     expect([...duplicates(layout)].sort()).toEqual(['a', 'b'])
-    expect(valid({ shared: layout, players: [null, null, null, null] })).toBe(false)
-    expect(valid({ shared: { ...layout, b: 'south' }, players: [null, null, null, null] })).toBe(true)
+    expect(valid({ shared: layout, players: [null, null, null, null], keyboard: null })).toBe(false)
+    expect(valid({ shared: { ...layout, b: 'south' }, players: [null, null, null, null], keyboard: null })).toBe(true)
   })
 
   it('writes Any360\'s bindings file: the shared swap and a player\'s own layout over it', () => {
     const layouts: Layouts = {
       shared: { ...identity(), a: 'east', b: 'south' },
       players: [null, { ...identity(), a: 'east', b: 'west', x: 'south' }, null, null],
+      keyboard: null,
     }
     // The same document Any360's sys_object_tests reads through XamInputGetState (players 1 and 2).
     expect(JSON.parse(writeLayouts(layouts)!)).toEqual({
@@ -94,16 +96,16 @@ describe('layouts', () => {
   })
 
   it('passes nothing when every control is on its own button, and keeps what the page does not edit', () => {
-    expect(writeLayouts({ shared: identity(), players: [null, null, null, null] })).toBeNull()
-    expect(writeLayouts({ shared: identity(), players: [identity(), null, null, null] })).toBeNull() // same as shared
+    expect(writeLayouts({ shared: identity(), players: [null, null, null, null], keyboard: null })).toBeNull()
+    expect(writeLayouts({ shared: identity(), players: [identity(), null, null, null], keyboard: null })).toBeNull() // same as shared
     const previous = JSON.stringify({ version: 1, profiles: { gamepad: { 'xbox:a': ['east'], 'xbox:right_y': [{ control: 'right_y', invert: true }] }, keyboard_mouse: { 'xbox:a': ['key:space'] } } })
-    const next = JSON.parse(writeLayouts({ shared: identity(), players: [null, null, null, null] }, previous)!)
+    const next = JSON.parse(writeLayouts({ shared: identity(), players: [null, null, null, null], keyboard: null }, previous)!)
     expect(next.profiles).toEqual({ gamepad: { 'xbox:right_y': [{ control: 'right_y', invert: true }] }, keyboard_mouse: { 'xbox:a': ['key:space'] } })
   })
 
   it('reads an empty, broken or other-version value as the default layout', () => {
     for (const value of [null, '', '{oops', '{"version":2,"profiles":{}}']) {
-      expect(readLayouts(value)).toEqual({ shared: identity(), players: [null, null, null, null] })
+      expect(readLayouts(value)).toEqual({ shared: identity(), players: [null, null, null, null], keyboard: null })
     }
   })
 })
@@ -252,9 +254,9 @@ describe('Controls module', () => {
     const wrapper = mount(ControlsEditor, { props: { fullscreen: true }, attachTo: document.body })
     await flushPromises()
     const cards = wrapper.findAll('[data-players] [role="tab"]')
-    expect(cards.map(c => c.text())).toEqual(['★TousCommune', '1Joueur 1Sans manette', '2Joueur 2Sans manette', '3Joueur 3Sans manette', '4Joueur 4Sans manette'])
+    expect(cards.map(c => c.text())).toEqual(['★TousCommune', '1Joueur 1Sans manette', '2Joueur 2Sans manette', '3Joueur 3Sans manette', '4Joueur 4Sans manette', 'ClavierJoueur 1'])
     const hints = wrapper.findAll('[data-hints] button').map(b => b.text())
-    expect(hints).toEqual(['Joueur', 'Choisir', 'Par défaut', 'Annuler', 'Retour', 'Valider'])
+    expect(hints).toEqual(['Onglet', 'Choisir', 'Par défaut', 'Annuler', 'Retour', 'Valider'])
     await wrapper.findAll('[data-hints] button')[4]!.trigger('click')
     expect(wrapper.emitted('close')).toHaveLength(1)
     wrapper.unmount()
@@ -267,6 +269,85 @@ describe('Controls module', () => {
     await flushPromises()
     expect(wrapper.find('[role="status"]').exists()).toBe(false)
     expect(wrapper.find('[data-save]').attributes('disabled')).toBeDefined()
+    wrapper.unmount()
+  })
+})
+
+// --- The keyboard and mouse ---------------------------------------------------------------------------------------
+
+describe('keyboard and mouse', () => {
+  it('has a complete default layout, every key once, every control placed on the drawing', () => {
+    const keyboard = defaultKeyboard()
+    expect(KEY_TARGETS).toHaveLength(24)
+    expect(keyDuplicates(keyboard.layout).size).toBe(0)
+    for (const t of KEY_TARGETS) {
+      expect(keyboard.layout[t.id]).toMatch(/^(key|mouse):/)
+      expect(ANCHORS[t.anchor]).toBeDefined()
+      expect(glyphUrl('keyboard_mouse', keyboard.layout[t.id]), keyboard.layout[t.id]).toMatch(/^data:image/)
+    }
+  })
+
+  it('writes the profile Any360 hands to the runtime: buttons, both sticks from keys, mouse look', () => {
+    const keyboard = defaultKeyboard()
+    const profile = writeKeyboard(keyboard)
+    expect(profile['xbox:a']).toEqual(['key:space'])
+    expect(profile['xbox:rt']).toEqual(['mouse:left'])
+    expect(profile['xbox:left_y']).toEqual(['key:w', { control: 'key:s', value: -1 }])
+    expect(profile['xbox:right_x']).toEqual(['key:right', { control: 'key:left', value: -1 }, { control: 'mouse:x', sensitivity: 1 }])
+    expect(readKeyboard(profile)).toEqual(keyboard)
+    const noMouse = { ...keyboard, mouseLook: false }
+    expect(readKeyboard(writeKeyboard(noMouse))).toEqual(noMouse)
+  })
+
+  it('names keys by place (event.code) and the three mouse buttons the runtime reads', () => {
+    expect(keyName({ code: 'KeyW' })).toBe('key:w')
+    expect(keyName({ code: 'Digit4' })).toBe('key:4')
+    expect(keyName({ code: 'Space' })).toBe('key:space')
+    expect(keyName({ code: 'ShiftRight' })).toBe('key:shift')
+    expect(keyName({ code: 'Numpad7' })).toBe('key:numpad_7')
+    expect(keyName({ code: 'F11' })).toBe('key:f11')
+    expect(keyName({ code: 'Escape' })).toBeNull() // reserved: it cancels a choice
+    expect([0, 1, 2, 3].map(mouseName)).toEqual(['mouse:left', 'mouse:middle', 'mouse:right', null])
+  })
+
+  it("remaps a key and a mouse button, shows a key used twice in red, and saves the keyboard's player", async () => {
+    const puts = backend({ global: {} })
+    const wrapper = mount(ControlsEditor, { attachTo: document.body })
+    await flushPromises()
+    await wrapper.findAll('[data-players] [role="tab"]').at(-1)!.trigger('click')
+    const entry = (id: string) => wrapper.find(`[data-target="${id}"]`)
+    expect(wrapper.findAll('[data-target]')).toHaveLength(24)
+    expect(entry('a').attributes('aria-label')).toBe('A : space')
+
+    await entry('a').trigger('click')
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyJ', key: 'j' }))
+    await flushPromises()
+    expect(entry('a').attributes('aria-label')).toBe('A : J')
+
+    await entry('lt').trigger('click')
+    await wrapper.find('[data-mouse-zone]').trigger('mousedown', { button: 1 })
+    expect(entry('lt').attributes('aria-label')).toBe('Gâchette G : clic molette')
+
+    await entry('b').trigger('click')
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', key: 'w' })) // W moves the left stick up
+    await flushPromises()
+    expect(entry('b').classes()).toContain('border-error')
+    expect(entry('lstick_up').classes()).toContain('border-error')
+    expect(wrapper.find('[data-save]').attributes('disabled')).toBeDefined()
+    await entry('b').trigger('click')
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK', key: 'k' }))
+    await flushPromises()
+
+    await wrapper.find('[data-keyboard-player="2"]').trigger('click')
+    expect(wrapper.find('[data-light="2"]').attributes('stroke')).toBe('#ef4444')
+    await wrapper.find('[data-save]').trigger('click')
+    await flushPromises()
+    const bindings = puts.find(p => (p as { key: string }).key === 'inputBindings') as { value: string }
+    const profile = JSON.parse(bindings.value).profiles.keyboard_mouse
+    expect(profile['xbox:a']).toEqual(['key:j'])
+    expect(profile['xbox:b']).toEqual(['key:k'])
+    expect(profile['xbox:lt']).toEqual(['mouse:middle'])
+    expect(puts).toContainEqual({ game: null, key: 'keyboardPlayer', value: '2' })
     wrapper.unmount()
   })
 })

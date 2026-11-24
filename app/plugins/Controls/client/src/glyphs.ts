@@ -7,12 +7,15 @@ import type { Family } from './pads'
  * as data URLs (each SVG is an <img>: their ids never collide in the page).
  */
 const sources = import.meta.glob<string>('./glyphs/svg/**/*.svg', { query: '?raw', import: 'default', eager: true })
-const families = index.families as Record<Family, Partial<Record<Position | 'guide', string>>>
+const families = index.families as Record<Family | 'keyboard_mouse', Record<string, string | undefined>>
 
 const urls = new Map<string, string>()
 
-/** The image of a pad family's button, or null when that family's set has none. */
-export function glyphUrl(family: Family, control: Position | 'guide'): string | null {
+/**
+ * The image of a control in a set: a pad family's button by position (or a stick direction, `left_y+`), or in
+ * `keyboard_mouse` a key or mouse control (`key:space`, `mouse:left`); null when the set has none.
+ */
+export function glyphUrl(family: Family | 'keyboard_mouse', control: Position | 'guide' | string): string | null {
   const file = families[family]?.[control]
   const svg = file ? sources[`./glyphs/svg/${file}`] : undefined
   if (!file || !svg) {

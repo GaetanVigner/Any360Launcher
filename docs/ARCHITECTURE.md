@@ -246,9 +246,17 @@ copie `assets/glyphs` : Xbox 360, Xbox, PS3/4/5, Switch, Steam Controller, Steam
   disposition (profil `player<n>`, base `gamepad`, Any360 `52e6916`). La page s'ouvre sur le joueur de la première
   manette utilisée, puis LB / RB (ou un clic) changent de joueur ; la manette du joueur affiché vibre brièvement pour
   qu'il la reconnaisse (les manettes qui savent afficher un numéro ou une couleur le feront en jeu, par SDL).
-- **Big Picture** : en plein écran, des cartes de joueurs (numéro, couleur, manette, disposition commune ou la sienne)
+- **Big Picture** : la fenêtre d'options passe en plein écran avec la barre du bas (◀ ▶ changent une glissière ou
+  une liste, `adjust` de `useSpatialNav`), et Contrôles s'y ouvre en plein écran, des cartes de joueurs (numéro, couleur, manette, disposition commune ou la sienne)
   et la barre du bas de Big Picture : LB/RB Joueur, A Choisir, Y Par défaut, X Annuler, B Retour, Start Valider
   (chaque indication est aussi un bouton à la souris).
+- **Clavier et souris** : un onglet de plus. Le joueur qu'ils jouent (Aucun, Joueur 1 à 4 : option `keyboardPlayer`,
+  passée en `--any360_keyboard_player`, Any360 `dcf106f`), la souris sur le stick droit (et sa sensibilité), et une
+  touche ou un bouton de souris (gauche, droit, molette : ceux que le pilote du runtime lit) par contrôle : les 16 de
+  la manette et les quatre directions de chaque stick. La touche se choisit en l'appuyant (`event.code` : la même place
+  en AZERTY et en QWERTY ; Échap annule), le bouton de souris en cliquant dans le cadre prévu. Disposition par défaut
+  d'un jeu PC (ZQSD/WASD par place, la souris, gâchettes sur les clics). Écrite en entier dans le profil
+  `keyboard_mouse`, qu'Any360 remet au pilote clavier du runtime (`keybind_*`, `mnk_mouse`).
 - **Stockage** : l'option `inputBindings`, le fichier de bindings d'Any360 (docs/GLYPHS.md section 2) en texte ; les
   entrées que la page n'édite pas (sticks, clavier/souris) sont gardées. Au lancement, le module l'écrit dans
   `<données du launcher>/bindings/<id>.json` et passe `--any360_input_bindings=<fichier>` (rien sans disposition).

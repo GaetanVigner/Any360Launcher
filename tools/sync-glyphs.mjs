@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copies Any360's pad glyphs (assets/glyphs, built by Any360's tools/make_glyphs.py) into the Controls module, so the
-// launcher draws the same button images as the game (docs/GLYPHS.md section 3 in Any360). Only the pad families and
-// the controls the remap page shows; the SVG sources, not the atlases (the page scales them).
+// launcher draws the same button images as the game (docs/GLYPHS.md section 3 in Any360): the pad families' controls
+// the remap page shows and the whole keyboard and mouse set; the SVG sources, not the atlases (the page scales them).
 //
 //   node tools/sync-glyphs.mjs <Any360 checkout>
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -12,6 +12,7 @@ export const FAMILIES = ['xbox360', 'xbox_one', 'ps3', 'ps4', 'ps5', 'switch', '
 export const CONTROLS = [
   'south', 'east', 'west', 'north', 'left_shoulder', 'right_shoulder', 'left_trigger', 'right_trigger',
   'left_stick', 'right_stick', 'dpad_up', 'dpad_down', 'dpad_left', 'dpad_right', 'start', 'back', 'guide',
+  'left_x+', 'left_x-', 'left_y+', 'left_y-', 'right_x+', 'right_x-', 'right_y+', 'right_y-',
 ]
 
 const any360 = process.argv[2]
@@ -35,6 +36,14 @@ for (const family of FAMILIES) {
       files.add(svg)
     }
   }
+}
+
+// The keyboard and mouse set: every key and mouse control the remap page can bind (the bindings file's names).
+const keyboard = JSON.parse(readFileSync(join(source, 'keyboard_mouse.json'), 'utf8'))
+index.keyboard_mouse = {}
+for (const [control, entry] of Object.entries(keyboard.controls)) {
+  index.keyboard_mouse[control] = entry.svg
+  files.add(entry.svg)
 }
 
 for (const svg of files) {

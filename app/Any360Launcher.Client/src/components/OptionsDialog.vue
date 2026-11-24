@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { Gamepad2, LayoutDashboard, Monitor, Rocket, X } from 'lucide-vue-next'
 import { getExtensions } from '@GaetanVigner/client'
-import { OptionRow, type Game } from '@any360/ui'
+import { ButtonHints, OptionRow, type Game } from '@any360/ui'
 import { getOptions, setOption } from '../launcher'
 
 /**
@@ -17,6 +18,10 @@ import { getOptions, setOption } from '../launcher'
  * module fills it. Contrôles' rows get the game (absent: global).
  */
 const props = defineProps<{ game?: Game }>()
+// In Big Picture the window takes the whole screen, with Big Picture's bar of what each button does (left / right
+// change a slider or a list, A switches, B goes back).
+const route = useRoute()
+const tv = computed(() => (route?.path ?? '').startsWith('/bigpicture'))
 const open = defineModel<boolean>('open', { required: true })
 
 const dialog = ref<HTMLDialogElement | null>(null)
@@ -68,7 +73,11 @@ async function set(key: string, next: string | null) {
 
 <template>
   <dialog ref="dialog" class="modal" @close="open = false">
-    <div class="modal-box flex h-[80vh] max-w-5xl gap-0 overflow-hidden p-0">
+    <div
+      class="modal-box flex gap-0 overflow-hidden p-0"
+      :class="tv ? 'h-screen max-h-none w-screen max-w-none flex-col rounded-none' : 'h-[80vh] max-w-5xl'"
+    >
+      <div class="flex min-h-0 flex-1">
       <aside class="flex w-56 shrink-0 flex-col border-r border-base-content/5 bg-base-200 p-3">
         <p class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-base-content/60">
           {{ game ? 'Options du jeu' : 'Options' }}
@@ -160,6 +169,11 @@ async function set(key: string, next: string | null) {
           </template>
         </div>
       </section>
+      </div>
+      <ButtonHints
+        v-if="tv" data-hints
+        :hints="[{ button: '◀ ▶', label: 'Changer' }, { button: 'A', label: 'Choisir' }, { button: 'B', label: 'Retour' }]"
+      />
     </div>
     <form method="dialog" class="modal-backdrop"><button aria-label="Fermer">Fermer</button></form>
   </dialog>

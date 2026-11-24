@@ -1,3 +1,5 @@
+import { readKeyboard, writeKeyboard, type Keyboard } from './keyboard'
+
 /**
  * Button layouts: which physical button of a pad does each control of the Xbox 360 controller the title reads.
  *
@@ -8,37 +10,9 @@
  * as they are.
  */
 
-/** The title's controls this page remaps (`xbox:<id>` in the file), in the diagram's two columns. */
-export const TARGETS = [
-  { id: 'lt', label: 'Gâchette G', short: 'LT', side: 'left', own: 'left_trigger' },
-  { id: 'lb', label: 'Bouton G', short: 'LB', side: 'left', own: 'left_shoulder' },
-  { id: 'back', label: 'Back', short: 'Back', side: 'left', own: 'back' },
-  { id: 'ls', label: 'Clic stick G', short: 'LS', side: 'left', own: 'left_stick' },
-  { id: 'up', label: 'Croix haut', short: '↑', side: 'left', own: 'dpad_up' },
-  { id: 'left', label: 'Croix gauche', short: '←', side: 'left', own: 'dpad_left' },
-  { id: 'right', label: 'Croix droite', short: '→', side: 'left', own: 'dpad_right' },
-  { id: 'down', label: 'Croix bas', short: '↓', side: 'left', own: 'dpad_down' },
-  { id: 'rt', label: 'Gâchette D', short: 'RT', side: 'right', own: 'right_trigger' },
-  { id: 'rb', label: 'Bouton D', short: 'RB', side: 'right', own: 'right_shoulder' },
-  { id: 'start', label: 'Start', short: 'Start', side: 'right', own: 'start' },
-  { id: 'y', label: 'Y', short: 'Y', side: 'right', own: 'north' },
-  { id: 'x', label: 'X', short: 'X', side: 'right', own: 'west' },
-  { id: 'b', label: 'B', short: 'B', side: 'right', own: 'east' },
-  { id: 'a', label: 'A', short: 'A', side: 'right', own: 'south' },
-  { id: 'rs', label: 'Clic stick D', short: 'RS', side: 'right', own: 'right_stick' },
-] as const
+import { POSITIONS, TARGETS, type Position, type Target } from './targets'
 
-export type Target = (typeof TARGETS)[number]['id']
-export type Position = (typeof TARGETS)[number]['own']
-
-/**
- * A pad's buttons by position, in the order of the browser's standard gamepad mapping
- * (https://w3c.github.io/gamepad/#remapping): button i of a standard pad is POSITIONS[i].
- */
-export const POSITIONS: readonly Position[] = [
-  'south', 'east', 'west', 'north', 'left_shoulder', 'right_shoulder', 'left_trigger', 'right_trigger',
-  'back', 'start', 'left_stick', 'right_stick', 'dpad_up', 'dpad_down', 'dpad_left', 'dpad_right',
-]
+export { POSITIONS, TARGETS, type Position, type Target }
 
 export type Layout = Record<Target, Position>
 
@@ -63,10 +37,14 @@ export function duplicates(layout: Layout): Set<Target> {
   return new Set([...by.values()].filter(list => list.length > 1).flat())
 }
 
-/** What the page edits: the shared layout and each player's own (null: the player uses the shared one). */
+/**
+ * What the page edits: the shared layout, each player's own (null: the player uses the shared one), and the keyboard
+ * and mouse layout (null: none written, the runtime's own keys).
+ */
 export interface Layouts {
   shared: Layout
   players: (Layout | null)[]
+  keyboard: Keyboard | null
 }
 
 type Profile = Record<string, unknown>
@@ -112,7 +90,8 @@ export function readLayouts(json: string | null | undefined): Layouts {
     const own = file?.profiles[`player${i + 1}`]
     return own ? readProfile(own, shared) : null
   })
-  return { shared, players }
+  const keyboard = file?.profiles.keyboard_mouse ? readKeyboard(file.profiles.keyboard_mouse) : null
+  return { shared, players, keyboard }
 }
 
 /** `profile` with the targets this page edits written where they differ from `base` (and the others kept). */
@@ -143,6 +122,10 @@ export function writeLayouts(layouts: Layouts, previous?: string | null): string
       delete profiles[name]
     }
   })
+
+  if (layouts.keyboard) {
+    profiles.keyboard_mouse = writeKeyboard(layouts.keyboard)
+  }
 
   for (const [name, profile] of Object.entries(profiles)) {
     if (Object.keys(profile).length === 0) {

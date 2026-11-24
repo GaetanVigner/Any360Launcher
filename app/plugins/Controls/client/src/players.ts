@@ -4,6 +4,8 @@
  */
 export const PLAYER_COLORS = ['#3b82f6', '#ef4444', '#22c55e', '#ec4899'] as const
 export const PLAYER_COLOR_NAMES = ['bleu', 'rouge', 'vert', 'rose'] as const
+/** The keyboard's accent when it plays no player. */
+export const KEYBOARD_COLOR = '#94a3b8'
 /** The shared layout's accent (no player). */
 export const SHARED_COLOR = '#a78bfa'
 

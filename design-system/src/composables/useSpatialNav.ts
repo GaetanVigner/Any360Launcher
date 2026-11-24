@@ -28,6 +28,31 @@ export interface SpatialNavOptions {
   start?: () => HTMLElement | null | undefined
 }
 
+/**
+ * Steps a slider (input type=range) or a list (select) by one in `delta`'s direction and fires the events a change by
+ * hand fires (input, change). False for any other element, or at the end of its range (focus may then move on).
+ */
+export function adjust(el: HTMLElement, delta: 1 | -1): boolean {
+  if (el instanceof HTMLInputElement && el.type === 'range') {
+    const before = el.value
+    if (delta > 0) el.stepUp()
+    else el.stepDown()
+    if (el.value === before) return false
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    el.dispatchEvent(new Event('change', { bubbles: true }))
+    return true
+  }
+  if (el instanceof HTMLSelectElement) {
+    const next = el.selectedIndex + delta
+    if (next < 0 || next >= el.options.length) return false
+    el.selectedIndex = next
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    el.dispatchEvent(new Event('change', { bubbles: true }))
+    return true
+  }
+  return false
+}
+
 export function useSpatialNav(root: Ref<HTMLElement | null>, options: SpatialNavOptions = {}) {
   /**
    * An open modal (options window, add-game dialog…) takes over: focus moves
@@ -62,6 +87,11 @@ export function useSpatialNav(root: Ref<HTMLElement | null>, options: SpatialNav
   function move(direction: Direction): boolean {
     const all = candidates()
     const current = document.activeElement as HTMLElement | null
+    // Left / right on a slider or a list change its value, as on a console's settings, rather than leave it.
+    if (current && all.includes(current) && (direction === 'left' || direction === 'right') && adjust(current, direction === 'right' ? 1 : -1)) {
+      return true
+    }
+
     if (!current || !all.includes(current)) {
       focusFirst()
       return true
@@ -109,7 +139,7 @@ export function useSpatialNav(root: Ref<HTMLElement | null>, options: SpatialNav
     const direction = keyToDirection[event.key]
     if (direction) {
       // Text fields keep their own left/right.
-      const typing = (event.target as HTMLElement | null)?.tagName === 'INPUT'
+      const typing = ['INPUT', 'SELECT'].includes((event.target as HTMLElement | null)?.tagName ?? '')
       if (typing && (direction === 'left' || direction === 'right')) {
         return
       }
