@@ -6,8 +6,9 @@ import { glyphUrl } from './glyphs'
 import { PLAYER_COLORS } from './players'
 
 /**
- * The Xbox 360 controller the title reads, an original drawing of its shape (no maker's logo or art): wide shoulders
- * with the bumpers and triggers on the corners, long rounded grips with the darker lower shell, the left stick and the
+ * The Xbox 360 controller the title reads, an original drawing of its shape (no maker's logo or art): two shoulder
+ * humps with the triggers on top and the bumpers round the corners, short rounded grips with the darker lower shell
+ * along the arch, the left stick and the
  * face buttons high, the guide button between them with Back and Start on its sides, the D-pad disc and the right
  * stick below. Each control carries its Xbox 360 glyph; the selected one is ringed in the page's accent, the ones
  * sharing a button in red. The ring of light around the guide button lights the edited player's quarter (numbered 1 to
@@ -15,17 +16,20 @@ import { PLAYER_COLORS } from './players'
  */
 defineProps<{ selected?: Target | null; errors?: Set<Target>; accent?: string; player?: number | null }>()
 
-const clip = `controller-lower-${useId()}`
+const clip = `controller-body-${useId()}`
 const glyph = (own: (typeof TARGETS)[number]['own']) => glyphUrl('xbox360', own)
 const guide = glyphUrl('xbox360', 'guide')
 const mirror = (d: string) => d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (_, x, y) => `${600 - Number(x)},${y}`)
 
-const trigger = 'M74,56 C78,26 104,10 138,10 C172,10 194,24 198,50 Z'
-const bumper = 'M38,96 C48,62 76,40 116,34 C156,28 198,34 228,44 L226,62 C192,52 146,48 112,54 C82,60 62,76 54,102 Z'
-const body = `M300,68 C240,62 132,46 80,54 C42,60 22,92 14,140 C4,200 2,262 16,322 C28,374 50,414 80,416
-  C106,418 122,398 142,372 C162,346 192,314 232,304 C262,298 282,296 300,296 C318,296 338,298 368,304
-  C408,314 438,346 458,372 C478,398 494,418 520,416 C550,414 572,374 584,322 C598,262 596,200 586,140
-  C578,92 558,60 520,54 C468,46 360,62 300,68 Z`
+const trigger = 'M98,58 C98,30 106,14 124,12 L148,12 C164,14 168,30 166,58 Z'
+const bumper = 'M28,96 C42,66 76,48 118,44 C152,42 184,48 208,58 L206,76 C178,66 150,62 118,64 C84,66 58,80 44,104 Z'
+const body = `M300,80 C262,78 238,74 216,66 C182,54 152,48 114,50 C68,52 36,66 22,94 C6,130 0,200 4,262
+  C8,330 22,388 52,404 C82,420 110,400 130,368 C148,340 172,312 214,300 C252,290 280,290 300,290
+  C320,290 348,290 386,300 C428,312 452,340 470,368 C490,400 518,420 548,404 C578,388 592,330 596,262
+  C600,200 594,130 578,94 C564,66 532,52 486,50 C448,48 418,54 384,66 C362,74 338,78 300,80 Z`
+/** The darker lower shell: a band along the grips and the arch between them, inside the body. */
+const shell = `M-10,280 C-4,370 26,416 58,410 C88,416 112,396 130,368 C150,338 174,312 214,300 C252,290 348,290 386,300
+  C426,312 450,338 470,368 C488,396 512,416 542,410 C574,416 604,370 610,280`
 const plain = new Set<Target>(['ls', 'rs', 'up', 'down', 'left', 'right'])
 const numbers = [
   { n: 1, x: GUIDE.x - 27, y: GUIDE.y - 24 }, { n: 2, x: GUIDE.x + 27, y: GUIDE.y - 24 },
@@ -36,17 +40,16 @@ const numbers = [
 <template>
   <svg :viewBox="`0 0 ${VIEWBOX.width} ${VIEWBOX.height}`" class="h-full w-full" role="img" aria-label="Manette Xbox 360" data-diagram>
     <defs>
-      <clipPath :id="clip"><rect x="0" y="262" width="600" height="160" /></clipPath>
+      <clipPath :id="clip"><path :d="body" /></clipPath>
     </defs>
     <!-- Triggers, then bumpers, on the top corners, behind the body. -->
     <path :d="trigger" class="fill-base-300 stroke-base-content/30" stroke-width="2" />
     <path :d="mirror(trigger)" class="fill-base-300 stroke-base-content/30" stroke-width="2" />
     <path :d="bumper" class="fill-base-content/15 stroke-base-content/40" stroke-width="2" />
     <path :d="mirror(bumper)" class="fill-base-content/15 stroke-base-content/40" stroke-width="2" />
-    <!-- Body, its darker lower shell, and the outline over both. -->
+    <!-- Body, its darker lower shell (inside the body), and the outline over both. -->
     <path :d="body" class="fill-base-200" />
-    <path :d="body" class="fill-base-300" :clip-path="`url(#${clip})`" />
-    <path d="M14,262 C120,250 210,262 300,262 C390,262 480,250 586,262" fill="none" class="stroke-base-content/15" stroke-width="2" />
+    <path :d="shell" fill="none" class="stroke-base-300" stroke-width="30" stroke-linecap="round" :clip-path="`url(#${clip})`" />
     <path :d="body" fill="none" class="stroke-base-content/40" stroke-width="2.5" />
 
     <!-- Left stick: collar and cap. -->
