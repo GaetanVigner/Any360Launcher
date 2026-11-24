@@ -24,4 +24,9 @@
 		<PackageReference Include="NetVue.Engine" Version="0.1.1" />
 	</ItemGroup>
 
+	<!-- The core's messages in every language (Localization.cs, Texts). -->
+	<ItemGroup>
+		<EmbeddedResource Include="Locales\*.json" />
+	</ItemGroup>
+
 </Project>

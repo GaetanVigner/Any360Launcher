@@ -1,0 +1,25 @@
+{
+  "tab": "Tienda",
+  "title": "Tienda",
+  "intro": "Juegos adaptados con Any360. Descarga la adaptación y actívala con tu propio disco (.iso): el juego no está incluido.",
+  "unreachable": "No se puede conectar con la tienda: {error}",
+  "empty": "El catálogo está vacío.",
+  "job": {
+    "done": "Hecho.",
+    "failed": "Error.",
+    "impossible": "No es posible."
+  },
+  "actions": {
+    "cancel": "Cancelar",
+    "download": "Descargar",
+    "activate": "Activar con el disco…",
+    "changeDisc": "Cambiar disco",
+    "play": "Jugar"
+  },
+  "state": {
+    "available": "Disponible",
+    "needsBuild": "Por descargar",
+    "needsDisc": "Requiere el disco",
+    "installed": "Instalado"
+  }
+}

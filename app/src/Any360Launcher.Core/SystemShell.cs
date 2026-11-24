@@ -32,7 +32,7 @@ public static class SystemShell
         }
         catch (Exception e)
         {
-            return $"Impossible d'ouvrir le dossier : {e.Message}";
+            return CoreText.T.Format("openFolderFailed", ("error", e.Message));
         }
     }
 }

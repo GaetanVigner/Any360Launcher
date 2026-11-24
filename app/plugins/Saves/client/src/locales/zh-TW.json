@@ -1,0 +1,33 @@
+{
+  "unreachable": "無法連線至啟動器：{error}",
+  "size": {
+    "bytes": "{value} B",
+    "kb": "{value} KB",
+    "mb": "{value} MB",
+    "gb": "{value} GB"
+  },
+  "badge": {
+    "synced": "已同步",
+    "conflict": "衝突已解決",
+    "error": "錯誤",
+    "never": "從未同步"
+  },
+  "section": {
+    "title": "存檔",
+    "snapshot": "快照",
+    "sync": "同步",
+    "enableSync": "開啟同步",
+    "gameFolder": "遊戲資料夾",
+    "syncedWith": "同步位置",
+    "noSyncFolder": "無資料夾（僅限本機）",
+    "snapshots": "快照（{count}）",
+    "restore": "還原",
+    "restoreLabel": "還原快照 {name}",
+    "noSnapshots": "尚無快照：啟動器會在每次遊玩前後各建立一個。"
+  },
+  "options": {
+    "label": "存檔同步",
+    "description": "在您各個裝置之間共用的資料夾（Steam 雲端、OneDrive、Syncthing…）。留空則存檔僅保存在本機。",
+    "placeholder": "無（僅限本機）"
+  }
+}

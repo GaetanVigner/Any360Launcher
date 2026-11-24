@@ -1,0 +1,25 @@
+{
+  "tab": "ストア",
+  "title": "ストア",
+  "intro": "Any360 で移植されたゲームです。移植版をダウンロードし、お手持ちのディスク（.iso）で有効化してください。ゲーム本体は含まれていません。",
+  "unreachable": "ストアに接続できません：{error}",
+  "empty": "カタログは空です。",
+  "job": {
+    "done": "完了しました。",
+    "failed": "失敗しました。",
+    "impossible": "実行できません。"
+  },
+  "actions": {
+    "cancel": "キャンセル",
+    "download": "ダウンロード",
+    "activate": "ディスクで有効化…",
+    "changeDisc": "ディスクを変更",
+    "play": "プレイ"
+  },
+  "state": {
+    "available": "入手可能",
+    "needsBuild": "未ダウンロード",
+    "needsDisc": "ディスクが必要",
+    "installed": "インストール済み"
+  }
+}

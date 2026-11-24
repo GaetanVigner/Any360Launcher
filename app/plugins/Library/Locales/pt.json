@@ -1,0 +1,7 @@
+{
+  "badPath": "Caminho inválido.",
+  "noFolder": "Esta pasta não existe.",
+  "noGame": "Nenhum jogo do Any360 encontrado: a pasta do jogo precisa de um arquivo {file}.",
+  "already": "Esta pasta já está na biblioteca.",
+  "notInLibrary": "Esta pasta não está na biblioteca."
+}

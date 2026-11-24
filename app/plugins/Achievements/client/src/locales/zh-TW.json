@@ -1,0 +1,15 @@
+{
+  "title": "成就",
+  "unlockedNoDate": "已解鎖",
+  "gamerscore": "{score} / {total} G",
+  "progress": "已取得 {percent}% 的成就",
+  "filters": {
+    "all": "全部",
+    "unlocked": "已解鎖",
+    "locked": "未解鎖"
+  },
+  "empty": {
+    "unlocked": "尚未解鎖任何成就。",
+    "locked": "所有成就皆已解鎖。"
+  }
+}

@@ -133,28 +133,28 @@ public sealed class GameRunner(IServiceProvider services, OptionsStore options)
         var game = Find(id);
         if (game is null)
         {
-            return $"Jeu inconnu : {id}";
+            return CoreText.T.Format("unknownGame", ("id", id));
         }
 
         if (game.Disc is not { } disc)
         {
-            return "Ce jeu ne s'active pas avec un disque.";
+            return CoreText.T["noDisc"];
         }
 
         if (string.IsNullOrWhiteSpace(source))
         {
-            return "Choisissez l'image du disque.";
+            return CoreText.T["chooseDiscImage"];
         }
 
         if (IsRunning(game.Id))
         {
-            return "Le jeu est lancé : quittez-le d'abord.";
+            return CoreText.T["quitFirst"];
         }
 
         return Jobs.Start(game.Id, "activate", async (progress, cancel) =>
         {
             var done = await DiscInstaller.ActivateAsync(disc, source, game.ResolveGameFolder()!, game.Folder, progress, cancel);
-            return $"{DiscInstaller.Name(done.Title, game.Title)} activé : {done.Files} fichiers, {done.Achievements} succès.";
+            return CoreText.T.Format("activated", ("title", DiscInstaller.Name(done.Title, game.Title)), ("files", done.Files), ("achievements", done.Achievements));
         });
     }
 
@@ -164,23 +164,23 @@ public sealed class GameRunner(IServiceProvider services, OptionsStore options)
         var game = Find(id);
         if (game is null)
         {
-            return $"Jeu inconnu : {id}";
+            return CoreText.T.Format("unknownGame", ("id", id));
         }
 
         if (IsRunning(game.Id))
         {
-            return "Le jeu est déjà lancé.";
+            return CoreText.T["alreadyRunning"];
         }
 
         var executable = game.ResolveExecutable();
         if (executable is null || !File.Exists(executable))
         {
-            return "Exécutable introuvable pour ce système.";
+            return CoreText.T["noExecutable"];
         }
 
         if (game.NeedsDisc())
         {
-            return "Activez d'abord le jeu avec son disque.";
+            return CoreText.T["activateFirst"];
         }
 
         var start = new ProcessStartInfo(executable)
@@ -202,7 +202,7 @@ public sealed class GameRunner(IServiceProvider services, OptionsStore options)
         }
         catch (Exception e)
         {
-            return $"Impossible de lancer le jeu : {e.Message}";
+            return CoreText.T.Format("launchFailed", ("error", e.Message));
         }
 
         var startedAt = DateTimeOffset.UtcNow;

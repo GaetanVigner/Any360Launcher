@@ -1,0 +1,15 @@
+{
+  "title": "Achievements",
+  "unlockedNoDate": "Unlocked",
+  "gamerscore": "{score} / {total} G",
+  "progress": "{percent}% of achievements",
+  "filters": {
+    "all": "All",
+    "unlocked": "Unlocked",
+    "locked": "Locked"
+  },
+  "empty": {
+    "unlocked": "No achievements unlocked yet.",
+    "locked": "All achievements are unlocked."
+  }
+}

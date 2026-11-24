@@ -1,0 +1,7 @@
+{
+  "badPath": "Ruta no válida.",
+  "noFolder": "Esta carpeta no existe.",
+  "noGame": "No se encontró ningún juego de Any360: la carpeta del juego necesita un archivo {file}.",
+  "already": "Esta carpeta ya está en la biblioteca.",
+  "notInLibrary": "Esta carpeta no está en la biblioteca."
+}

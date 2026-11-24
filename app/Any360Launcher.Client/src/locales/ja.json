@@ -1,0 +1,49 @@
+{
+  "started": "{title} を起動しました。",
+  "launchFailed": "ゲームを起動できませんでした。",
+  "activated": "ゲームを有効化しました。",
+  "activationStopped": "有効化を中止しました。",
+  "cancel": "キャンセル",
+  "close": "閉じる",
+  "noBundledGame": "このランチャーにはゲームが付属していません。",
+  "game": {
+    "missingExecutable": "{title} はここにインストールされていません：実行ファイルが見つかりません",
+    "noBuild": "{title} にはこのシステム向けのバージョンがありません。",
+    "needsDisc": "この移植版には {title} のディスクのファイルが必要です。ディスクイメージ（.iso）を選択してください。確認後、ゲームの横に一度だけコピーされます。",
+    "notFound": "ゲームが見つかりません。"
+  },
+  "options": {
+    "title": "設定",
+    "gameTitle": "ゲーム設定",
+    "video": "ビデオ",
+    "controls": "操作",
+    "launch": "起動",
+    "interface": "インターフェース",
+    "overridden": {
+      "other": "このゲーム用にカスタマイズされた設定：{count} 件。その他はグローバル設定に従います。"
+    },
+    "scale": "レンダリングスケール",
+    "scaleHelp": "ゲームの内部解像度を倍率で上げます。",
+    "msaa": "アンチエイリアス（MSAA）",
+    "off": "オフ",
+    "fpsLimit": "フレームレート上限",
+    "unlimited": "無制限",
+    "vsync": "垂直同期",
+    "vsyncHelp": "画面のティアリングを防ぎます。",
+    "fpsOverlay": "フレームレート表示",
+    "fpsOverlayHelp": "Any360 が画面左上に表示します：フレームレート、フレーム時間、中央値と最低値（10% / 1%）、GPU 時間。",
+    "extraArguments": "追加の引数",
+    "extraArgumentsHelp": "ゲームのコマンドラインの末尾に追加されます。",
+    "argumentPlaceholder": "--option=値",
+    "commandLine": "コマンドライン",
+    "commandLineHelp": "ランチャーがゲームに渡す内容：マニフェストの引数、ゲームが対応を宣言しているオプション、その後にユーザー指定の引数。",
+    "language": "言語",
+    "languageHelp": "ランチャーの表示言語です。未選択の場合はシステムの言語、利用できない場合は英語になります。",
+    "languageSystem": "システム（{language}）"
+  },
+  "hints": {
+    "change": "変更",
+    "choose": "選択",
+    "back": "戻る"
+  }
+}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../i18n'
 import { RotateCcw } from 'lucide-vue-next'
 
 /**
@@ -31,17 +32,17 @@ defineEmits<{ reset: [] }>()
 
     <div v-if="scope === 'game'" class="flex w-40 items-center justify-end gap-1">
       <template v-if="overridden">
-        <span class="badge badge-primary badge-soft badge-sm">Personnalisé</span>
+        <span class="badge badge-primary badge-soft badge-sm">{{ t('ui.options.custom') }}</span>
         <button
           type="button"
           data-nav
           class="btn btn-ghost btn-xs btn-square"
-          aria-label="Revenir au réglage global"
-          title="Revenir au réglage global"
+          :aria-label="t('ui.options.backToGlobal')"
+          :title="t('ui.options.backToGlobal')"
           @click="$emit('reset')"
         ><RotateCcw class="size-3.5" /></button>
       </template>
-      <span v-else class="text-xs text-base-content/50">Global</span>
+      <span v-else class="text-xs text-base-content/50">{{ t('ui.options.global') }}</span>
     </div>
   </div>
 </template>

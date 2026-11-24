@@ -2,6 +2,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Saves;
 
+/// <summary>The module's messages (Locales/*.json).</summary>
+internal static class SavesText
+{
+    public static readonly Texts T = new(typeof(SavesText).Assembly);
+}
+
 /// <summary>
 /// Saves: a game's save folder (manifest "saves") is snapshotted around each
 /// session and kept in sync with the "meta-save" folder of the edition or the
@@ -116,30 +122,30 @@ public sealed class SaveService(SaveStore store) : ISessionObserver, IGameDetail
     {
         if (Find(id) is not { } game || game.ResolveSaves() is not { } folder)
         {
-            return new SaveResult(false, "Ce jeu ne déclare pas de dossier de sauvegarde.");
+            return new SaveResult(false, SavesText.T["noSaveFolder"]);
         }
 
         return store.Snapshot(game.Id, folder, "manuel") is null
-            ? new SaveResult(true, "Rien de nouveau depuis le dernier instantané.")
-            : new SaveResult(true, "Instantané créé.");
+            ? new SaveResult(true, SavesText.T["nothingNew"])
+            : new SaveResult(true, SavesText.T["snapshotMade"]);
     }
 
     public SaveResult Restore(SaveRequest? request)
     {
         if (Find(request?.Id) is not { } game || game.ResolveSaves() is not { } folder || request?.Name is not { Length: > 0 } name)
         {
-            return new SaveResult(false, "Requête invalide.");
+            return new SaveResult(false, SavesText.T["badRequest"]);
         }
 
         if (Runner?.IsRunning(game.Id) == true)
         {
-            return new SaveResult(false, "Quittez le jeu avant de restaurer une sauvegarde.");
+            return new SaveResult(false, SavesText.T["quitToRestore"]);
         }
 
         try
         {
             store.Restore(game.Id, folder, name);
-            return new SaveResult(true, "Sauvegarde restaurée. L'état précédent est dans les instantanés.");
+            return new SaveResult(true, SavesText.T["restored"]);
         }
         catch (Exception e)
         {
@@ -151,12 +157,12 @@ public sealed class SaveService(SaveStore store) : ISessionObserver, IGameDetail
     {
         if (Find(id) is not { } game || game.ResolveSaves() is not { } folder)
         {
-            return new SaveResult(false, "Ce jeu ne déclare pas de dossier de sauvegarde.");
+            return new SaveResult(false, SavesText.T["noSaveFolder"]);
         }
 
         if (Runner?.IsRunning(game.Id) == true)
         {
-            return new SaveResult(false, "Le jeu est lancé : la synchronisation se fera à sa fermeture.");
+            return new SaveResult(false, SavesText.T["syncLater"]);
         }
 
         var result = store.Sync(game.Id, game.Title, folder, SyncFolder(game));

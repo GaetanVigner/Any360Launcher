@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Game } from '@any360/ui'
+import { locale, type Game } from '@any360/ui'
 import * as launcher from '../launcher'
 
 /** A fake backend: answers each path with a JSON body and records the requests. */
@@ -206,8 +206,16 @@ describe('disc activation', () => {
     expect(calls.at(-1)).toEqual({ url: '/api/launcher/cancel', body: { id: 'crackdown' } })
   })
 
-  it('writes progress in Go or Mo', () => {
-    expect(launcher.jobText(job('running'))).toBe('Copie des fichiers du jeu — 1,0 Go / 4,0 Go')
+  it("writes progress in GB or MB, in the launcher's language", () => {
+    // Intl separates a number from its unit with a (narrow) no-break space.
+    expect(launcher.jobText(job('running')).replace(/\s/g, ' ')).toBe('Copie des fichiers du jeu — 1,0 Go / 4,0 Go')
+    locale.value = 'en'
+    try {
+      expect(launcher.jobText(job('running')).replace(/\s/g, ' ')).toBe('Copie des fichiers du jeu — 1.0 GB / 4.0 GB')
+      expect(launcher.relativeDate(new Date(Date.now() - 86400_000).toISOString())).toBe('yesterday')
+    } finally {
+      locale.value = 'fr'
+    }
     expect(launcher.jobPercent(job('running'))).toBe(25)
     expect(launcher.jobPercent({ ...job('running'), total: 0 })).toBeUndefined()
   })

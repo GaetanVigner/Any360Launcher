@@ -1,0 +1,17 @@
+{
+  "unknownGame": "Этой игры нет в каталоге.",
+  "catalog": {
+    "invalid": "Неверный каталог: {errors}",
+    "unreachable": "Каталог недоступен: {error}",
+    "cached": "{problem} (показана последняя известная версия)"
+  },
+  "install": {
+    "noBuild": "Для игры {title} нет сборки под эту систему.",
+    "finding": "Поиск последней версии",
+    "noAsset": "В последней версии ({version}) нет файла «{pattern}».",
+    "downloading": "Скачивание {file}",
+    "extracting": "Распаковка",
+    "done": "Скачано: {title} {version}.",
+    "noRelease": "В {repo} пока нет опубликованных версий."
+  }
+}

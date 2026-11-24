@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../i18n'
 import { Download, Play, Star } from 'lucide-vue-next'
 import type { Game } from '../types'
 import { formatPlaytime } from '../format'
@@ -43,14 +44,14 @@ defineEmits<{ open: [game: Game] }>()
         <GameCover :id="game.id" :title="game.title" :src="game.coverUrl" />
         <div class="absolute inset-x-2 top-2 flex justify-between">
           <span v-if="game.state === 'update-available'" class="badge badge-sm badge-primary gap-1">
-            <Download class="size-3" aria-hidden="true" /> Mise à jour
+            <Download class="size-3" aria-hidden="true" /> {{ t('ui.game.update') }}
           </span>
           <span v-else-if="game.state === 'running'" class="badge badge-sm badge-success gap-1">
             <Play class="size-3" aria-hidden="true" /> En cours
           </span>
-          <span v-else-if="game.state === 'not-installed'" class="badge badge-sm badge-neutral">Non installé</span>
+          <span v-else-if="game.state === 'not-installed'" class="badge badge-sm badge-neutral">{{ t('ui.game.notInstalled') }}</span>
           <span v-else />
-          <Star v-if="game.favorite" class="size-4 fill-warning text-warning" aria-label="Favori" />
+          <Star v-if="game.favorite" class="size-4 fill-warning text-warning" :aria-label="t('ui.game.favorite')" />
         </div>
       </div>
       <template v-if="hover3d">
@@ -60,7 +61,7 @@ defineEmits<{ open: [game: Game] }>()
     <div class="px-0.5" :class="tv ? 'opacity-70 transition group-focus:translate-y-2 group-focus:opacity-100' : ''">
       <p class="truncate text-sm font-medium" :class="[size === 'lg' ? 'text-base' : '', tv ? 'group-focus:text-accent' : '']">{{ game.title }}</p>
       <p v-if="game.playtimeMinutes !== undefined" class="text-xs text-base-content/60">
-        {{ game.playtimeMinutes ? formatPlaytime(game.playtimeMinutes) : 'Jamais lancé' }}
+        {{ game.playtimeMinutes ? formatPlaytime(game.playtimeMinutes) : t('ui.game.neverPlayed') }}
       </p>
     </div>
   </button>

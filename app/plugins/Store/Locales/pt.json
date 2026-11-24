@@ -1,0 +1,17 @@
+{
+  "unknownGame": "Este jogo não está no catálogo.",
+  "catalog": {
+    "invalid": "Catálogo inválido: {errors}",
+    "unreachable": "Catálogo inacessível: {error}",
+    "cached": "{problem} (exibindo a última versão conhecida)"
+  },
+  "install": {
+    "noBuild": "{title} não tem build para este sistema.",
+    "finding": "Procurando a versão mais recente",
+    "noAsset": "A versão mais recente ({version}) não tem nenhum arquivo “{pattern}”.",
+    "downloading": "Baixando {file}",
+    "extracting": "Extraindo",
+    "done": "{title} {version} baixado.",
+    "noRelease": "{repo} não publicou nenhuma versão."
+  }
+}

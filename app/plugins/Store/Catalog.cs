@@ -239,18 +239,18 @@ public sealed class CatalogClient(HttpMessageHandler? handler = null)
                 return (catalog, null);
             }
 
-            problem = "Catalogue invalide : " + string.Join(" ; ", errors.Take(3));
+            problem = StoreText.T.Format("catalog.invalid", ("errors", string.Join("; ", errors.Take(3))));
         }
         catch (Exception e)
         {
-            problem = $"Catalogue injoignable : {e.Message}";
+            problem = StoreText.T.Format("catalog.unreachable", ("error", e.Message));
         }
 
         try
         {
             if (File.Exists(CacheFile) && NetVueJson.Deserialize<CatalogFile>(await File.ReadAllTextAsync(CacheFile)) is { } cached)
             {
-                return (cached, problem + " (dernière version connue affichée)");
+                return (cached, StoreText.T.Format("catalog.cached", ("problem", problem)));
             }
         }
         catch

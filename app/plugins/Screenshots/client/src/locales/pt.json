@@ -1,0 +1,14 @@
+{
+  "title": "Capturas de tela",
+  "openFolder": "Abrir pasta",
+  "openFolderFailed": "Não foi possível abrir a pasta.",
+  "empty": "Nenhuma captura de tela ainda: no jogo, {key} salva a imagem atual.",
+  "view": "Ver {name}",
+  "showAll": "Ver todas ({count})",
+  "viewer": {
+    "position": "{index} / {total}",
+    "close": "Fechar",
+    "previous": "Anterior",
+    "next": "Próxima"
+  }
+}

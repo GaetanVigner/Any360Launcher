@@ -1,0 +1,53 @@
+{
+  "achievements": {
+    "secret": "隱藏成就",
+    "secretHint": "繼續遊玩即可發現。"
+  },
+  "navbar": {
+    "sections": "分區",
+    "options": "設定"
+  },
+  "game": {
+    "update": "更新",
+    "updateAction": "更新",
+    "notInstalled": "未安裝",
+    "favorite": "我的最愛",
+    "neverPlayed": "從未遊玩",
+    "activateDisc": "以光碟啟用…",
+    "running": "執行中",
+    "play": "開始遊戲",
+    "lastSession": "上次遊玩：{when}",
+    "achievements": "成就",
+    "achievementsPercent": "已取得 {percent}% 的成就",
+    "settings": "遊戲設定",
+    "info": "資訊"
+  },
+  "bindings": {
+    "action": "動作",
+    "gamepad": "控制器",
+    "keyboard": "鍵盤"
+  },
+  "library": {
+    "allGames": "所有遊戲",
+    "searchPlaceholder": "依名稱搜尋",
+    "search": "搜尋遊戲",
+    "noMatch": "沒有符合「{query}」的遊戲。",
+    "empty": "尚無遊戲。"
+  },
+  "options": {
+    "custom": "自訂",
+    "backToGlobal": "恢復為全域設定",
+    "global": "全域"
+  },
+  "saves": {
+    "storage": "存檔儲存空間",
+    "unavailable": "此處無法使用",
+    "synced": "{when}已同步"
+  },
+  "updates": {
+    "installed": "已安裝"
+  },
+  "time": {
+    "justNow": "剛剛"
+  }
+}

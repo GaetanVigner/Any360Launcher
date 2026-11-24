@@ -1,0 +1,34 @@
+{
+  "tab": "Biblioteca",
+  "unreachable": "Launcher inacessível: {error}",
+  "home": {
+    "emptyTitle": "Sua biblioteca está vazia",
+    "emptyText": "Adicione a pasta de um jogo do Any360: o launcher lê o manifesto {file} dela.",
+    "browseStore": "Explorar a loja",
+    "addGame": "Adicionar um jogo",
+    "recent": "Recentes",
+    "allGames": "Todos os jogos",
+    "noMatch": "Nenhum jogo corresponde a “{query}”."
+  },
+  "add": {
+    "title": "Adicionar um jogo",
+    "close": "Fechar",
+    "pathLabel": "Pasta do jogo",
+    "pathPlaceholder": "D:\\Jogos\\Crackdown",
+    "submit": "Adicionar",
+    "hint": "A pasta de um jogo do Any360 (com o {file}), uma pasta que contenha vários ou um manifesto.",
+    "foldersTitle": "Pastas da biblioteca",
+    "missing": "Não encontrada",
+    "noGames": "Nenhum jogo",
+    "folderMissing": "Pasta não encontrada",
+    "remove": "Remover {path}",
+    "noFolders": "Nenhuma pasta adicionada ainda.",
+    "addedOne": "{title} adicionado.",
+    "addedMany": {
+      "one": "{count} jogo adicionado.",
+      "other": "{count} jogos adicionados."
+    },
+    "addFailed": "Não foi possível adicionar a pasta.",
+    "removeFailed": "Não foi possível remover a pasta."
+  }
+}

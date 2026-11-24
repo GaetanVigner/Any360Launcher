@@ -1,0 +1,15 @@
+{
+  "title": "Logros",
+  "unlockedNoDate": "Desbloqueado",
+  "gamerscore": "{score} / {total} G",
+  "progress": "{percent}% de los logros",
+  "filters": {
+    "all": "Todos",
+    "unlocked": "Desbloqueados",
+    "locked": "Bloqueados"
+  },
+  "empty": {
+    "unlocked": "Aún no has desbloqueado ningún logro.",
+    "locked": "Todos los logros están desbloqueados."
+  }
+}

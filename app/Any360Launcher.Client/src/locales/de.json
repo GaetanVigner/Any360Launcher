@@ -1,0 +1,50 @@
+{
+  "started": "{title} wurde gestartet.",
+  "launchFailed": "Das Spiel konnte nicht gestartet werden.",
+  "activated": "Spiel aktiviert.",
+  "activationStopped": "Aktivierung abgebrochen.",
+  "cancel": "Abbrechen",
+  "close": "Schließen",
+  "noBundledGame": "Mit diesem Launcher wird kein Spiel mitgeliefert.",
+  "game": {
+    "missingExecutable": "{title} ist hier nicht installiert: Die ausführbare Datei wurde nicht gefunden",
+    "noBuild": "Für {title} gibt es keine Version für dieses System.",
+    "needsDisc": "Diese Portierung benötigt die Dateien deiner {title}-Disc. Wähle ihr Abbild (.iso): Es wird geprüft und dann einmalig neben das Spiel kopiert.",
+    "notFound": "Spiel nicht gefunden."
+  },
+  "options": {
+    "title": "Einstellungen",
+    "gameTitle": "Spieleinstellungen",
+    "video": "Video",
+    "controls": "Steuerung",
+    "launch": "Start",
+    "interface": "Oberfläche",
+    "overridden": {
+      "one": "{count} Einstellung für dieses Spiel angepasst. Die übrigen folgen den globalen Einstellungen.",
+      "other": "{count} Einstellungen für dieses Spiel angepasst. Die übrigen folgen den globalen Einstellungen."
+    },
+    "scale": "Renderskalierung",
+    "scaleHelp": "Vervielfacht die interne Auflösung des Spiels.",
+    "msaa": "Kantenglättung (MSAA)",
+    "off": "Aus",
+    "fpsLimit": "Bildratenbegrenzung",
+    "unlimited": "Unbegrenzt",
+    "vsync": "Vertikale Synchronisierung",
+    "vsyncHelp": "Verhindert Bildrisse (Tearing).",
+    "fpsOverlay": "Bildratenanzeige",
+    "fpsOverlayHelp": "Wird von Any360 oben links im Bild angezeigt: Bilder pro Sekunde, Frametime, Median und Tiefstwerte (10 % / 1 %), GPU-Zeit.",
+    "extraArguments": "Zusätzliche Argumente",
+    "extraArgumentsHelp": "Werden am Ende der Befehlszeile des Spiels angehängt.",
+    "argumentPlaceholder": "--option=Wert",
+    "commandLine": "Befehlszeile",
+    "commandLineHelp": "Was der Launcher an das Spiel übergibt: die Argumente aus seinem Manifest, die Optionen, die es laut eigener Angabe versteht, dann deine.",
+    "language": "Sprache",
+    "languageHelp": "Die Sprache des Launchers. Ohne Auswahl die des Systems, Englisch, wenn die des Systems nicht verfügbar ist.",
+    "languageSystem": "System ({language})"
+  },
+  "hints": {
+    "change": "Ändern",
+    "choose": "Auswählen",
+    "back": "Zurück"
+  }
+}

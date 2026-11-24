@@ -1,0 +1,25 @@
+{
+  "tab": "스토어",
+  "title": "스토어",
+  "intro": "Any360으로 이식된 게임입니다. 이식판을 다운로드한 뒤 보유한 디스크(.iso)로 활성화하세요. 게임은 포함되어 있지 않습니다.",
+  "unreachable": "스토어에 연결할 수 없습니다: {error}",
+  "empty": "카탈로그가 비어 있습니다.",
+  "job": {
+    "done": "완료되었습니다.",
+    "failed": "실패했습니다.",
+    "impossible": "실행할 수 없습니다."
+  },
+  "actions": {
+    "cancel": "취소",
+    "download": "다운로드",
+    "activate": "디스크로 활성화…",
+    "changeDisc": "디스크 변경",
+    "play": "플레이"
+  },
+  "state": {
+    "available": "이용 가능",
+    "needsBuild": "다운로드 필요",
+    "needsDisc": "디스크 필요",
+    "installed": "설치됨"
+  }
+}

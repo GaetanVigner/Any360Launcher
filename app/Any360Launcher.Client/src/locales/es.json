@@ -1,0 +1,50 @@
+{
+  "started": "{title} se ha iniciado.",
+  "launchFailed": "No se pudo iniciar el juego.",
+  "activated": "Juego activado.",
+  "activationStopped": "Activación detenida.",
+  "cancel": "Cancelar",
+  "close": "Cerrar",
+  "noBundledGame": "Este launcher no incluye ningún juego.",
+  "game": {
+    "missingExecutable": "{title} no está instalado aquí: no se encuentra su ejecutable",
+    "noBuild": "{title} no tiene versión para este sistema.",
+    "needsDisc": "Esta adaptación necesita los archivos de tu disco de {title}. Elige su imagen (.iso): se comprueba y luego se copia junto al juego, una sola vez.",
+    "notFound": "Juego no encontrado."
+  },
+  "options": {
+    "title": "Ajustes",
+    "gameTitle": "Ajustes del juego",
+    "video": "Vídeo",
+    "controls": "Controles",
+    "launch": "Inicio",
+    "interface": "Interfaz",
+    "overridden": {
+      "one": "{count} ajuste personalizado para este juego. Los demás siguen los ajustes globales.",
+      "other": "{count} ajustes personalizados para este juego. Los demás siguen los ajustes globales."
+    },
+    "scale": "Escala de renderizado",
+    "scaleHelp": "Multiplica la resolución interna del juego.",
+    "msaa": "Antialiasing (MSAA)",
+    "off": "Desactivado",
+    "fpsLimit": "Límite de fotogramas",
+    "unlimited": "Sin límite",
+    "vsync": "Sincronización vertical",
+    "vsyncHelp": "Evita el tearing de la imagen.",
+    "fpsOverlay": "Contador de fotogramas",
+    "fpsOverlayHelp": "Lo muestra Any360 arriba a la izquierda de la imagen: fotogramas por segundo, tiempo de fotograma, mediana y mínimos (10% / 1%), tiempo de GPU.",
+    "extraArguments": "Argumentos adicionales",
+    "extraArgumentsHelp": "Se añaden al final de la línea de comandos del juego.",
+    "argumentPlaceholder": "--option=valor",
+    "commandLine": "Línea de comandos",
+    "commandLineHelp": "Lo que el launcher pasa al juego: los argumentos de su manifiesto, las opciones que declara entender y luego los tuyos.",
+    "language": "Idioma",
+    "languageHelp": "El idioma del launcher. Si no eliges uno, el del sistema; inglés si el del sistema no está disponible.",
+    "languageSystem": "Sistema ({language})"
+  },
+  "hints": {
+    "change": "Cambiar",
+    "choose": "Elegir",
+    "back": "Atrás"
+  }
+}

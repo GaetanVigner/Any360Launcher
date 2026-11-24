@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../i18n'
 import { computed } from 'vue'
 import { Download, Play, Search } from 'lucide-vue-next'
 import type { Game } from '../types'
@@ -19,7 +20,7 @@ const filtered = computed(() => {
 })
 const groups = computed(() => [
   { label: 'Favoris', games: filtered.value.filter(g => g.favorite) },
-  { label: 'Tous les jeux', games: filtered.value },
+  { label: t('ui.library.allGames'), games: filtered.value },
 ].filter(group => group.games.length > 0))
 </script>
 
@@ -27,7 +28,7 @@ const groups = computed(() => [
   <aside class="flex h-full w-64 shrink-0 flex-col gap-3 border-r border-base-content/5 bg-base-200 p-3">
     <label class="input input-sm w-full">
       <Search class="size-4 opacity-60" aria-hidden="true" />
-      <input v-model="query" type="search" placeholder="Rechercher par nom" aria-label="Rechercher un jeu" />
+      <input v-model="query" type="search" :placeholder="t('ui.library.searchPlaceholder')" :aria-label="t('ui.library.search')" />
     </label>
 
     <div class="-mx-3 flex-1 overflow-y-auto">
@@ -50,13 +51,13 @@ const groups = computed(() => [
             <span class="truncate" :class="game.state === 'not-installed' ? 'text-base-content/50' : ''">
               {{ game.title }}
             </span>
-            <Play v-if="game.state === 'running'" class="size-3.5 text-success" aria-label="En cours" />
-            <Download v-else-if="game.state === 'update-available'" class="size-3.5 text-primary" aria-label="Mise à jour" />
+            <Play v-if="game.state === 'running'" class="size-3.5 text-success" :aria-label="t('ui.game.running')" />
+            <Download v-else-if="game.state === 'update-available'" class="size-3.5 text-primary" :aria-label="t('ui.game.update')" />
           </button>
         </li>
       </ul>
       <p v-if="groups.length === 0" class="px-3 py-6 text-center text-sm text-base-content/60">
-        {{ query.trim() ? `Aucun jeu ne correspond à « ${query} ».` : 'Aucun jeu pour l’instant.' }}
+        {{ query.trim() ? t('ui.library.noMatch', { query }) : t('ui.library.empty') }}
       </p>
     </div>
   </aside>

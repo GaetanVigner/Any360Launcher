@@ -1,0 +1,17 @@
+{
+  "unknownGame": "このゲームはカタログにありません。",
+  "catalog": {
+    "invalid": "無効なカタログ：{errors}",
+    "unreachable": "カタログに接続できません：{error}",
+    "cached": "{problem}（最後に取得したバージョンを表示中）"
+  },
+  "install": {
+    "noBuild": "{title} にはこのシステム向けのビルドがありません。",
+    "finding": "最新バージョンを検索中",
+    "noAsset": "最新バージョン（{version}）に「{pattern}」ファイルがありません。",
+    "downloading": "{file} をダウンロード中",
+    "extracting": "展開中",
+    "done": "{title} {version} をダウンロードしました。",
+    "noRelease": "{repo} はまだバージョンを公開していません。"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Conquistas",
+  "unlockedNoDate": "Desbloqueada",
+  "gamerscore": "{score} / {total} G",
+  "progress": "{percent}% das conquistas",
+  "filters": {
+    "all": "Todas",
+    "unlocked": "Desbloqueadas",
+    "locked": "Bloqueadas"
+  },
+  "empty": {
+    "unlocked": "Nenhuma conquista desbloqueada ainda.",
+    "locked": "Todas as conquistas estão desbloqueadas."
+  }
+}

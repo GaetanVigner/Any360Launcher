@@ -1,0 +1,25 @@
+{
+  "tab": "商店",
+  "title": "商店",
+  "intro": "使用 Any360 移植的游戏。下载移植版后，用您自己的光盘（.iso）激活：不含游戏本体。",
+  "unreachable": "无法连接商店：{error}",
+  "empty": "目录为空。",
+  "job": {
+    "done": "已完成。",
+    "failed": "失败。",
+    "impossible": "无法执行。"
+  },
+  "actions": {
+    "cancel": "取消",
+    "download": "下载",
+    "activate": "用光盘激活…",
+    "changeDisc": "更换光盘",
+    "play": "开始游戏"
+  },
+  "state": {
+    "available": "可获取",
+    "needsBuild": "待下载",
+    "needsDisc": "需要光盘",
+    "installed": "已安装"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "tab": "Library",
+  "unreachable": "Launcher unreachable: {error}",
+  "home": {
+    "emptyTitle": "Your library is empty",
+    "emptyText": "Add an Any360 game's folder: the launcher reads its {file} manifest.",
+    "browseStore": "Browse the store",
+    "addGame": "Add a game",
+    "recent": "Recent",
+    "allGames": "All games",
+    "noMatch": "No games match “{query}”."
+  },
+  "add": {
+    "title": "Add a game",
+    "close": "Close",
+    "pathLabel": "Game folder",
+    "pathPlaceholder": "D:\\Games\\Crackdown",
+    "submit": "Add",
+    "hint": "An Any360 game's folder (with its {file}), a folder containing several, or a manifest.",
+    "foldersTitle": "Library folders",
+    "missing": "Not found",
+    "noGames": "No games",
+    "folderMissing": "Folder not found",
+    "remove": "Remove {path}",
+    "noFolders": "No folders added yet.",
+    "addedOne": "{title} added.",
+    "addedMany": {
+      "one": "{count} game added.",
+      "other": "{count} games added."
+    },
+    "addFailed": "Couldn't add the folder.",
+    "removeFailed": "Couldn't remove the folder."
+  }
+}

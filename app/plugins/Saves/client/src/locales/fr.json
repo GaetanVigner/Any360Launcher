@@ -1,0 +1,33 @@
+{
+  "unreachable": "Launcher injoignable : {error}",
+  "size": {
+    "bytes": "{value} o",
+    "kb": "{value} Ko",
+    "mb": "{value} Mo",
+    "gb": "{value} Go"
+  },
+  "badge": {
+    "synced": "Synchronisée",
+    "conflict": "Conflit résolu",
+    "error": "Erreur",
+    "never": "Jamais synchronisée"
+  },
+  "section": {
+    "title": "Sauvegardes",
+    "snapshot": "Instantané",
+    "sync": "Synchroniser",
+    "enableSync": "Activer la synchro",
+    "gameFolder": "Dossier du jeu",
+    "syncedWith": "Synchronisé avec",
+    "noSyncFolder": "Aucun dossier (local uniquement)",
+    "snapshots": "Instantanés ({count})",
+    "restore": "Restaurer",
+    "restoreLabel": "Restaurer l’instantané {name}",
+    "noSnapshots": "Aucun instantané : le launcher en prend un avant et après chaque session."
+  },
+  "options": {
+    "label": "Synchronisation des sauvegardes",
+    "description": "Dossier partagé entre vos appareils (Steam Cloud, OneDrive, Syncthing…). Vide : sauvegardes locales uniquement.",
+    "placeholder": "Aucun (local uniquement)"
+  }
+}

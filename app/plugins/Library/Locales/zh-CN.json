@@ -1,0 +1,7 @@
+{
+  "badPath": "路径无效。",
+  "noFolder": "此文件夹不存在。",
+  "noGame": "未找到 Any360 游戏：游戏文件夹中需要有 {file} 文件。",
+  "already": "此文件夹已在库中。",
+  "notInLibrary": "此文件夹不在库中。"
+}

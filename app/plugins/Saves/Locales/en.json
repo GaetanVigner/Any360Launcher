@@ -1,0 +1,23 @@
+{
+  "noSaveFolder": "This game does not declare a save folder.",
+  "nothingNew": "Nothing new since the last snapshot.",
+  "snapshotMade": "Snapshot created.",
+  "badRequest": "Invalid request.",
+  "quitToRestore": "Quit the game before restoring a save.",
+  "restored": "Save restored. The previous state is in the snapshots.",
+  "syncLater": "The game is running: it will sync when it closes.",
+  "snapshotMissing": "Snapshot not found: {name}",
+  "sync": {
+    "disabled": "Sync turned off.",
+    "none": "No save.",
+    "upToDate": "Up to date.",
+    "uploaded": "Save uploaded.",
+    "downloaded": "Save downloaded ({date}).",
+    "conflict": "Conflict: both saves changed. Yours is kept and uploaded, the other one is in the snapshots.",
+    "error": "Sync failed: {error}"
+  },
+  "reason": {
+    "beforeDownload": "before download",
+    "conflict": "conflict: synced copy"
+  }
+}

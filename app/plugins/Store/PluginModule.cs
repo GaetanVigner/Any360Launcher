@@ -2,6 +2,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Store;
 
+/// <summary>The module's messages (Locales/*.json).</summary>
+internal static class StoreText
+{
+    public static readonly Texts T = new(typeof(StoreText).Assembly);
+}
+
 /// <summary>
 /// Store: the Any360 ports of the catalog (GaetanVigner/Any360Catalog), and
 /// installing one with nothing but its disc — download the port, give the
@@ -84,7 +90,7 @@ public sealed class StoreService(CatalogClient catalog, Installer installer, Job
     {
         if (Find(id) is not { } title)
         {
-            return new StoreResult(false, "Jeu inconnu du catalogue.");
+            return new StoreResult(false, StoreText.T["unknownGame"]);
         }
 
         var error = jobs.Start(title.Id, "install", (progress, cancel) => installer.DownloadBuildAsync(title, progress, cancel));
@@ -95,12 +101,12 @@ public sealed class StoreService(CatalogClient catalog, Installer installer, Job
     {
         if (Find(request?.Id) is not { } title)
         {
-            return new StoreResult(false, "Jeu inconnu du catalogue.");
+            return new StoreResult(false, StoreText.T["unknownGame"]);
         }
 
         if (string.IsNullOrWhiteSpace(request?.Path))
         {
-            return new StoreResult(false, "Choisissez l'image du disque.");
+            return new StoreResult(false, CoreText.T["chooseDiscImage"]);
         }
 
         var path = request.Path.Trim().Trim('"');

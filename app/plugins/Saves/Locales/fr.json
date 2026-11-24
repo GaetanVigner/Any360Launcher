@@ -1,0 +1,23 @@
+{
+  "noSaveFolder": "Ce jeu ne déclare pas de dossier de sauvegarde.",
+  "nothingNew": "Rien de nouveau depuis le dernier instantané.",
+  "snapshotMade": "Instantané créé.",
+  "badRequest": "Requête invalide.",
+  "quitToRestore": "Quittez le jeu avant de restaurer une sauvegarde.",
+  "restored": "Sauvegarde restaurée. L'état précédent est dans les instantanés.",
+  "syncLater": "Le jeu est lancé : la synchronisation se fera à sa fermeture.",
+  "snapshotMissing": "Instantané introuvable : {name}",
+  "sync": {
+    "disabled": "Synchronisation désactivée.",
+    "none": "Aucune sauvegarde.",
+    "upToDate": "À jour.",
+    "uploaded": "Sauvegarde envoyée.",
+    "downloaded": "Sauvegarde récupérée ({date}).",
+    "conflict": "Conflit : les deux sauvegardes ont changé. La vôtre est gardée et envoyée, l'autre est dans les instantanés.",
+    "error": "Synchronisation impossible : {error}"
+  },
+  "reason": {
+    "beforeDownload": "avant téléchargement",
+    "conflict": "conflit : copie synchronisée"
+  }
+}

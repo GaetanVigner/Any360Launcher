@@ -1,6 +1,7 @@
 import { createNetVueClient } from '@GaetanVigner/client'
 import * as Any360UI from '@any360/ui'
 import * as Any360Launcher from './launcher'
+import { applyLanguage } from './launcher'
 import './main.css'
 
 import App from './App.vue'
@@ -16,8 +17,11 @@ createNetVueClient({
   router,
   rootComponent: App,
   extraGlobals: { Any360UI, Any360Launcher },
+  // The page opens in the launcher's language (the core decides it), English if the core cannot say.
   mount: (app) => {
-    app.use(router)
-    app.mount('#app')
+    void applyLanguage().finally(() => {
+      app.use(router)
+      app.mount('#app')
+    })
   },
 })

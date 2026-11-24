@@ -5,6 +5,7 @@
     "src/**/*.vue"
   ],
   "compilerOptions": {
+    "resolveJsonModule": true,
     "target": "ES2022",
     "lib": [
       "ES2022",

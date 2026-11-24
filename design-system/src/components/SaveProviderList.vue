@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../i18n'
 import { Cloud, HardDrive } from 'lucide-vue-next'
 import type { SaveProvider, SaveProviderId } from '../types'
 
@@ -12,7 +13,7 @@ const selected = defineModel<SaveProviderId>({ required: true })
 
 <template>
   <fieldset class="fieldset gap-2">
-    <legend class="fieldset-legend">Stockage des sauvegardes</legend>
+    <legend class="fieldset-legend">{{ t('ui.saves.storage') }}</legend>
     <label
       v-for="provider in providers"
       :key="provider.id"
@@ -34,8 +35,8 @@ const selected = defineModel<SaveProviderId>({ required: true })
         <p class="font-medium">{{ provider.name }}</p>
         <p class="text-xs text-base-content/60">{{ provider.description }}</p>
       </div>
-      <span v-if="!provider.available" class="badge badge-ghost badge-sm">Indisponible ici</span>
-      <span v-else-if="provider.lastSync" class="badge badge-success badge-soft badge-sm">Synchronisé {{ provider.lastSync }}</span>
+      <span v-if="!provider.available" class="badge badge-ghost badge-sm">{{ t('ui.saves.unavailable') }}</span>
+      <span v-else-if="provider.lastSync" class="badge badge-success badge-soft badge-sm">{{ t('ui.saves.synced', { when: provider.lastSync }) }}</span>
     </label>
   </fieldset>
 </template>

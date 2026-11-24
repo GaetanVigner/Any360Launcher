@@ -1,0 +1,33 @@
+{
+  "unknownGame": "Unknown game: {id}",
+  "noDisc": "This game is not activated with a disc.",
+  "chooseDiscImage": "Choose the disc image.",
+  "quitFirst": "The game is running: quit it first.",
+  "activated": "{title} activated: {files} files, {achievements} achievements.",
+  "alreadyRunning": "The game is already running.",
+  "noExecutable": "No executable for this system.",
+  "activateFirst": "Activate the game with its disc first.",
+  "launchFailed": "Could not start the game: {error}",
+  "badRequestId": "Invalid request: missing id.",
+  "badRequestKey": "Invalid request: missing key.",
+  "pickDiscTitle": "Choose the disc image",
+  "pickDiscFilter": "Xbox 360 disc image",
+  "openFolderFailed": "Could not open the folder: {error}",
+  "allFiles": "All files",
+  "jobRunning": "An operation is already running for this game.",
+  "cancelled": "Cancelled.",
+  "disc": {
+    "reading": "Reading the disc",
+    "noXex": "No default.xex at the root: this is not an Xbox 360 game disc.",
+    "checking": "Checking the game's version",
+    "wrongVersion": "This disc is not the version of the game this port supports (different default.xex).",
+    "noSpace": "Not enough disk space: {needed} GB needed, {free} GB free.",
+    "copying": "Copying the game's files",
+    "unsafePath": "Unsafe path on the disc: {path}",
+    "incomplete": "Incomplete copy: {path}",
+    "finishing": "Finishing",
+    "achievements": "Reading the game's achievements",
+    "notImage": "This file is not an Xbox 360 disc image.",
+    "missing": "This file or folder does not exist."
+  }
+}

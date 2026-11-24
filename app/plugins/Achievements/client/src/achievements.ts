@@ -1,5 +1,5 @@
-import type { Achievement } from '@any360/ui'
-import { relativeDate } from '@any360/launcher'
+import { relativeDate, type Achievement } from '@any360/ui'
+import { t } from './i18n'
 
 /** The Achievements module's API (/api/Achievements/list). */
 
@@ -29,7 +29,7 @@ export async function getAchievements(gameId: string): Promise<AchievementSummar
 
 export type Filter = 'all' | 'unlocked' | 'locked'
 
-/** As the design system's list shows them: unlocked ones with their date ("hier", "il y a 3 jours"). */
+/** As the design system's list shows them: unlocked ones with their date ("yesterday", "3 days ago", in the current language). */
 export function toAchievements(items: AchievementItem[], filter: Filter = 'all'): Achievement[] {
   return items
     .filter(i => filter === 'all' || (filter === 'unlocked') === (i.unlockedAt != null))
@@ -40,6 +40,6 @@ export function toAchievements(items: AchievementItem[], filter: Filter = 'all')
       hidden: i.secret,
       icon: i.iconUrl ?? undefined,
       gamerscore: i.gamerscore,
-      unlockedAt: i.unlockedAt == null ? undefined : relativeDate(i.unlockedAt) ?? 'Débloqué',
+      unlockedAt: i.unlockedAt == null ? undefined : relativeDate(i.unlockedAt) ?? t('achievements.unlockedNoDate'),
     }))
 }

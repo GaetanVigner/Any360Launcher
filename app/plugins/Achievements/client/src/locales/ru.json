@@ -1,0 +1,15 @@
+{
+  "title": "Достижения",
+  "unlockedNoDate": "Получено",
+  "gamerscore": "{score} / {total} G",
+  "progress": "{percent}% достижений",
+  "filters": {
+    "all": "Все",
+    "unlocked": "Полученные",
+    "locked": "Не полученные"
+  },
+  "empty": {
+    "unlocked": "Пока нет полученных достижений.",
+    "locked": "Все достижения получены."
+  }
+}

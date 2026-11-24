@@ -1,0 +1,33 @@
+{
+  "unknownGame": "Jeu inconnu : {id}",
+  "noDisc": "Ce jeu ne s'active pas avec un disque.",
+  "chooseDiscImage": "Choisissez l'image du disque.",
+  "quitFirst": "Le jeu est lancé : quittez-le d'abord.",
+  "activated": "{title} activé : {files} fichiers, {achievements} succès.",
+  "alreadyRunning": "Le jeu est déjà lancé.",
+  "noExecutable": "Exécutable introuvable pour ce système.",
+  "activateFirst": "Activez d'abord le jeu avec son disque.",
+  "launchFailed": "Impossible de lancer le jeu : {error}",
+  "badRequestId": "Requête invalide : id manquant.",
+  "badRequestKey": "Requête invalide : clé manquante.",
+  "pickDiscTitle": "Choisir l'image du disque",
+  "pickDiscFilter": "Image disque Xbox 360",
+  "openFolderFailed": "Impossible d'ouvrir le dossier : {error}",
+  "allFiles": "Tous les fichiers",
+  "jobRunning": "Une opération est déjà en cours pour ce jeu.",
+  "cancelled": "Annulé.",
+  "disc": {
+    "reading": "Lecture du disque",
+    "noXex": "Pas de default.xex à la racine : ce n'est pas un disque de jeu Xbox 360.",
+    "checking": "Vérification de la version du jeu",
+    "wrongVersion": "Ce disque n'est pas la version du jeu que ce portage prend en charge (default.xex différent).",
+    "noSpace": "Espace disque insuffisant : {needed} Go nécessaires, {free} Go libres.",
+    "copying": "Copie des fichiers du jeu",
+    "unsafePath": "Chemin dangereux dans le disque : {path}",
+    "incomplete": "Copie incomplète : {path}",
+    "finishing": "Finalisation",
+    "achievements": "Lecture des succès du jeu",
+    "notImage": "Ce fichier n'est pas une image de disque Xbox 360.",
+    "missing": "Ce fichier ou dossier n'existe pas."
+  }
+}

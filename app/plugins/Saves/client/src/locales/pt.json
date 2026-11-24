@@ -1,0 +1,33 @@
+{
+  "unreachable": "Launcher inacessível: {error}",
+  "size": {
+    "bytes": "{value} B",
+    "kb": "{value} KB",
+    "mb": "{value} MB",
+    "gb": "{value} GB"
+  },
+  "badge": {
+    "synced": "Sincronizado",
+    "conflict": "Conflito resolvido",
+    "error": "Erro",
+    "never": "Nunca sincronizado"
+  },
+  "section": {
+    "title": "Jogos salvos",
+    "snapshot": "Instantâneo",
+    "sync": "Sincronizar",
+    "enableSync": "Ativar sincronização",
+    "gameFolder": "Pasta do jogo",
+    "syncedWith": "Sincronizado com",
+    "noSyncFolder": "Nenhuma pasta (somente local)",
+    "snapshots": "Instantâneos ({count})",
+    "restore": "Restaurar",
+    "restoreLabel": "Restaurar o instantâneo {name}",
+    "noSnapshots": "Nenhum instantâneo: o launcher cria um antes e depois de cada sessão."
+  },
+  "options": {
+    "label": "Sincronização de jogos salvos",
+    "description": "Uma pasta compartilhada entre seus dispositivos (Steam Cloud, OneDrive, Syncthing…). Vazia: os jogos salvos ficam apenas localmente.",
+    "placeholder": "Nenhuma (somente local)"
+  }
+}

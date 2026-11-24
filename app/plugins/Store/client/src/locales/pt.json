@@ -1,0 +1,25 @@
+{
+  "tab": "Loja",
+  "title": "Loja",
+  "intro": "Jogos portados com o Any360. Baixe o port e ative-o com o seu próprio disco (.iso): o jogo não está incluído.",
+  "unreachable": "Loja inacessível: {error}",
+  "empty": "O catálogo está vazio.",
+  "job": {
+    "done": "Concluído.",
+    "failed": "Falhou.",
+    "impossible": "Não é possível."
+  },
+  "actions": {
+    "cancel": "Cancelar",
+    "download": "Baixar",
+    "activate": "Ativar com o disco…",
+    "changeDisc": "Trocar disco",
+    "play": "Jogar"
+  },
+  "state": {
+    "available": "Disponível",
+    "needsBuild": "Para baixar",
+    "needsDisc": "Requer o disco",
+    "installed": "Instalado"
+  }
+}

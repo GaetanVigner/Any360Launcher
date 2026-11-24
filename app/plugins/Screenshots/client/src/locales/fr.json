@@ -1,0 +1,14 @@
+{
+  "title": "Captures d’écran",
+  "openFolder": "Ouvrir le dossier",
+  "openFolderFailed": "Impossible d’ouvrir le dossier.",
+  "empty": "Aucune capture pour l’instant : en jeu, {key} enregistre l’image affichée.",
+  "view": "Voir {name}",
+  "showAll": "Tout voir ({count})",
+  "viewer": {
+    "position": "{index} / {total}",
+    "close": "Fermer",
+    "previous": "Précédente",
+    "next": "Suivante"
+  }
+}

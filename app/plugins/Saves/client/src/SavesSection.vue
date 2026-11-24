@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { Camera, CloudUpload, History, RotateCcw } from 'lucide-vue-next'
-import type { Game } from '@any360/ui'
-import { notify, openOptions, relativeDate } from '@any360/launcher'
+import { relativeDate, type Game } from '@any360/ui'
+import { notify, openOptions } from '@any360/launcher'
 import { formatSize, getState, restore, snapshotNow, syncBadge, syncNow, type SaveState, type Snapshot } from './saves'
+import { t } from './i18n'
 
 /**
  * A game page's "Sauvegardes": where its saves are, whether they are synced
@@ -44,7 +45,7 @@ const put = (snapshot: Snapshot) => run(() => restore(props.game.id, snapshot.na
 
 <template>
   <section v-if="state?.tracked" class="flex flex-col gap-3">
-    <h2 class="text-sm font-semibold uppercase tracking-wider text-base-content/70">Sauvegardes</h2>
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-base-content/70">{{ t('saves.section.title') }}</h2>
     <div class="card bg-base-200">
       <div class="card-body gap-4">
         <div class="flex flex-wrap items-center gap-3">
@@ -52,13 +53,13 @@ const put = (snapshot: Snapshot) => run(() => restore(props.game.id, snapshot.na
           <span v-if="state.sync.lastSync" class="text-xs text-base-content/60">{{ relativeDate(state.sync.lastSync) }}</span>
           <div class="ml-auto flex gap-2">
             <button type="button" class="btn btn-sm gap-2" data-nav :disabled="busy" @click="take">
-              <Camera class="size-4" aria-hidden="true" /> Instantané
+              <Camera class="size-4" aria-hidden="true" /> {{ t('saves.section.snapshot') }}
             </button>
             <button v-if="state.syncFolder" type="button" class="btn btn-sm btn-primary gap-2" data-nav :disabled="busy" @click="sync">
-              <CloudUpload class="size-4" aria-hidden="true" /> Synchroniser
+              <CloudUpload class="size-4" aria-hidden="true" /> {{ t('saves.section.sync') }}
             </button>
             <button v-else type="button" class="btn btn-sm gap-2" data-nav @click="openOptions()">
-              <CloudUpload class="size-4" aria-hidden="true" /> Activer la synchro
+              <CloudUpload class="size-4" aria-hidden="true" /> {{ t('saves.section.enableSync') }}
             </button>
           </div>
         </div>
@@ -66,15 +67,15 @@ const put = (snapshot: Snapshot) => run(() => restore(props.game.id, snapshot.na
           {{ state.sync.lastMessage }}
         </p>
         <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
-          <dt class="text-base-content/60">Dossier du jeu</dt>
+          <dt class="text-base-content/60">{{ t('saves.section.gameFolder') }}</dt>
           <dd class="truncate font-mono" :title="state.folder ?? ''">{{ state.folder }}</dd>
-          <dt class="text-base-content/60">Synchronisé avec</dt>
-          <dd class="truncate font-mono" :title="state.syncFolder ?? ''">{{ state.syncFolder ?? 'Aucun dossier (local uniquement)' }}</dd>
+          <dt class="text-base-content/60">{{ t('saves.section.syncedWith') }}</dt>
+          <dd class="truncate font-mono" :title="state.syncFolder ?? ''">{{ state.syncFolder ?? t('saves.section.noSyncFolder') }}</dd>
         </dl>
 
         <div class="flex flex-col gap-2">
           <h3 class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-base-content/60">
-            <History class="size-3.5" aria-hidden="true" /> Instantanés ({{ state.snapshots.length }})
+            <History class="size-3.5" aria-hidden="true" /> {{ t('saves.section.snapshots', { count: state.snapshots.length }) }}
           </h3>
           <ul v-if="state.snapshots.length" class="list rounded-box bg-base-100">
             <li v-for="snapshot in state.snapshots" :key="snapshot.name" class="list-row items-center py-2">
@@ -87,12 +88,12 @@ const put = (snapshot: Snapshot) => run(() => restore(props.game.id, snapshot.na
                 class="btn btn-ghost btn-sm gap-2"
                 data-nav
                 :disabled="busy || game.state === 'running'"
-                :aria-label="`Restaurer l’instantané ${snapshot.name}`"
+                :aria-label="t('saves.section.restoreLabel', { name: snapshot.name })"
                 @click="put(snapshot)"
-              ><RotateCcw class="size-4" aria-hidden="true" /> Restaurer</button>
+              ><RotateCcw class="size-4" aria-hidden="true" /> {{ t('saves.section.restore') }}</button>
             </li>
           </ul>
-          <p v-else class="text-sm text-base-content/60">Aucun instantané : le launcher en prend un avant et après chaque session.</p>
+          <p v-else class="text-sm text-base-content/60">{{ t('saves.section.noSnapshots') }}</p>
         </div>
       </div>
     </div>

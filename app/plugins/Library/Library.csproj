@@ -29,4 +29,9 @@
 		<Exec Command="npm run build" WorkingDirectory="$(MSBuildProjectDirectory)\client" />
 	</Target>
 
+	<!-- The module's messages in every language (Any360Launcher.Core Texts). -->
+	<ItemGroup>
+		<EmbeddedResource Include="Locales\*.json" />
+	</ItemGroup>
+
 </Project>

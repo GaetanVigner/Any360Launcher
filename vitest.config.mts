@@ -17,6 +17,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    setupFiles: ['tools/vitest.setup.ts'],
     include: ['tools/**/*.test.ts', 'design-system/src/**/*.test.ts', 'app/Any360Launcher.Client/**/*.test.ts', 'app/plugins/*/client/src/**/*.test.ts'],
     restoreMocks: true,
   },

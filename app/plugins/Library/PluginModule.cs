@@ -2,6 +2,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Library;
 
+/// <summary>The module's messages (Locales/*.json).</summary>
+internal static class LibraryText
+{
+    public static readonly Texts T = new(typeof(LibraryText).Assembly);
+}
+
 /// <summary>
 /// The multi-game library. Backend: a game source reading the user's library
 /// folders, and their management (/api/Library/folders). Client (client/): the
@@ -109,18 +115,18 @@ public sealed class LibraryFolders : IGameSource
     {
         if (Normalize(input) is not { } path)
         {
-            return new FolderResult(false, "Chemin invalide.", []);
+            return new FolderResult(false, LibraryText.T["badPath"], []);
         }
 
         if (!Directory.Exists(path) && !File.Exists(path))
         {
-            return new FolderResult(false, "Ce dossier n’existe pas.", []);
+            return new FolderResult(false, LibraryText.T["noFolder"], []);
         }
 
         var games = GamesIn(path).Select(g => g.Title).ToList();
         if (games.Count == 0)
         {
-            return new FolderResult(false, $"Aucun jeu Any360 trouvé : il faut un fichier {ManifestFolder.GameManifestFile} dans le dossier du jeu.", []);
+            return new FolderResult(false, LibraryText.T.Format("noGame", ("file", ManifestFolder.GameManifestFile)), []);
         }
 
         lock (_gate)
@@ -128,7 +134,7 @@ public sealed class LibraryFolders : IGameSource
             var folders = Folders();
             if (folders.Contains(path, PathComparer))
             {
-                return new FolderResult(false, "Ce dossier est déjà dans la bibliothèque.", games);
+                return new FolderResult(false, LibraryText.T["already"], games);
             }
 
             folders.Add(path);
@@ -149,7 +155,7 @@ public sealed class LibraryFolders : IGameSource
                 Save(folders);
             }
 
-            return removed ? new FolderResult(true, null, []) : new FolderResult(false, "Ce dossier n’est pas dans la bibliothèque.", []);
+            return removed ? new FolderResult(true, null, []) : new FolderResult(false, LibraryText.T["notInLibrary"], []);
         }
     }
 

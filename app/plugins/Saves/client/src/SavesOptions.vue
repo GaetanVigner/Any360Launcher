@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { OptionRow } from '@any360/ui'
 import { getOptions, setOption } from '@any360/launcher'
+import { t } from './i18n'
 
 /**
  * Options › Interface: the folder every game's saves are synced through (the
@@ -19,12 +20,12 @@ async function save(value: string) {
 
 <template>
   <OptionRow
-    label="Synchronisation des sauvegardes"
-    description="Dossier partagé entre vos appareils (Steam Cloud, OneDrive, Syncthing…). Vide : sauvegardes locales uniquement."
+    :label="t('saves.options.label')"
+    :description="t('saves.options.description')"
   >
     <input
       class="input input-sm w-80 font-mono"
-      placeholder="Aucun (local uniquement)"
+      :placeholder="t('saves.options.placeholder')"
       data-nav
       :value="folder"
       @change="save(($event.target as HTMLInputElement).value)"

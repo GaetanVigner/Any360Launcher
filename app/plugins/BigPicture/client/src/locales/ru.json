@@ -1,0 +1,31 @@
+{
+  "button": "Big Picture",
+  "noGame": "Нет игр",
+  "gamepadConnected": "Геймпад подключён",
+  "keyboardHint": "Клавиатура: стрелки, Enter, Esc",
+  "settings": "Настройки",
+  "desktop": "Рабочий стол",
+  "play": "Играть",
+  "running": "Запущена",
+  "gameSettings": "Настройки игры",
+  "shelves": {
+    "resume": "Продолжить игру",
+    "library": "Библиотека"
+  },
+  "hints": {
+    "select": "Выбрать",
+    "gameSettings": "Настройки игры",
+    "settings": "Настройки",
+    "back": "Назад"
+  },
+  "options": {
+    "withGamepad": {
+      "label": "Big Picture с геймпадом",
+      "description": "Переключаться в Big Picture, как только подключается геймпад."
+    },
+    "onTv": {
+      "label": "Big Picture на Steam Deck и телевизоре",
+      "description": "Запускаться в Big Picture на Steam Deck или из режима Big Picture в Steam."
+    }
+  }
+}

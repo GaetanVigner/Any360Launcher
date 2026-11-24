@@ -1,0 +1,31 @@
+{
+  "button": "Big Picture",
+  "noGame": "No hay juegos",
+  "gamepadConnected": "Mando conectado",
+  "keyboardHint": "Teclado: flechas, Intro, Esc",
+  "settings": "Ajustes",
+  "desktop": "Escritorio",
+  "play": "Jugar",
+  "running": "En ejecución",
+  "gameSettings": "Ajustes del juego",
+  "shelves": {
+    "resume": "Seguir jugando",
+    "library": "Biblioteca"
+  },
+  "hints": {
+    "select": "Seleccionar",
+    "gameSettings": "Ajustes del juego",
+    "settings": "Ajustes",
+    "back": "Atrás"
+  },
+  "options": {
+    "withGamepad": {
+      "label": "Big Picture con un mando",
+      "description": "Cambia a Big Picture en cuanto se conecta un mando."
+    },
+    "onTv": {
+      "label": "Big Picture en Steam Deck y TV",
+      "description": "Inicia en Big Picture en una Steam Deck o desde el modo Big Picture de Steam."
+    }
+  }
+}

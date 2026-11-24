@@ -1,0 +1,23 @@
+{
+  "noSaveFolder": "Dieses Spiel gibt keinen Spielstandordner an.",
+  "nothingNew": "Nichts Neues seit dem letzten Snapshot.",
+  "snapshotMade": "Snapshot erstellt.",
+  "badRequest": "Ungültige Anfrage.",
+  "quitToRestore": "Beende das Spiel, bevor du einen Spielstand wiederherstellst.",
+  "restored": "Spielstand wiederhergestellt. Der vorherige Stand liegt in den Snapshots.",
+  "syncLater": "Das Spiel läuft: Die Synchronisierung erfolgt beim Beenden.",
+  "snapshotMissing": "Snapshot nicht gefunden: {name}",
+  "sync": {
+    "disabled": "Synchronisierung deaktiviert.",
+    "none": "Kein Spielstand.",
+    "upToDate": "Auf dem neuesten Stand.",
+    "uploaded": "Spielstand hochgeladen.",
+    "downloaded": "Spielstand heruntergeladen ({date}).",
+    "conflict": "Konflikt: Beide Spielstände wurden geändert. Deiner wird behalten und hochgeladen, der andere liegt in den Snapshots.",
+    "error": "Synchronisierung fehlgeschlagen: {error}"
+  },
+  "reason": {
+    "beforeDownload": "vor dem Herunterladen",
+    "conflict": "Konflikt: synchronisierte Kopie"
+  }
+}

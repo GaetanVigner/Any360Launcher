@@ -3,9 +3,10 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Clock, LogOut, Play, Settings, SlidersHorizontal, Trophy } from 'lucide-vue-next'
 import {
-  ButtonHints, GameCover, GameShelf, formatPlaytime, useGamepad, useSpatialNav, type Game,
+  ButtonHints, GameCover, GameShelf, formatPlaytime, locale, useGamepad, useSpatialNav, type Game,
 } from '@any360/ui'
 import { games, launch, openOptions } from '@any360/launcher'
+import { t } from './i18n'
 
 /**
  * Big Picture: the same games for a TV or a Steam Deck, made for a
@@ -25,11 +26,13 @@ const playButton = ref<HTMLButtonElement | null>(null)
 const exit = () => router.push('/')
 
 const selectedId = ref<string | undefined>()
-const placeholder: Game = { id: 'none', title: 'Aucun jeu', state: 'not-installed' }
+// Its title is read at render time (title below), in the current language.
+const placeholder: Game = { id: 'none', title: '', state: 'not-installed' }
 const recent = computed(() => games.value.filter(g => g.lastPlayed))
 // By id, so the hero follows library refreshes (a game starting, its playtime).
 const selected = computed(() =>
   games.value.find(g => g.id === selectedId.value) ?? recent.value[0] ?? games.value[0] ?? placeholder)
+const title = computed(() => (selected.value === placeholder ? t('bigpicture.noGame') : selected.value.title))
 
 const { move, back } = useSpatialNav(root, { onBack: exit, start: () => startCard() })
 const gameSettings = () => selected.value !== placeholder && openOptions(selected.value)
@@ -69,9 +72,9 @@ function focusStartIfIdle() {
   }
 }
 
-const time = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-const clock = ref(time())
-const tick = window.setInterval(() => (clock.value = time()), 15000)
+const now = ref(new Date())
+const clock = computed(() => new Intl.DateTimeFormat(locale.value, { hour: '2-digit', minute: '2-digit' }).format(now.value))
+const tick = window.setInterval(() => (now.value = new Date()), 15000)
 
 onMounted(async () => {
   document.documentElement.classList.add('text-[20px]', 'any360-tv')
@@ -96,25 +99,25 @@ defineExpose({ selected, focusStart })
     <header class="flex items-center gap-4 px-10 py-3">
       <span class="font-display text-2xl font-semibold tracking-tight">Any<span class="text-primary">360</span></span>
       <span class="badge ml-4" :class="connected ? 'badge-success badge-soft' : 'badge-ghost'">
-        {{ connected ? 'Manette connectée' : 'Clavier : flèches, Entrée, Échap' }}
+        {{ connected ? t('bigpicture.gamepadConnected') : t('bigpicture.keyboardHint') }}
       </span>
       <div class="ml-auto flex items-center gap-2">
         <span class="mr-4 text-sm text-base-content/70">{{ clock }}</span>
         <button type="button" data-nav class="btn btn-ghost gap-2" @click="openOptions()">
-          <Settings class="size-5" aria-hidden="true" /> Réglages
+          <Settings class="size-5" aria-hidden="true" /> {{ t('bigpicture.settings') }}
         </button>
         <button type="button" data-nav class="btn btn-ghost gap-2" @click="exit">
-          <LogOut class="size-5" aria-hidden="true" /> Bureau
+          <LogOut class="size-5" aria-hidden="true" /> {{ t('bigpicture.desktop') }}
         </button>
       </div>
     </header>
 
     <section class="relative mx-10 overflow-hidden rounded-box">
       <div class="h-[11rem] w-full">
-        <GameCover :id="selected.id" :title="selected.title" :src="selected.heroUrl" variant="hero" />
+        <GameCover :id="selected.id" :title="title" :src="selected.heroUrl" variant="hero" />
       </div>
       <div class="absolute inset-0 flex flex-col justify-end gap-2 bg-linear-to-r from-base-300/90 via-base-300/40 to-transparent px-8 py-5">
-        <h1 class="font-display text-3xl font-bold text-white">{{ selected.title }}</h1>
+        <h1 class="font-display text-3xl font-bold text-white">{{ title }}</h1>
         <div class="flex items-center gap-6 text-sm text-base-content/80">
           <span v-if="selected.playtimeMinutes !== undefined" class="flex items-center gap-2"><Clock class="size-4" /> {{ formatPlaytime(selected.playtimeMinutes) }}</span>
           <span v-if="selected.achievements" class="flex items-center gap-2"><Trophy class="size-4" /> {{ selected.achievements.unlocked }}/{{ selected.achievements.total }}</span>
@@ -128,7 +131,7 @@ defineExpose({ selected, focusStart })
             :disabled="selected.state !== 'installed'"
             @click="launch(selected)"
           >
-            <Play class="size-5" aria-hidden="true" /> {{ selected.state === 'running' ? 'En cours' : 'Jouer' }}
+            <Play class="size-5" aria-hidden="true" /> {{ selected.state === 'running' ? t('bigpicture.running') : t('bigpicture.play') }}
           </button>
           <button
             type="button"
@@ -137,7 +140,7 @@ defineExpose({ selected, focusStart })
             :disabled="selected === placeholder"
             @click="gameSettings"
           >
-            <SlidersHorizontal class="size-5" aria-hidden="true" /> Réglages du jeu
+            <SlidersHorizontal class="size-5" aria-hidden="true" /> {{ t('bigpicture.gameSettings') }}
           </button>
         </div>
       </div>
@@ -145,18 +148,18 @@ defineExpose({ selected, focusStart })
 
     <div class="flex flex-1 scroll-pt-14 flex-col gap-6 overflow-y-auto px-10 py-2">
       <div v-if="recent.length" data-shelf>
-        <GameShelf title="Reprendre" :games="recent" size="lg" tv @open="choose" />
+        <GameShelf :title="t('bigpicture.shelves.resume')" :games="recent" size="lg" tv @open="choose" />
       </div>
       <div :data-shelf="recent.length ? undefined : ''">
-        <GameShelf title="Bibliothèque" :games="games" size="lg" tv @open="choose" />
+        <GameShelf :title="t('bigpicture.shelves.library')" :games="games" size="lg" tv @open="choose" />
       </div>
     </div>
 
     <ButtonHints :hints="[
-      { button: 'A', label: 'Sélectionner' },
-      { button: 'X', label: 'Réglages du jeu' },
-      { button: 'Start', label: 'Réglages' },
-      { button: 'B', label: 'Retour' },
+      { button: 'A', label: t('bigpicture.hints.select') },
+      { button: 'X', label: t('bigpicture.hints.gameSettings') },
+      { button: 'Start', label: t('bigpicture.hints.settings') },
+      { button: 'B', label: t('bigpicture.hints.back') },
     ]" />
   </div>
 </template>

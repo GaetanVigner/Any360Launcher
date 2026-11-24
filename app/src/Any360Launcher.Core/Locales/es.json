@@ -1,0 +1,33 @@
+{
+  "unknownGame": "Juego desconocido: {id}",
+  "noDisc": "Este juego no está activado con un disco.",
+  "chooseDiscImage": "Elige la imagen del disco.",
+  "quitFirst": "El juego está en ejecución: ciérralo primero.",
+  "activated": "{title} activado: {files} archivos, {achievements} logros.",
+  "alreadyRunning": "El juego ya está en ejecución.",
+  "noExecutable": "No hay ejecutable para este sistema.",
+  "activateFirst": "Primero activa el juego con su disco.",
+  "launchFailed": "No se pudo iniciar el juego: {error}",
+  "badRequestId": "Solicitud no válida: falta el id.",
+  "badRequestKey": "Solicitud no válida: falta la clave.",
+  "pickDiscTitle": "Elige la imagen del disco",
+  "pickDiscFilter": "Imagen de disco de Xbox 360",
+  "openFolderFailed": "No se pudo abrir la carpeta: {error}",
+  "allFiles": "Todos los archivos",
+  "jobRunning": "Ya hay una operación en curso para este juego.",
+  "cancelled": "Cancelado.",
+  "disc": {
+    "reading": "Leyendo el disco",
+    "noXex": "No hay default.xex en la raíz: no es un disco de juego de Xbox 360.",
+    "checking": "Comprobando la versión del juego",
+    "wrongVersion": "Este disco no es la versión del juego compatible con esta adaptación (default.xex distinto).",
+    "noSpace": "No hay suficiente espacio en disco: se necesitan {needed} GB, hay {free} GB libres.",
+    "copying": "Copiando los archivos del juego",
+    "unsafePath": "Ruta no segura en el disco: {path}",
+    "incomplete": "Copia incompleta: {path}",
+    "finishing": "Finalizando",
+    "achievements": "Leyendo los logros del juego",
+    "notImage": "Este archivo no es una imagen de disco de Xbox 360.",
+    "missing": "Este archivo o carpeta no existe."
+  }
+}

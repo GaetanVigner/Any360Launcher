@@ -1,0 +1,7 @@
+{
+  "badPath": "Ungültiger Pfad.",
+  "noFolder": "Dieser Ordner existiert nicht.",
+  "noGame": "Kein Any360-Spiel gefunden: Der Spielordner braucht eine Datei {file}.",
+  "already": "Dieser Ordner ist bereits in der Bibliothek.",
+  "notInLibrary": "Dieser Ordner ist nicht in der Bibliothek."
+}

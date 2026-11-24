@@ -1,0 +1,34 @@
+{
+  "tab": "Bibliothek",
+  "unreachable": "Launcher nicht erreichbar: {error}",
+  "home": {
+    "emptyTitle": "Deine Bibliothek ist leer",
+    "emptyText": "Füge den Ordner eines Any360-Spiels hinzu: Der Launcher liest dessen Manifest {file}.",
+    "browseStore": "Store durchsuchen",
+    "addGame": "Spiel hinzufügen",
+    "recent": "Zuletzt gespielt",
+    "allGames": "Alle Spiele",
+    "noMatch": "Kein Spiel passt zu „{query}“."
+  },
+  "add": {
+    "title": "Spiel hinzufügen",
+    "close": "Schließen",
+    "pathLabel": "Spielordner",
+    "pathPlaceholder": "D:\\Spiele\\Crackdown",
+    "submit": "Hinzufügen",
+    "hint": "Der Ordner eines Any360-Spiels (mit seiner Datei {file}), ein Ordner mit mehreren davon oder ein Manifest.",
+    "foldersTitle": "Bibliotheksordner",
+    "missing": "Nicht gefunden",
+    "noGames": "Keine Spiele",
+    "folderMissing": "Ordner nicht gefunden",
+    "remove": "{path} entfernen",
+    "noFolders": "Noch keine Ordner hinzugefügt.",
+    "addedOne": "{title} hinzugefügt.",
+    "addedMany": {
+      "one": "{count} Spiel hinzugefügt.",
+      "other": "{count} Spiele hinzugefügt."
+    },
+    "addFailed": "Der Ordner konnte nicht hinzugefügt werden.",
+    "removeFailed": "Der Ordner konnte nicht entfernt werden."
+  }
+}

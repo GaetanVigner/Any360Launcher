@@ -1,0 +1,49 @@
+{
+  "started": "{title}을(를) 시작했습니다.",
+  "launchFailed": "게임을 시작할 수 없습니다.",
+  "activated": "게임이 활성화되었습니다.",
+  "activationStopped": "활성화가 중단되었습니다.",
+  "cancel": "취소",
+  "close": "닫기",
+  "noBundledGame": "이 런처에는 포함된 게임이 없습니다.",
+  "game": {
+    "missingExecutable": "{title}이(가) 여기에 설치되어 있지 않습니다: 실행 파일을 찾을 수 없습니다",
+    "noBuild": "{title}에는 이 시스템용 버전이 없습니다.",
+    "needsDisc": "이 이식판에는 {title} 디스크의 파일이 필요합니다. 디스크 이미지(.iso)를 선택하세요. 확인 후 게임 옆에 한 번만 복사됩니다.",
+    "notFound": "게임을 찾을 수 없습니다."
+  },
+  "options": {
+    "title": "설정",
+    "gameTitle": "게임 설정",
+    "video": "비디오",
+    "controls": "조작",
+    "launch": "실행",
+    "interface": "인터페이스",
+    "overridden": {
+      "other": "이 게임에 맞게 변경된 설정 {count}개. 나머지는 전역 설정을 따릅니다."
+    },
+    "scale": "렌더링 배율",
+    "scaleHelp": "게임의 내부 해상도를 배수로 높입니다.",
+    "msaa": "안티에일리어싱(MSAA)",
+    "off": "끔",
+    "fpsLimit": "프레임 속도 제한",
+    "unlimited": "제한 없음",
+    "vsync": "수직 동기화",
+    "vsyncHelp": "화면 찢어짐을 방지합니다.",
+    "fpsOverlay": "프레임 속도 표시",
+    "fpsOverlayHelp": "Any360이 화면 왼쪽 위에 표시합니다: 초당 프레임 수, 프레임 시간, 중앙값과 최저값(10% / 1%), GPU 시간.",
+    "extraArguments": "추가 인수",
+    "extraArgumentsHelp": "게임 명령줄의 끝에 추가됩니다.",
+    "argumentPlaceholder": "--option=값",
+    "commandLine": "명령줄",
+    "commandLineHelp": "런처가 게임에 전달하는 내용: 매니페스트의 인수, 게임이 지원한다고 선언한 옵션, 그다음 사용자가 입력한 인수.",
+    "language": "언어",
+    "languageHelp": "런처의 언어입니다. 선택하지 않으면 시스템 언어를, 시스템 언어를 사용할 수 없으면 영어를 사용합니다.",
+    "languageSystem": "시스템({language})"
+  },
+  "hints": {
+    "change": "변경",
+    "choose": "선택",
+    "back": "뒤로"
+  }
+}

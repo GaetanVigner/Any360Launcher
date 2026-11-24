@@ -1,0 +1,14 @@
+{
+  "title": "Screenshots",
+  "openFolder": "Ordner öffnen",
+  "openFolderFailed": "Der Ordner konnte nicht geöffnet werden.",
+  "empty": "Noch keine Screenshots: Im Spiel speichert {key} das aktuelle Bild.",
+  "view": "{name} ansehen",
+  "showAll": "Alle ansehen ({count})",
+  "viewer": {
+    "position": "{index} / {total}",
+    "close": "Schließen",
+    "previous": "Zurück",
+    "next": "Weiter"
+  }
+}

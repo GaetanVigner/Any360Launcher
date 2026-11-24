@@ -1,0 +1,31 @@
+{
+  "button": "Big Picture",
+  "noGame": "没有游戏",
+  "gamepadConnected": "手柄已连接",
+  "keyboardHint": "键盘：方向键、Enter、Esc",
+  "settings": "设置",
+  "desktop": "桌面",
+  "play": "开始游戏",
+  "running": "运行中",
+  "gameSettings": "游戏设置",
+  "shelves": {
+    "resume": "继续游戏",
+    "library": "库"
+  },
+  "hints": {
+    "select": "选择",
+    "gameSettings": "游戏设置",
+    "settings": "设置",
+    "back": "返回"
+  },
+  "options": {
+    "withGamepad": {
+      "label": "连接手柄时使用 Big Picture",
+      "description": "手柄一连接就切换到 Big Picture。"
+    },
+    "onTv": {
+      "label": "在 Steam Deck 和电视上使用 Big Picture",
+      "description": "在 Steam Deck 上或从 Steam 的 Big Picture 模式启动时，直接进入 Big Picture。"
+    }
+  }
+}

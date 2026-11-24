@@ -1,4 +1,5 @@
 import type { Job } from '@any360/launcher'
+import { t } from './i18n'
 
 /** The Store module's API (/api/Store/…). */
 
@@ -59,11 +60,15 @@ export async function pickDisc(): Promise<string | null> {
   return (await post<{ path?: string | null }>('pick', {})).path ?? null
 }
 
-/** "1,2 Go / 6,6 Go", "34 %". */
-/** What a title's state means, and the next step. */
-export const stateLabel: Record<TitleState, { badge: string; kind: string }> = {
-  available: { badge: 'Disponible', kind: 'badge-ghost' },
-  'needs-build': { badge: 'À télécharger', kind: 'badge-ghost' },
-  'needs-disc': { badge: 'Disque requis', kind: 'badge-warning badge-soft' },
-  installed: { badge: 'Installé', kind: 'badge-success badge-soft' },
+/** What a title's state means, and the next step: its badge text (in the current language) and style. */
+const stateKeys: Record<TitleState, { key: string; kind: string }> = {
+  available: { key: 'available', kind: 'badge-ghost' },
+  'needs-build': { key: 'needsBuild', kind: 'badge-ghost' },
+  'needs-disc': { key: 'needsDisc', kind: 'badge-warning badge-soft' },
+  installed: { key: 'installed', kind: 'badge-success badge-soft' },
+}
+
+export function stateLabel(state: TitleState): { badge: string; kind: string } {
+  const { key, kind } = stateKeys[state]
+  return { badge: t(`store.state.${key}`), kind }
 }

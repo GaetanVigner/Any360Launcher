@@ -1,0 +1,7 @@
+{
+  "badPath": "Chemin invalide.",
+  "noFolder": "Ce dossier n’existe pas.",
+  "noGame": "Aucun jeu Any360 trouvé : il faut un fichier {file} dans le dossier du jeu.",
+  "already": "Ce dossier est déjà dans la bibliothèque.",
+  "notInLibrary": "Ce dossier n’est pas dans la bibliothèque."
+}

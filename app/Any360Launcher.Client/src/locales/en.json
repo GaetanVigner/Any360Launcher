@@ -1,0 +1,50 @@
+{
+  "started": "{title} has started.",
+  "launchFailed": "Could not start the game.",
+  "activated": "Game activated.",
+  "activationStopped": "Activation stopped.",
+  "cancel": "Cancel",
+  "close": "Close",
+  "noBundledGame": "No game comes with this launcher.",
+  "game": {
+    "missingExecutable": "{title} is not installed here: its executable cannot be found",
+    "noBuild": "{title} has no version for this system.",
+    "needsDisc": "This port needs the files of your {title} disc. Choose its image (.iso): it is checked, then copied next to the game, once.",
+    "notFound": "Game not found."
+  },
+  "options": {
+    "title": "Settings",
+    "gameTitle": "Game settings",
+    "video": "Video",
+    "controls": "Controls",
+    "launch": "Launch",
+    "interface": "Interface",
+    "overridden": {
+      "one": "{count} setting customized for this game. The others follow the global settings.",
+      "other": "{count} settings customized for this game. The others follow the global settings."
+    },
+    "scale": "Render scale",
+    "scaleHelp": "Multiplies the game's internal resolution.",
+    "msaa": "Anti-aliasing (MSAA)",
+    "off": "Off",
+    "fpsLimit": "Frame rate limit",
+    "unlimited": "Unlimited",
+    "vsync": "Vertical sync",
+    "vsyncHelp": "Prevents screen tearing.",
+    "fpsOverlay": "Frame rate counter",
+    "fpsOverlayHelp": "Shown by Any360 at the top left of the picture: frames per second, frame time, median and lows (10% / 1%), GPU time.",
+    "extraArguments": "Extra arguments",
+    "extraArgumentsHelp": "Added at the end of the game's command line.",
+    "argumentPlaceholder": "--option=value",
+    "commandLine": "Command line",
+    "commandLineHelp": "What the launcher passes to the game: its manifest's arguments, the options it declares it understands, then yours.",
+    "language": "Language",
+    "languageHelp": "The launcher's language. The system's when not chosen, English when the system's is not available.",
+    "languageSystem": "System ({language})"
+  },
+  "hints": {
+    "change": "Change",
+    "choose": "Choose",
+    "back": "Back"
+  }
+}

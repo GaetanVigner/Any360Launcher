@@ -1,0 +1,33 @@
+{
+  "unknownGame": "未知的遊戲：{id}",
+  "noDisc": "此遊戲不需以光碟啟用。",
+  "chooseDiscImage": "請選擇光碟映像檔。",
+  "quitFirst": "遊戲正在執行：請先結束遊戲。",
+  "activated": "{title} 已啟用：{files} 個檔案，{achievements} 項成就。",
+  "alreadyRunning": "遊戲已在執行中。",
+  "noExecutable": "沒有適用於此系統的執行檔。",
+  "activateFirst": "請先以光碟啟用遊戲。",
+  "launchFailed": "無法啟動遊戲：{error}",
+  "badRequestId": "無效的要求：缺少 id。",
+  "badRequestKey": "無效的要求：缺少鍵。",
+  "pickDiscTitle": "選擇光碟映像檔",
+  "pickDiscFilter": "Xbox 360 光碟映像檔",
+  "openFolderFailed": "無法開啟資料夾：{error}",
+  "allFiles": "所有檔案",
+  "jobRunning": "此遊戲已有作業正在進行。",
+  "cancelled": "已取消。",
+  "disc": {
+    "reading": "正在讀取光碟",
+    "noXex": "根目錄中沒有 default.xex：這不是 Xbox 360 遊戲光碟。",
+    "checking": "正在檢查遊戲版本",
+    "wrongVersion": "此光碟並非此移植版支援的遊戲版本（default.xex 不同）。",
+    "noSpace": "磁碟空間不足：需要 {needed} GB，可用 {free} GB。",
+    "copying": "正在複製遊戲檔案",
+    "unsafePath": "光碟中有不安全的路徑：{path}",
+    "incomplete": "複製不完整：{path}",
+    "finishing": "正在完成",
+    "achievements": "正在讀取遊戲成就",
+    "notImage": "此檔案不是 Xbox 360 光碟映像檔。",
+    "missing": "此檔案或資料夾不存在。"
+  }
+}

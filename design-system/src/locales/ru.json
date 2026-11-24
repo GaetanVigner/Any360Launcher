@@ -1,0 +1,53 @@
+{
+  "achievements": {
+    "secret": "Секретное достижение",
+    "secretHint": "Продолжайте играть, чтобы открыть его."
+  },
+  "navbar": {
+    "sections": "Разделы",
+    "options": "Настройки"
+  },
+  "game": {
+    "update": "Обновление",
+    "updateAction": "Обновить",
+    "notInstalled": "Не установлена",
+    "favorite": "Избранное",
+    "neverPlayed": "Ещё не запускалась",
+    "activateDisc": "Активировать с диска…",
+    "running": "Запущена",
+    "play": "Играть",
+    "lastSession": "Последний сеанс: {when}",
+    "achievements": "Достижения",
+    "achievementsPercent": "{percent}% достижений",
+    "settings": "Настройки игры",
+    "info": "Информация"
+  },
+  "bindings": {
+    "action": "Действие",
+    "gamepad": "Геймпад",
+    "keyboard": "Клавиатура"
+  },
+  "library": {
+    "allGames": "Все игры",
+    "searchPlaceholder": "Поиск по названию",
+    "search": "Найти игру",
+    "noMatch": "Нет игр, соответствующих «{query}».",
+    "empty": "Игр пока нет."
+  },
+  "options": {
+    "custom": "Своя",
+    "backToGlobal": "Вернуть глобальную настройку",
+    "global": "Глобальная"
+  },
+  "saves": {
+    "storage": "Хранилище сохранений",
+    "unavailable": "Здесь недоступно",
+    "synced": "Синхронизировано: {when}"
+  },
+  "updates": {
+    "installed": "Установлено"
+  },
+  "time": {
+    "justNow": "только что"
+  }
+}

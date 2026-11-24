@@ -1,4 +1,5 @@
-import { relativeDate } from '@any360/launcher'
+import { relativeDate } from '@any360/ui'
+import { t } from './i18n'
 
 /** The Screenshots module's API (/api/Screenshots/…). */
 
@@ -29,10 +30,10 @@ export async function openFolder(gameId: string): Promise<string | null> {
     body: JSON.stringify({ id: gameId }),
   })
   const result = (await response.json()) as { ok: boolean; error?: string | null }
-  return result.ok ? null : (result.error ?? 'Impossible d’ouvrir le dossier.')
+  return result.ok ? null : (result.error ?? t('screenshots.openFolderFailed'))
 }
 
-/** "hier", "il y a 3 jours"… for the viewer's caption. */
+/** "yesterday", "3 days ago"… (in the current language) for the viewer's caption. */
 export function takenLabel(shot: Screenshot): string {
   return relativeDate(shot.takenAt) ?? ''
 }

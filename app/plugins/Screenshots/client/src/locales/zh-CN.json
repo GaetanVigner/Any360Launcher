@@ -1,0 +1,14 @@
+{
+  "title": "截图",
+  "openFolder": "打开文件夹",
+  "openFolderFailed": "无法打开该文件夹。",
+  "empty": "暂无截图：在游戏中按 {key} 即可保存当前画面。",
+  "view": "查看 {name}",
+  "showAll": "查看全部（{count}）",
+  "viewer": {
+    "position": "{index} / {total}",
+    "close": "关闭",
+    "previous": "上一张",
+    "next": "下一张"
+  }
+}

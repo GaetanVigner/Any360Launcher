@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../i18n'
 import { Settings } from 'lucide-vue-next'
 
 /**
@@ -19,7 +20,7 @@ defineEmits<{ navigate: [id: string]; options: [] }>()
   <header class="navbar min-h-12 gap-4 border-b border-base-content/5 bg-base-300 px-4">
     <span class="font-display text-lg tracking-tight">Any<span class="text-primary">360</span></span>
 
-    <nav v-if="sections?.length" class="tabs tabs-border" role="tablist" aria-label="Sections">
+    <nav v-if="sections?.length" class="tabs tabs-border" role="tablist" :aria-label="t('ui.navbar.sections')">
       <button
         v-for="item in sections"
         :key="item.id"
@@ -35,7 +36,7 @@ defineEmits<{ navigate: [id: string]; options: [] }>()
     <div class="ml-auto flex items-center gap-1">
       <!-- Module actions (Big Picture, downloads, notifications…). -->
       <slot />
-      <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="Options" title="Options" @click="$emit('options')">
+      <button type="button" class="btn btn-ghost btn-sm btn-square" :aria-label="t('ui.navbar.options')" :title="t('ui.navbar.options')" @click="$emit('options')">
         <Settings class="size-4" />
       </button>
     </div>

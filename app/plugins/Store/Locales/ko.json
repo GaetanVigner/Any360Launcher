@@ -1,0 +1,17 @@
+{
+  "unknownGame": "이 게임은 카탈로그에 없습니다.",
+  "catalog": {
+    "invalid": "잘못된 카탈로그: {errors}",
+    "unreachable": "카탈로그에 연결할 수 없습니다: {error}",
+    "cached": "{problem}(마지막으로 확인된 버전 표시 중)"
+  },
+  "install": {
+    "noBuild": "{title}에는 이 시스템용 빌드가 없습니다.",
+    "finding": "최신 버전 찾는 중",
+    "noAsset": "최신 버전({version})에 '{pattern}' 파일이 없습니다.",
+    "downloading": "{file} 다운로드 중",
+    "extracting": "압축 해제 중",
+    "done": "{title} {version}을(를) 다운로드했습니다.",
+    "noRelease": "{repo}에서 아직 버전을 공개하지 않았습니다."
+  }
+}

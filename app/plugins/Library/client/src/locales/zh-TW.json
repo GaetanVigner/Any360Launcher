@@ -1,0 +1,33 @@
+{
+  "tab": "收藏庫",
+  "unreachable": "無法連線至啟動器：{error}",
+  "home": {
+    "emptyTitle": "您的收藏庫是空的",
+    "emptyText": "新增 Any360 遊戲的資料夾：啟動器會讀取其中的 {file} 資訊清單。",
+    "browseStore": "瀏覽商店",
+    "addGame": "新增遊戲",
+    "recent": "最近",
+    "allGames": "所有遊戲",
+    "noMatch": "沒有符合「{query}」的遊戲。"
+  },
+  "add": {
+    "title": "新增遊戲",
+    "close": "關閉",
+    "pathLabel": "遊戲資料夾",
+    "pathPlaceholder": "D:\\遊戲\\Crackdown",
+    "submit": "新增",
+    "hint": "Any360 遊戲的資料夾（含 {file}）、包含多款遊戲的資料夾，或一個資訊清單。",
+    "foldersTitle": "收藏庫資料夾",
+    "missing": "找不到",
+    "noGames": "沒有遊戲",
+    "folderMissing": "找不到資料夾",
+    "remove": "移除 {path}",
+    "noFolders": "尚未新增任何資料夾。",
+    "addedOne": "已新增 {title}。",
+    "addedMany": {
+      "other": "已新增 {count} 款遊戲。"
+    },
+    "addFailed": "無法新增此資料夾。",
+    "removeFailed": "無法移除此資料夾。"
+  }
+}

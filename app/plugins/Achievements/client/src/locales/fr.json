@@ -1,0 +1,15 @@
+{
+  "title": "Succès",
+  "unlockedNoDate": "Débloqué",
+  "gamerscore": "{score} / {total} G",
+  "progress": "{percent} % des succès",
+  "filters": {
+    "all": "Tous",
+    "unlocked": "Débloqués",
+    "locked": "À obtenir"
+  },
+  "empty": {
+    "unlocked": "Aucun succès débloqué pour l’instant.",
+    "locked": "Tous les succès sont débloqués."
+  }
+}

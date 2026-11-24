@@ -1,0 +1,25 @@
+{
+  "tab": "商店",
+  "title": "商店",
+  "intro": "以 Any360 移植的遊戲。下載移植版後，再以您自己的光碟（.iso）啟用：不含遊戲本體。",
+  "unreachable": "無法連線至商店：{error}",
+  "empty": "目錄是空的。",
+  "job": {
+    "done": "已完成。",
+    "failed": "失敗。",
+    "impossible": "無法執行。"
+  },
+  "actions": {
+    "cancel": "取消",
+    "download": "下載",
+    "activate": "以光碟啟用…",
+    "changeDisc": "更換光碟",
+    "play": "開始遊戲"
+  },
+  "state": {
+    "available": "可取得",
+    "needsBuild": "待下載",
+    "needsDisc": "需要光碟",
+    "installed": "已安裝"
+  }
+}

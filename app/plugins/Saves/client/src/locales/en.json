@@ -1,0 +1,33 @@
+{
+  "unreachable": "Launcher unreachable: {error}",
+  "size": {
+    "bytes": "{value} B",
+    "kb": "{value} KB",
+    "mb": "{value} MB",
+    "gb": "{value} GB"
+  },
+  "badge": {
+    "synced": "Synced",
+    "conflict": "Conflict resolved",
+    "error": "Error",
+    "never": "Never synced"
+  },
+  "section": {
+    "title": "Saves",
+    "snapshot": "Snapshot",
+    "sync": "Sync",
+    "enableSync": "Turn on sync",
+    "gameFolder": "Game folder",
+    "syncedWith": "Synced with",
+    "noSyncFolder": "No folder (local only)",
+    "snapshots": "Snapshots ({count})",
+    "restore": "Restore",
+    "restoreLabel": "Restore snapshot {name}",
+    "noSnapshots": "No snapshots: the launcher takes one before and after each session."
+  },
+  "options": {
+    "label": "Save sync",
+    "description": "A folder shared between your devices (Steam Cloud, OneDrive, Syncthing…). Empty: saves stay local only.",
+    "placeholder": "None (local only)"
+  }
+}

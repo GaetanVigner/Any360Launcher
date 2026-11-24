@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { locale } from '@any360/ui'
 import UpdatesSection from './UpdatesSection.vue'
 import register from './index'
 
@@ -41,5 +42,18 @@ describe('UpdatesSection', () => {
     await wrapper.setProps({ game: { ...game, id: 'other' } })
     await flushPromises()
     expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('speaks English when the launcher does', async () => {
+    locale.value = 'en'
+    try {
+      vi.stubGlobal('fetch', vi.fn(async () => new Response('[]')))
+      const wrapper = mount(UpdatesSection, { props: { game } })
+      await flushPromises()
+      expect(wrapper.find('h2').text()).toBe('Updates')
+      expect(wrapper.text()).toContain('No public releases on o/r.')
+    } finally {
+      locale.value = 'fr'
+    }
   })
 })

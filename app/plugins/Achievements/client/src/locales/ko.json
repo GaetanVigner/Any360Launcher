@@ -1,0 +1,15 @@
+{
+  "title": "도전 과제",
+  "unlockedNoDate": "달성함",
+  "gamerscore": "{score} / {total} G",
+  "progress": "도전 과제 {percent}%",
+  "filters": {
+    "all": "전체",
+    "unlocked": "달성",
+    "locked": "미달성"
+  },
+  "empty": {
+    "unlocked": "아직 달성한 도전 과제가 없습니다.",
+    "locked": "모든 도전 과제를 달성했습니다."
+  }
+}

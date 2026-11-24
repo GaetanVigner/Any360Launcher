@@ -1,6 +1,7 @@
 // @any360/ui — import './styles/any360.css' once in the app entry, then these.
 export * from './types'
 export * from './format'
+export * from './i18n'
 export { default as AppNavbar } from './components/AppNavbar.vue'
 export { default as LibrarySidebar } from './components/LibrarySidebar.vue'
 export { default as GameCover } from './components/GameCover.vue'

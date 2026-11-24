@@ -1,0 +1,33 @@
+{
+  "unreachable": "Launcher nicht erreichbar: {error}",
+  "size": {
+    "bytes": "{value} B",
+    "kb": "{value} KB",
+    "mb": "{value} MB",
+    "gb": "{value} GB"
+  },
+  "badge": {
+    "synced": "Synchronisiert",
+    "conflict": "Konflikt gelöst",
+    "error": "Fehler",
+    "never": "Nie synchronisiert"
+  },
+  "section": {
+    "title": "Spielstände",
+    "snapshot": "Snapshot",
+    "sync": "Synchronisieren",
+    "enableSync": "Synchronisierung aktivieren",
+    "gameFolder": "Spielordner",
+    "syncedWith": "Synchronisiert mit",
+    "noSyncFolder": "Kein Ordner (nur lokal)",
+    "snapshots": "Snapshots ({count})",
+    "restore": "Wiederherstellen",
+    "restoreLabel": "Snapshot {name} wiederherstellen",
+    "noSnapshots": "Keine Snapshots: Der Launcher erstellt vor und nach jeder Sitzung einen."
+  },
+  "options": {
+    "label": "Spielstand-Synchronisierung",
+    "description": "Ein Ordner, den deine Geräte gemeinsam nutzen (Steam Cloud, OneDrive, Syncthing …). Leer: Spielstände bleiben nur lokal.",
+    "placeholder": "Keiner (nur lokal)"
+  }
+}

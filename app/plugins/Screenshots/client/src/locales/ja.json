@@ -1,0 +1,14 @@
+{
+  "title": "スクリーンショット",
+  "openFolder": "フォルダーを開く",
+  "openFolderFailed": "フォルダーを開けませんでした。",
+  "empty": "スクリーンショットはまだありません。ゲーム中に {key} を押すと現在の画面を保存します。",
+  "view": "{name} を表示",
+  "showAll": "すべて表示（{count}）",
+  "viewer": {
+    "position": "{index} / {total}",
+    "close": "閉じる",
+    "previous": "前へ",
+    "next": "次へ"
+  }
+}

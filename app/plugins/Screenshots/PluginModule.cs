@@ -2,6 +2,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Screenshots;
 
+/// <summary>The module's messages (Locales/*.json).</summary>
+internal static class ScreenshotsText
+{
+    public static readonly Texts T = new(typeof(ScreenshotsText).Assembly);
+}
+
 /// <summary>
 /// Screenshots: the player's screenshots of a game on its page. Any360's screenshot key (F5, bind_any360_screenshot)
 /// writes them to &lt;user data&gt;/screenshots (any360_&lt;n&gt;.png), the title's user data folder that
@@ -111,12 +117,12 @@ public sealed class ScreenshotService(Func<string>? userFolder = null) : IGameDe
     {
         if (Find(id) is not { } game)
         {
-            return new ScreenshotResult(false, "Jeu inconnu.");
+            return new ScreenshotResult(false, ScreenshotsText.T["unknownGame"]);
         }
 
         if (Folder(game) is not { } folder)
         {
-            return new ScreenshotResult(false, "Ce jeu n'a pas de dossier de données.");
+            return new ScreenshotResult(false, ScreenshotsText.T["noUserData"]);
         }
 
         var error = SystemShell.OpenFolder(folder);

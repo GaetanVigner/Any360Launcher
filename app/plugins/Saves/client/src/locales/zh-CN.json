@@ -1,0 +1,33 @@
+{
+  "unreachable": "无法连接启动器：{error}",
+  "size": {
+    "bytes": "{value} B",
+    "kb": "{value} KB",
+    "mb": "{value} MB",
+    "gb": "{value} GB"
+  },
+  "badge": {
+    "synced": "已同步",
+    "conflict": "冲突已解决",
+    "error": "错误",
+    "never": "从未同步"
+  },
+  "section": {
+    "title": "存档",
+    "snapshot": "快照",
+    "sync": "同步",
+    "enableSync": "开启同步",
+    "gameFolder": "游戏文件夹",
+    "syncedWith": "同步位置",
+    "noSyncFolder": "无文件夹（仅本地）",
+    "snapshots": "快照（{count}）",
+    "restore": "恢复",
+    "restoreLabel": "恢复快照 {name}",
+    "noSnapshots": "暂无快照：启动器会在每次游戏前后各创建一个。"
+  },
+  "options": {
+    "label": "存档同步",
+    "description": "在您的各台设备之间共享的文件夹（Steam 云、OneDrive、Syncthing…）。留空则存档仅保存在本地。",
+    "placeholder": "无（仅本地）"
+  }
+}

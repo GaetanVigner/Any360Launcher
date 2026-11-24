@@ -1,5 +1,7 @@
 import { reactive, ref } from 'vue'
 import type { Game } from '@any360/ui'
+import { DEFAULT_LOCALE, formatNumber, locale, LOCALES, relativeDate, type Locale } from '@any360/ui'
+import { t } from './i18n'
 
 /**
  * @any360/launcher — the launcher core's client API, shared with modules.
@@ -66,22 +68,8 @@ export function registerSection(section: LauncherSection) {
   }
 }
 
-/** "il y a 3 jours", "hier"… from an ISO date. */
-export function relativeDate(iso?: string | null): string | undefined {
-  if (!iso) {
-    return undefined
-  }
-
-  const seconds = (Date.parse(iso) - Date.now()) / 1000
-  const format = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' })
-  for (const [unit, size] of [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]] as const) {
-    if (Math.abs(seconds) >= size) {
-      return format.format(Math.round(seconds / size), unit)
-    }
-  }
-
-  return 'à l’instant'
-}
+/** "3 days ago", "yesterday"… from an ISO date, in the launcher's language (the design system's). */
+export { relativeDate }
 
 let timer: number | undefined
 
@@ -110,7 +98,7 @@ export async function launch(game: Game): Promise<boolean> {
     body: JSON.stringify({ id: game.id }),
   })
   const result = (await response.json()) as { started: boolean; error?: string | null }
-  notify(result.started ? `${game.title} est lancé.` : (result.error ?? 'Lancement impossible.'), result.started ? 'success' : 'error')
+  notify(result.started ? t('launcher.started', { title: game.title }) : (result.error ?? t('launcher.launchFailed')), result.started ? 'success' : 'error')
   await refresh()
   return result.started
 }
@@ -122,6 +110,16 @@ export interface LauncherEnvironment {
   steam: boolean
   /** Steam Deck, or Steam's Big Picture / game mode: a controller and a TV-like screen. */
   tv: boolean
+  /** The launcher's language (its option, else the system's, else English) and the system's alone. */
+  locale?: Locale
+  systemLocale?: Locale
+}
+
+/** Renders the page in the language the core decided (Localization.cs); English when the core cannot say. */
+export async function applyLanguage(): Promise<void> {
+  const environment = await getEnvironment()
+  locale.value = LOCALES.some(l => l.code === environment?.locale) ? environment!.locale! : DEFAULT_LOCALE
+  document.documentElement.lang = locale.value
 }
 
 /** Where the launcher runs (edition, OS, Steam, TV mode). Null when the core cannot be reached. */
@@ -158,14 +156,14 @@ export interface Job {
   message?: string | null
 }
 
-/** "Copie — 1,0 Go / 6,0 Go", or just the phase when the size is unknown. */
+/** "Copying — 1.0 GB / 6.0 GB", or just the phase when the size is unknown (the phase comes localized from the core). */
 export function jobText(job: Job): string {
   if (job.total <= 0) {
     return job.phase
   }
-  const gb = (bytes: number) => `${(bytes / 2 ** 30).toFixed(1).replace('.', ',')} Go`
-  const mb = (bytes: number) => `${Math.round(bytes / 2 ** 20)} Mo`
-  const size = job.total >= 2 ** 30 ? gb : mb
+  const unit = job.total >= 2 ** 30 ? 'gigabyte' : 'megabyte'
+  const size = (bytes: number) => formatNumber(unit === 'gigabyte' ? bytes / 2 ** 30 : Math.round(bytes / 2 ** 20),
+    { style: 'unit', unit, unitDisplay: 'short', minimumFractionDigits: unit === 'gigabyte' ? 1 : 0, maximumFractionDigits: unit === 'gigabyte' ? 1 : 0 })
   return `${job.phase} — ${size(job.done)} / ${size(job.total)}`
 }
 
@@ -216,7 +214,7 @@ export async function followActivation(id: string, everyMs = 1000): Promise<Job 
 
     activations[id] = job
     if (job.status !== 'running') {
-      notify(job.message ?? (job.status === 'done' ? 'Jeu activé.' : 'Activation interrompue.'), job.status === 'done' ? 'success' : 'error')
+      notify(job.message ?? (job.status === 'done' ? t('launcher.activated') : t('launcher.activationStopped')), job.status === 'done' ? 'success' : 'error')
       await refresh()
       return job
     }

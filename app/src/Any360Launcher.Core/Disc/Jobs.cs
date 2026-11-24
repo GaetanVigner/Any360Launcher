@@ -46,7 +46,7 @@ public sealed class JobRegistry
     {
         if (_jobs.TryGetValue(titleId, out var current) && current.Status == "running")
         {
-            return "Une opération est déjà en cours pour ce jeu.";
+            return CoreText.T["jobRunning"];
         }
 
         var job = new Job { Kind = kind };
@@ -61,7 +61,7 @@ public sealed class JobRegistry
             catch (OperationCanceledException)
             {
                 job.Status = "cancelled";
-                job.Message = "Annulé.";
+                job.Message = CoreText.T["cancelled"];
             }
             catch (Exception e)
             {

@@ -1,0 +1,23 @@
+{
+  "noSaveFolder": "Este juego no declara ninguna carpeta de partidas guardadas.",
+  "nothingNew": "Nada nuevo desde la última instantánea.",
+  "snapshotMade": "Instantánea creada.",
+  "badRequest": "Solicitud no válida.",
+  "quitToRestore": "Cierra el juego antes de restaurar una partida guardada.",
+  "restored": "Partida guardada restaurada. El estado anterior está en las instantáneas.",
+  "syncLater": "El juego está en ejecución: se sincronizará cuando se cierre.",
+  "snapshotMissing": "Instantánea no encontrada: {name}",
+  "sync": {
+    "disabled": "Sincronización desactivada.",
+    "none": "No hay partida guardada.",
+    "upToDate": "Al día.",
+    "uploaded": "Partida guardada subida.",
+    "downloaded": "Partida guardada descargada ({date}).",
+    "conflict": "Conflicto: las dos partidas guardadas han cambiado. Se conserva y se sube la tuya; la otra está en las instantáneas.",
+    "error": "Error de sincronización: {error}"
+  },
+  "reason": {
+    "beforeDownload": "antes de la descarga",
+    "conflict": "conflicto: copia sincronizada"
+  }
+}

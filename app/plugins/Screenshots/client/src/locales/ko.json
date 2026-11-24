@@ -1,0 +1,14 @@
+{
+  "title": "스크린샷",
+  "openFolder": "폴더 열기",
+  "openFolderFailed": "폴더를 열 수 없습니다.",
+  "empty": "아직 스크린샷이 없습니다. 게임 중에 {key}을(를) 누르면 현재 화면이 저장됩니다.",
+  "view": "{name} 보기",
+  "showAll": "모두 보기({count})",
+  "viewer": {
+    "position": "{index} / {total}",
+    "close": "닫기",
+    "previous": "이전",
+    "next": "다음"
+  }
+}

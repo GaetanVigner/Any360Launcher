@@ -1,0 +1,33 @@
+{
+  "tab": "库",
+  "unreachable": "无法连接启动器：{error}",
+  "home": {
+    "emptyTitle": "您的库是空的",
+    "emptyText": "添加 Any360 游戏的文件夹：启动器会读取其中的 {file} 清单。",
+    "browseStore": "浏览商店",
+    "addGame": "添加游戏",
+    "recent": "最近",
+    "allGames": "所有游戏",
+    "noMatch": "没有与“{query}”匹配的游戏。"
+  },
+  "add": {
+    "title": "添加游戏",
+    "close": "关闭",
+    "pathLabel": "游戏文件夹",
+    "pathPlaceholder": "D:\\游戏\\Crackdown",
+    "submit": "添加",
+    "hint": "Any360 游戏的文件夹（含 {file}）、包含多个游戏的文件夹，或一个清单文件。",
+    "foldersTitle": "库文件夹",
+    "missing": "未找到",
+    "noGames": "没有游戏",
+    "folderMissing": "未找到文件夹",
+    "remove": "移除 {path}",
+    "noFolders": "尚未添加任何文件夹。",
+    "addedOne": "已添加 {title}。",
+    "addedMany": {
+      "other": "已添加 {count} 款游戏。"
+    },
+    "addFailed": "无法添加该文件夹。",
+    "removeFailed": "无法移除该文件夹。"
+  }
+}

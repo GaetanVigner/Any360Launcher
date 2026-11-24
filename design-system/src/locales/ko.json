@@ -1,0 +1,53 @@
+{
+  "achievements": {
+    "secret": "비밀 도전 과제",
+    "secretHint": "계속 플레이해서 찾아보세요."
+  },
+  "navbar": {
+    "sections": "섹션",
+    "options": "설정"
+  },
+  "game": {
+    "update": "업데이트",
+    "updateAction": "업데이트",
+    "notInstalled": "설치되지 않음",
+    "favorite": "즐겨찾기",
+    "neverPlayed": "플레이한 적 없음",
+    "activateDisc": "디스크로 활성화…",
+    "running": "실행 중",
+    "play": "플레이",
+    "lastSession": "마지막 플레이: {when}",
+    "achievements": "도전 과제",
+    "achievementsPercent": "도전 과제 {percent}%",
+    "settings": "게임 설정",
+    "info": "정보"
+  },
+  "bindings": {
+    "action": "동작",
+    "gamepad": "컨트롤러",
+    "keyboard": "키보드"
+  },
+  "library": {
+    "allGames": "모든 게임",
+    "searchPlaceholder": "이름으로 검색",
+    "search": "게임 검색",
+    "noMatch": "'{query}'와(과) 일치하는 게임이 없습니다.",
+    "empty": "아직 게임이 없습니다."
+  },
+  "options": {
+    "custom": "사용자 지정",
+    "backToGlobal": "전역 설정으로 되돌리기",
+    "global": "전역"
+  },
+  "saves": {
+    "storage": "저장 데이터 저장소",
+    "unavailable": "여기서는 사용할 수 없음",
+    "synced": "동기화됨: {when}"
+  },
+  "updates": {
+    "installed": "설치됨"
+  },
+  "time": {
+    "justNow": "방금"
+  }
+}

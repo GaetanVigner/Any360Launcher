@@ -1,16 +1,27 @@
 import { describe, expect, it } from 'vitest'
 import { formatPlaytime, hueOf, percent } from '../format'
+import { locale } from '../i18n'
 
 describe('formatPlaytime', () => {
+  // Intl separates a number from its unit with a (narrow) no-break space.
+  const shown = (minutes: number) => formatPlaytime(minutes).replace(/\s/g, ' ')
+
   it('shows minutes under an hour', () => {
-    expect(formatPlaytime(0)).toBe('0 min')
-    expect(formatPlaytime(59)).toBe('59 min')
+    expect(shown(0)).toBe('0 min')
+    expect(shown(59)).toBe('59 min')
   })
 
-  it('shows hours with one French decimal under ten hours, rounded after', () => {
-    expect(formatPlaytime(60)).toBe('1,0 h')
-    expect(formatPlaytime(90)).toBe('1,5 h')
-    expect(formatPlaytime(1460)).toBe('24 h')
+  it("shows hours with one decimal under ten hours, rounded after, in the launcher's language", () => {
+    expect(shown(60)).toBe('1 h')
+    expect(shown(90)).toBe('1,5 h')
+    expect(shown(1460)).toBe('24 h')
+    locale.value = 'en'
+    try {
+      expect(shown(90)).toBe('1.5 hr')
+      expect(shown(30)).toBe('30 min')
+    } finally {
+      locale.value = 'fr'
+    }
   })
 })
 

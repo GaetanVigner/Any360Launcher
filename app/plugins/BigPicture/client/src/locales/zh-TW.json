@@ -1,0 +1,31 @@
+{
+  "button": "Big Picture",
+  "noGame": "沒有遊戲",
+  "gamepadConnected": "控制器已連線",
+  "keyboardHint": "鍵盤：方向鍵、Enter、Esc",
+  "settings": "設定",
+  "desktop": "桌面",
+  "play": "開始遊戲",
+  "running": "執行中",
+  "gameSettings": "遊戲設定",
+  "shelves": {
+    "resume": "繼續遊玩",
+    "library": "收藏庫"
+  },
+  "hints": {
+    "select": "選取",
+    "gameSettings": "遊戲設定",
+    "settings": "設定",
+    "back": "返回"
+  },
+  "options": {
+    "withGamepad": {
+      "label": "連接控制器時使用 Big Picture",
+      "description": "控制器一連線就切換至 Big Picture。"
+    },
+    "onTv": {
+      "label": "在 Steam Deck 與電視上使用 Big Picture",
+      "description": "在 Steam Deck 上或從 Steam 的 Big Picture 模式啟動時，直接進入 Big Picture。"
+    }
+  }
+}

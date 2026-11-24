@@ -1,0 +1,15 @@
+{
+  "title": "実績",
+  "unlockedNoDate": "解除済み",
+  "gamerscore": "{score} / {total} G",
+  "progress": "実績 {percent}%",
+  "filters": {
+    "all": "すべて",
+    "unlocked": "解除済み",
+    "locked": "未解除"
+  },
+  "empty": {
+    "unlocked": "解除した実績はまだありません。",
+    "locked": "すべての実績を解除しました。"
+  }
+}

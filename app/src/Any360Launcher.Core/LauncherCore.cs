@@ -53,6 +53,7 @@ public static class LauncherCore
         var options = new OptionsStore(() => edition.Defaults);
         services.AddSingleton(edition);
         services.AddSingleton(options);
+        Localization.Use(() => options.Snapshot().Global.GetValueOrDefault(Localization.OptionKey));
         services.AddSingleton<IGameSource>(new BundledGameSource(contentRoot));
         services.AddSingleton(new GameRunnerHolder(options));
     }
@@ -75,7 +76,7 @@ public static class LauncherCore
             var body = request.ReadJson<LaunchBody>();
             if (body is null || string.IsNullOrWhiteSpace(body.Id))
             {
-                return new LaunchResult(false, "Requête invalide : id manquant.");
+                return new LaunchResult(false, CoreText.T["badRequestId"]);
             }
 
             var error = Runner().Launch(body.Id);
@@ -90,7 +91,7 @@ public static class LauncherCore
         });
 
         routes.MapPost("/api/launcher/pick", async _ =>
-            (object?)new PickedFile(await FilePicker.PickFileAsync("Choisir l'image du disque", "Image disque Xbox 360", "*.iso")));
+            (object?)new PickedFile(await FilePicker.PickFileAsync(CoreText.T["pickDiscTitle"], CoreText.T["pickDiscFilter"], "*.iso")));
 
         routes.MapGet("/api/launcher/jobs", _ => Runner().Jobs.All());
 
@@ -174,7 +175,7 @@ public static class LauncherCore
             var change = request.ReadJson<OptionChange>();
             if (change is null || string.IsNullOrWhiteSpace(change.Key))
             {
-                return new LaunchResult(false, "Requête invalide : clé manquante.");
+                return new LaunchResult(false, CoreText.T["badRequestKey"]);
             }
 
             services.GetRequiredService<OptionsStore>().Set(change.Game, change.Key, change.Value);

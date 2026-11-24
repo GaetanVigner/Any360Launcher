@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { connectShell } from '@any360/launcher'
+import { locale } from '@any360/ui'
 import SavesSection from './SavesSection.vue'
 import SavesOptions from './SavesOptions.vue'
 import register from './index'
@@ -123,5 +124,20 @@ describe('SavesOptions', () => {
     await input.trigger('change')
     await flushPromises()
     expect(calls.at(-1)!.body).toEqual({ game: null, key: 'savesSyncFolder', value: null })
+  })
+})
+
+describe('Saves in English', () => {
+  it('shows its text and sizes in the current language', async () => {
+    locale.value = 'en'
+    try {
+      expect(formatSize(4300)).toBe('4.2 KB')
+      backend({})
+      const wrapper = mount(SavesSection, { props: { game } })
+      await flushPromises()
+      expect(wrapper.text()).toContain('Turn on sync')
+    } finally {
+      locale.value = 'fr'
+    }
   })
 })

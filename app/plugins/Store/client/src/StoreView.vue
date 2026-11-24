@@ -8,6 +8,7 @@ import {
   activate, cancel, getCatalog, getJobs, install, jobPercent, jobText, pickDisc, stateLabel,
   type Job, type StoreCatalog, type StoreTitle,
 } from './store'
+import { t } from './i18n'
 
 /**
  * The store: every Any360 port of the catalog. A title goes through two
@@ -26,7 +27,7 @@ async function load() {
     catalog.value = await getCatalog()
     jobs.value = Object.fromEntries(catalog.value.titles.filter(t => t.job).map(t => [t.id, t.job!]))
   } catch (e) {
-    catalog.value = { titles: [], problem: `Magasin injoignable : ${(e as Error).message}`, source: '' }
+    catalog.value = { titles: [], problem: t('store.unreachable', { error: (e as Error).message }), source: '' }
   } finally {
     loading.value = false
   }
@@ -45,7 +46,7 @@ function watchJobs() {
     jobs.value = Object.fromEntries(list.map(j => [j.titleId, j]))
     const finished = list.filter(j => previous[j.titleId]?.status === 'running' && j.status !== 'running')
     for (const job of finished) {
-      notify(job.message ?? (job.status === 'done' ? 'Terminé.' : 'Échec.'), job.status === 'done' ? 'success' : job.status === 'error' ? 'error' : 'info')
+      notify(job.message ?? (job.status === 'done' ? t('store.job.done') : t('store.job.failed')), job.status === 'done' ? 'success' : job.status === 'error' ? 'error' : 'info')
     }
     if (finished.length) {
       await Promise.all([load(), refresh()])
@@ -58,7 +59,7 @@ function watchJobs() {
 async function start(action: Promise<{ ok: boolean; error?: string | null }>) {
   const result = await action
   if (!result.ok) {
-    notify(result.error ?? 'Impossible.', 'error')
+    notify(result.error ?? t('store.job.impossible'), 'error')
   }
   await load()
 }
@@ -87,9 +88,9 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   <main class="flex h-full flex-col gap-6 overflow-y-auto p-6">
     <header class="flex flex-wrap items-end gap-4">
       <div>
-        <h1 class="font-display text-2xl font-semibold">Magasin</h1>
+        <h1 class="font-display text-2xl font-semibold">{{ t('store.title') }}</h1>
         <p class="text-sm text-base-content/70">
-          Les jeux portés avec Any360. Téléchargez le portage, puis activez-le avec votre propre disque (.iso) : le jeu n’est pas fourni.
+          {{ t('store.intro') }}
         </p>
       </div>
     </header>
@@ -100,7 +101,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
       <div v-for="i in 4" :key="i" class="skeleton h-44 w-full" />
     </div>
 
-    <p v-else-if="empty" class="text-base-content/60">Le catalogue est vide.</p>
+    <p v-else-if="empty" class="text-base-content/60">{{ t('store.empty') }}</p>
 
     <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-5">
       <article v-for="title in catalog!.titles" :key="title.id" class="card overflow-hidden bg-base-200 shadow-sm">
@@ -113,7 +114,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2">
                 <h2 class="card-title min-w-0 flex-1 truncate text-base" :title="title.title">{{ title.title }}</h2>
-                <span class="badge badge-sm shrink-0" :class="stateLabel[title.state].kind">{{ stateLabel[title.state].badge }}</span>
+                <span class="badge badge-sm shrink-0" :class="stateLabel(title.state).kind">{{ stateLabel(title.state).badge }}</span>
               </div>
               <a :href="`https://github.com/${title.repo}`" target="_blank" rel="noreferrer" class="link link-hover flex items-center gap-1 text-xs text-base-content/60">
                 <span class="truncate">{{ title.repo }}</span> <ExternalLink class="size-3 shrink-0" aria-hidden="true" />
@@ -126,7 +127,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
             <p class="truncate text-xs">{{ jobText(jobs[title.id]!) }}</p>
             <div class="flex items-center gap-2">
               <progress class="progress progress-primary" :value="jobPercent(jobs[title.id]!)" max="100" />
-              <button type="button" class="btn btn-ghost btn-xs btn-square" data-nav aria-label="Annuler" @click="start(cancel(title.id))">
+              <button type="button" class="btn btn-ghost btn-xs btn-square" data-nav :aria-label="t('store.actions.cancel')" @click="start(cancel(title.id))">
                 <X class="size-4" />
               </button>
             </div>
@@ -139,15 +140,15 @@ onBeforeUnmount(() => window.clearTimeout(timer))
               <button
                 v-if="title.state === 'available' || title.state === 'needs-build'"
                 type="button" class="btn btn-primary btn-sm gap-2" data-nav @click="download(title)"
-              ><Download class="size-4" aria-hidden="true" /> Télécharger</button>
+              ><Download class="size-4" aria-hidden="true" /> {{ t('store.actions.download') }}</button>
               <button
                 v-if="title.state === 'needs-disc'"
                 type="button" class="btn btn-primary btn-sm gap-2" data-nav @click="useDisc(title)"
-              ><Disc3 class="size-4" aria-hidden="true" /> Activer avec le disque…</button>
+              ><Disc3 class="size-4" aria-hidden="true" /> {{ t('store.actions.activate') }}</button>
               <template v-if="title.state === 'installed'">
-                <button type="button" class="btn btn-ghost btn-sm" data-nav @click="useDisc(title)">Changer de disque</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-nav @click="useDisc(title)">{{ t('store.actions.changeDisc') }}</button>
                 <button type="button" class="btn btn-primary btn-sm gap-2" data-nav @click="router.push({ name: 'game', params: { id: title.id } })">
-                  <Play class="size-4" aria-hidden="true" /> Jouer
+                  <Play class="size-4" aria-hidden="true" /> {{ t('store.actions.play') }}
                 </button>
               </template>
             </div>

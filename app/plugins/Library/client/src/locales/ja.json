@@ -1,0 +1,33 @@
+{
+  "tab": "ライブラリ",
+  "unreachable": "ランチャーに接続できません：{error}",
+  "home": {
+    "emptyTitle": "ライブラリは空です",
+    "emptyText": "Any360 ゲームのフォルダーを追加してください。ランチャーが {file} マニフェストを読み込みます。",
+    "browseStore": "ストアを見る",
+    "addGame": "ゲームを追加",
+    "recent": "最近",
+    "allGames": "すべてのゲーム",
+    "noMatch": "「{query}」に一致するゲームはありません。"
+  },
+  "add": {
+    "title": "ゲームを追加",
+    "close": "閉じる",
+    "pathLabel": "ゲームフォルダー",
+    "pathPlaceholder": "D:\\Games\\Crackdown",
+    "submit": "追加",
+    "hint": "Any360 ゲームのフォルダー（{file} を含むもの）、複数のゲームを含むフォルダー、またはマニフェスト。",
+    "foldersTitle": "ライブラリフォルダー",
+    "missing": "見つかりません",
+    "noGames": "ゲームなし",
+    "folderMissing": "フォルダーが見つかりません",
+    "remove": "{path} を削除",
+    "noFolders": "まだフォルダーが追加されていません。",
+    "addedOne": "{title} を追加しました。",
+    "addedMany": {
+      "other": "{count} 本のゲームを追加しました。"
+    },
+    "addFailed": "フォルダーを追加できませんでした。",
+    "removeFailed": "フォルダーを削除できませんでした。"
+  }
+}

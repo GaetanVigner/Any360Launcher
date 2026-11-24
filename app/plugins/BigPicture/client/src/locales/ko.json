@@ -1,0 +1,31 @@
+{
+  "button": "Big Picture",
+  "noGame": "게임 없음",
+  "gamepadConnected": "컨트롤러 연결됨",
+  "keyboardHint": "키보드: 화살표, Enter, Esc",
+  "settings": "설정",
+  "desktop": "데스크톱",
+  "play": "플레이",
+  "running": "실행 중",
+  "gameSettings": "게임 설정",
+  "shelves": {
+    "resume": "이어서 플레이",
+    "library": "라이브러리"
+  },
+  "hints": {
+    "select": "선택",
+    "gameSettings": "게임 설정",
+    "settings": "설정",
+    "back": "뒤로"
+  },
+  "options": {
+    "withGamepad": {
+      "label": "컨트롤러 연결 시 Big Picture",
+      "description": "컨트롤러가 연결되면 바로 Big Picture로 전환합니다."
+    },
+    "onTv": {
+      "label": "Steam Deck 및 TV에서 Big Picture",
+      "description": "Steam Deck에서 또는 Steam의 Big Picture 모드에서 실행하면 Big Picture로 시작합니다."
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "achievements": {
+    "secret": "シークレット実績",
+    "secretHint": "プレイを続けて見つけましょう。"
+  },
+  "navbar": {
+    "sections": "セクション",
+    "options": "設定"
+  },
+  "game": {
+    "update": "アップデート",
+    "updateAction": "アップデート",
+    "notInstalled": "未インストール",
+    "favorite": "お気に入り",
+    "neverPlayed": "未プレイ",
+    "activateDisc": "ディスクで有効化…",
+    "running": "実行中",
+    "play": "プレイ",
+    "lastSession": "前回のプレイ：{when}",
+    "achievements": "実績",
+    "achievementsPercent": "実績 {percent}%",
+    "settings": "ゲーム設定",
+    "info": "情報"
+  },
+  "bindings": {
+    "action": "アクション",
+    "gamepad": "コントローラー",
+    "keyboard": "キーボード"
+  },
+  "library": {
+    "allGames": "すべてのゲーム",
+    "searchPlaceholder": "名前で検索",
+    "search": "ゲームを検索",
+    "noMatch": "「{query}」に一致するゲームはありません。",
+    "empty": "まだゲームがありません。"
+  },
+  "options": {
+    "custom": "カスタム",
+    "backToGlobal": "グローバル設定に戻す",
+    "global": "グローバル"
+  },
+  "saves": {
+    "storage": "セーブデータの保存先",
+    "unavailable": "ここでは利用できません",
+    "synced": "同期済み：{when}"
+  },
+  "updates": {
+    "installed": "インストール済み"
+  },
+  "time": {
+    "justNow": "たった今"
+  }
+}

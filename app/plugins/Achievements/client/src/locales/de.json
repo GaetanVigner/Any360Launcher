@@ -1,0 +1,15 @@
+{
+  "title": "Erfolge",
+  "unlockedNoDate": "Freigeschaltet",
+  "gamerscore": "{score} / {total} G",
+  "progress": "{percent} % der Erfolge",
+  "filters": {
+    "all": "Alle",
+    "unlocked": "Freigeschaltet",
+    "locked": "Gesperrt"
+  },
+  "empty": {
+    "unlocked": "Noch keine Erfolge freigeschaltet.",
+    "locked": "Alle Erfolge sind freigeschaltet."
+  }
+}

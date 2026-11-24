@@ -1,0 +1,14 @@
+{
+  "title": "Screenshots",
+  "openFolder": "Open folder",
+  "openFolderFailed": "Couldn’t open the folder.",
+  "empty": "No screenshots yet: in game, {key} saves the current image.",
+  "view": "View {name}",
+  "showAll": "View all ({count})",
+  "viewer": {
+    "position": "{index} / {total}",
+    "close": "Close",
+    "previous": "Previous",
+    "next": "Next"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "tab": "Store",
+  "title": "Store",
+  "intro": "Games ported with Any360. Download the port, then activate it with your own disc (.iso): the game is not included.",
+  "unreachable": "Store unreachable: {error}",
+  "empty": "The catalog is empty.",
+  "job": {
+    "done": "Done.",
+    "failed": "Failed.",
+    "impossible": "Not possible."
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "download": "Download",
+    "activate": "Activate with disc…",
+    "changeDisc": "Change disc",
+    "play": "Play"
+  },
+  "state": {
+    "available": "Available",
+    "needsBuild": "To download",
+    "needsDisc": "Disc required",
+    "installed": "Installed"
+  }
+}

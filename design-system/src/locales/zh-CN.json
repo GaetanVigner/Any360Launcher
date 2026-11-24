@@ -1,0 +1,53 @@
+{
+  "achievements": {
+    "secret": "隐藏成就",
+    "secretHint": "继续游戏即可发现。"
+  },
+  "navbar": {
+    "sections": "分区",
+    "options": "设置"
+  },
+  "game": {
+    "update": "更新",
+    "updateAction": "更新",
+    "notInstalled": "未安装",
+    "favorite": "收藏",
+    "neverPlayed": "从未玩过",
+    "activateDisc": "用光盘激活…",
+    "running": "运行中",
+    "play": "开始游戏",
+    "lastSession": "上次游玩：{when}",
+    "achievements": "成就",
+    "achievementsPercent": "已获得 {percent}% 的成就",
+    "settings": "游戏设置",
+    "info": "信息"
+  },
+  "bindings": {
+    "action": "操作",
+    "gamepad": "手柄",
+    "keyboard": "键盘"
+  },
+  "library": {
+    "allGames": "所有游戏",
+    "searchPlaceholder": "按名称搜索",
+    "search": "搜索游戏",
+    "noMatch": "没有与“{query}”匹配的游戏。",
+    "empty": "暂无游戏。"
+  },
+  "options": {
+    "custom": "自定义",
+    "backToGlobal": "恢复为全局设置",
+    "global": "全局"
+  },
+  "saves": {
+    "storage": "存档存储",
+    "unavailable": "此处不可用",
+    "synced": "{when}已同步"
+  },
+  "updates": {
+    "installed": "已安装"
+  },
+  "time": {
+    "justNow": "刚刚"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Capturas de pantalla",
+  "openFolder": "Abrir carpeta",
+  "openFolderFailed": "No se pudo abrir la carpeta.",
+  "empty": "Aún no hay capturas de pantalla: en el juego, {key} guarda la imagen actual.",
+  "view": "Ver {name}",
+  "showAll": "Ver todas ({count})",
+  "viewer": {
+    "position": "{index} / {total}",
+    "close": "Cerrar",
+    "previous": "Anterior",
+    "next": "Siguiente"
+  }
+}

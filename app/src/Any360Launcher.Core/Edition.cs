@@ -57,7 +57,8 @@ public sealed class Edition(Func<string> contentRoot)
 }
 
 /// <summary>Where the launcher runs, as the client needs to know it.</summary>
-public sealed record LauncherEnvironment(string Edition, string Os, bool Steam, bool Tv);
+/// <summary>Where the launcher runs, and its language (Localization.Current: the client renders in it).</summary>
+public sealed record LauncherEnvironment(string Edition, string Os, bool Steam, bool Tv, string Locale = Localization.Default, string SystemLocale = Localization.Default);
 
 public static class EnvironmentProbe
 {
@@ -76,6 +77,8 @@ public static class EnvironmentProbe
             edition.Name,
             OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : OperatingSystem.IsAndroid() ? "android" : OperatingSystem.IsIOS() ? "ios" : "linux",
             Steam: Set("SteamAppId") || Set("SteamClientLaunch"),
-            Tv: Set("SteamDeck") || Set("SteamTenfoot") || Set("SteamGamepadUI"));
+            Tv: Set("SteamDeck") || Set("SteamTenfoot") || Set("SteamGamepadUI"),
+            Locale: Localization.Current,
+            SystemLocale: Localization.System);
     }
 }

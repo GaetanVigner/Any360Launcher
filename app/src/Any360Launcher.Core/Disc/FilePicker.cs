@@ -20,7 +20,7 @@ public static partial class FilePicker
 
     /// <summary>The Windows filter string: "Name\0pattern\0All files\0*.*\0\0".</summary>
     public static string WindowsFilter(string filterName, string pattern) =>
-        $"{filterName} ({pattern})\0{pattern}\0Tous les fichiers (*.*)\0*.*\0\0";
+        $"{filterName} ({pattern})\0{pattern}\0{CoreText.T["allFiles"]} (*.*)\0*.*\0\0";
 
     private static string? Run(string program, string[] arguments)
     {

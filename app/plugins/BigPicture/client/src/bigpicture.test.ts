@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { connectShell, games } from '@any360/launcher'
+import { locale } from '@any360/ui'
 import BigPictureView from './BigPictureView.vue'
 
 // jsdom: no layout, no Gamepad API, no CSS.escape.
@@ -115,5 +116,17 @@ describe('Big Picture', () => {
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/')
     wrapper.unmount()
+  })
+
+  it('speaks English when the launcher does', async () => {
+    locale.value = 'en'
+    try {
+      const { wrapper } = await screen()
+      expect(wrapper.findAll('button').some(b => b.text().includes('Play'))).toBe(true)
+      expect(wrapper.text()).toContain('Game settings')
+      wrapper.unmount()
+    } finally {
+      locale.value = 'fr'
+    }
   })
 })

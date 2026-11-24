@@ -3,8 +3,9 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Gamepad2, LayoutDashboard, Monitor, Rocket, X } from 'lucide-vue-next'
 import { getExtensions } from '@GaetanVigner/client'
-import { ButtonHints, OptionRow, type Game } from '@any360/ui'
-import { getOptions, setOption } from '../launcher'
+import { ButtonHints, LOCALES, OptionRow, type Game } from '@any360/ui'
+import { t } from '../i18n'
+import { applyLanguage, getEnvironment, getOptions, setOption } from '../launcher'
 
 /**
  * Options, as a window over the current screen (Steam's Settings / game
@@ -32,10 +33,10 @@ const controlsRows = getExtensions('launcher.options.controls')
 
 type CategoryId = 'video' | 'controls' | 'launch' | 'interface'
 const categories = computed(() => [
-  { id: 'video' as const, label: 'Vidéo', icon: Monitor, show: true },
-  { id: 'controls' as const, label: 'Contrôles', icon: Gamepad2, show: controlsRows.length > 0 },
-  { id: 'launch' as const, label: 'Lancement', icon: Rocket, show: !!props.game },
-  { id: 'interface' as const, label: 'Interface', icon: LayoutDashboard, show: !props.game && interfaceRows.length > 0 },
+  { id: 'video' as const, label: t('launcher.options.video'), icon: Monitor, show: true },
+  { id: 'controls' as const, label: t('launcher.options.controls'), icon: Gamepad2, show: controlsRows.length > 0 },
+  { id: 'launch' as const, label: t('launcher.options.launch'), icon: Rocket, show: !!props.game },
+  { id: 'interface' as const, label: t('launcher.options.interface'), icon: LayoutDashboard, show: !props.game },
 ].filter(c => c.show))
 const category = ref<CategoryId>('video')
 const scope = computed(() => (props.game ? 'game' : 'global'))
@@ -65,6 +66,19 @@ function value(key: string): string {
 const overridden = (key: string) => !!props.game && key in overrides.value
 const overriddenCount = computed(() => Object.keys(overrides.value).filter(k => k !== 'launchArguments').length)
 
+/** The system's language, by its own name ("Système (Français)"), from what the core says. */
+const systemLanguage = ref('')
+const systemLanguageName = computed(() => LOCALES.find(l => l.code === systemLanguage.value)?.name ?? systemLanguage.value)
+watch(open, async isOpen => {
+  if (isOpen) systemLanguage.value = (await getEnvironment())?.systemLocale ?? ''
+}, { immediate: true })
+
+/** The launcher's language ("" follows the system): saved, then the page switches to it. */
+async function setLanguage(next: string) {
+  await set('language', next || null)
+  await applyLanguage()
+}
+
 async function set(key: string, next: string | null) {
   await setOption(props.game?.id, key, next)
   await load()
@@ -80,7 +94,7 @@ async function set(key: string, next: string | null) {
       <div class="flex min-h-0 flex-1">
       <aside class="flex w-56 shrink-0 flex-col border-r border-base-content/5 bg-base-200 p-3">
         <p class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-base-content/60">
-          {{ game ? 'Options du jeu' : 'Options' }}
+          {{ game ? t('launcher.options.gameTitle') : t('launcher.options.title') }}
         </p>
         <p v-if="game" class="truncate px-3 pb-2 font-display font-semibold">{{ game.title }}</p>
         <ul class="menu w-full">
@@ -91,7 +105,7 @@ async function set(key: string, next: string | null) {
           </li>
         </ul>
         <p v-if="game" class="mt-auto px-3 text-xs text-base-content/60">
-          {{ overriddenCount }} réglage{{ overriddenCount > 1 ? 's' : '' }} personnalisé{{ overriddenCount > 1 ? 's' : '' }} pour ce jeu. Les autres suivent les options globales.
+          {{ t('launcher.options.overridden', { count: overriddenCount }) }}
         </p>
       </aside>
 
@@ -99,45 +113,45 @@ async function set(key: string, next: string | null) {
         <header class="flex items-center gap-3 border-b border-base-content/5 px-6 py-4">
           <h2 class="font-display text-xl font-semibold">{{ categories.find(c => c.id === category)?.label }}</h2>
           <form method="dialog" class="ml-auto">
-            <button class="btn btn-ghost btn-sm btn-square" aria-label="Fermer" data-nav><X class="size-4" /></button>
+            <button class="btn btn-ghost btn-sm btn-square" :aria-label="t('launcher.close')" data-nav><X class="size-4" /></button>
           </form>
         </header>
 
         <div class="flex-1 overflow-y-auto px-6 py-2">
           <template v-if="category === 'video'">
-            <OptionRow label="Échelle de rendu" description="Multiplie la résolution interne du jeu." :scope="scope" :overridden="overridden('scale')" @reset="set('scale', null)">
+            <OptionRow :label="t('launcher.options.scale')" :description="t('launcher.options.scaleHelp')" :scope="scope" :overridden="overridden('scale')" @reset="set('scale', null)">
               <input
                 type="range" min="1" max="4" step="1" class="range range-primary range-sm w-40" data-nav
                 :value="value('scale') || '1'" @change="set('scale', ($event.target as HTMLInputElement).value)"
               />
               <span class="w-8 text-right text-sm tabular-nums">{{ value('scale') || '1' }}×</span>
             </OptionRow>
-            <OptionRow label="Anticrénelage (MSAA)" :scope="scope" :overridden="overridden('msaa')" @reset="set('msaa', null)">
+            <OptionRow :label="t('launcher.options.msaa')" :scope="scope" :overridden="overridden('msaa')" @reset="set('msaa', null)">
               <select class="select select-sm w-40" data-nav :value="value('msaa')" @change="set('msaa', ($event.target as HTMLSelectElement).value)">
-                <option value="1">Désactivé</option>
+                <option value="1">{{ t('launcher.options.off') }}</option>
                 <option value="2">2×</option>
                 <option value="4">4×</option>
               </select>
             </OptionRow>
-            <OptionRow label="Limite d’images par seconde" :scope="scope" :overridden="overridden('fpsLimit')" @reset="set('fpsLimit', null)">
-              <div class="join" role="radiogroup" aria-label="Limite d’images par seconde">
+            <OptionRow :label="t('launcher.options.fpsLimit')" :scope="scope" :overridden="overridden('fpsLimit')" @reset="set('fpsLimit', null)">
+              <div class="join" role="radiogroup" :aria-label="t('launcher.options.fpsLimit')">
                 <button
                   v-for="v in ['30', '60', '120', '0']" :key="v"
                   type="button" role="radio" data-nav class="join-item btn btn-sm"
                   :class="{ 'btn-primary': value('fpsLimit') === v }" :aria-checked="value('fpsLimit') === v"
                   @click="set('fpsLimit', v)"
-                >{{ v === '0' ? 'Illimité' : v }}</button>
+                >{{ v === '0' ? t('launcher.options.unlimited') : v }}</button>
               </div>
             </OptionRow>
-            <OptionRow label="Synchronisation verticale" description="Évite les déchirures d’image." :scope="scope" :overridden="overridden('vsync')" @reset="set('vsync', null)">
+            <OptionRow :label="t('launcher.options.vsync')" :description="t('launcher.options.vsyncHelp')" :scope="scope" :overridden="overridden('vsync')" @reset="set('vsync', null)">
               <input
                 type="checkbox" class="toggle toggle-primary" data-nav
                 :checked="value('vsync') === 'true'" @change="set('vsync', String(($event.target as HTMLInputElement).checked))"
               />
             </OptionRow>
-            <OptionRow label="Compteur d’images par seconde" description="Affiché par Any360 en haut à gauche de l’image : images par seconde, temps d’image, médiane et creux (10 % / 1 %), temps GPU." :scope="scope" :overridden="overridden('fpsOverlay')" @reset="set('fpsOverlay', null)">
+            <OptionRow :label="t('launcher.options.fpsOverlay')" :description="t('launcher.options.fpsOverlayHelp')" :scope="scope" :overridden="overridden('fpsOverlay')" @reset="set('fpsOverlay', null)">
               <input
-                type="checkbox" class="toggle toggle-primary" data-nav aria-label="Compteur d’images par seconde"
+                type="checkbox" class="toggle toggle-primary" data-nav :aria-label="t('launcher.options.fpsOverlay')"
                 :checked="value('fpsOverlay') === 'true'" @change="set('fpsOverlay', String(($event.target as HTMLInputElement).checked))"
               />
             </OptionRow>
@@ -148,23 +162,29 @@ async function set(key: string, next: string | null) {
           </template>
 
           <template v-else-if="category === 'launch' && game">
-            <OptionRow label="Arguments supplémentaires" description="Ajoutés à la fin de la ligne de commande du jeu.">
+            <OptionRow :label="t('launcher.options.extraArguments')" :description="t('launcher.options.extraArgumentsHelp')">
               <input
-                class="input input-sm w-72 font-mono" placeholder="--option=valeur" data-nav
+                class="input input-sm w-72 font-mono" :placeholder="t('launcher.options.argumentPlaceholder')" data-nav
                 :value="overrides.launchArguments ?? ''"
                 @change="set('launchArguments', ($event.target as HTMLInputElement).value || null)"
               />
             </OptionRow>
             <div class="flex flex-col gap-2 py-4">
-              <p class="font-medium">Ligne de commande</p>
+              <p class="font-medium">{{ t('launcher.options.commandLine') }}</p>
               <p class="text-xs text-base-content/60">
-                Ce que le launcher passe au jeu : les arguments de son manifeste, les options qu’il déclare comprendre, puis les vôtres.
+                {{ t('launcher.options.commandLineHelp') }}
               </p>
               <pre class="overflow-x-auto rounded-box bg-base-300 p-4 text-xs"><code>{{ commandLine.join('\n') || '—' }}</code></pre>
             </div>
           </template>
 
           <template v-else-if="category === 'interface'">
+            <OptionRow :label="t('launcher.options.language')" :description="t('launcher.options.languageHelp')">
+              <select class="select select-sm w-48" data-nav data-language :value="value('language')" @change="setLanguage(($event.target as HTMLSelectElement).value)">
+                <option value="">{{ t('launcher.options.languageSystem', { language: systemLanguageName }) }}</option>
+                <option v-for="l in LOCALES" :key="l.code" :value="l.code">{{ l.name }}</option>
+              </select>
+            </OptionRow>
             <component :is="row" v-for="(row, index) in interfaceRows" :key="index" />
           </template>
         </div>
@@ -172,9 +192,9 @@ async function set(key: string, next: string | null) {
       </div>
       <ButtonHints
         v-if="tv" data-hints
-        :hints="[{ button: '◀ ▶', label: 'Changer' }, { button: 'A', label: 'Choisir' }, { button: 'B', label: 'Retour' }]"
+        :hints="[{ button: '◀ ▶', label: t('launcher.hints.change') }, { button: 'A', label: t('launcher.hints.choose') }, { button: 'B', label: t('launcher.hints.back') }]"
       />
     </div>
-    <form method="dialog" class="modal-backdrop"><button aria-label="Fermer">Fermer</button></form>
+    <form method="dialog" class="modal-backdrop"><button :aria-label="t('launcher.close')">{{ t('launcher.close') }}</button></form>
   </dialog>
 </template>

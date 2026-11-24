@@ -1,0 +1,33 @@
+{
+  "unknownGame": "未知游戏：{id}",
+  "noDisc": "此游戏不使用光盘激活。",
+  "chooseDiscImage": "请选择光盘镜像。",
+  "quitFirst": "游戏正在运行：请先退出游戏。",
+  "activated": "{title} 已激活：{files} 个文件，{achievements} 个成就。",
+  "alreadyRunning": "游戏已在运行。",
+  "noExecutable": "没有适用于此系统的可执行文件。",
+  "activateFirst": "请先用光盘激活游戏。",
+  "launchFailed": "无法启动游戏：{error}",
+  "badRequestId": "无效请求：缺少 id。",
+  "badRequestKey": "无效请求：缺少键。",
+  "pickDiscTitle": "选择光盘镜像",
+  "pickDiscFilter": "Xbox 360 光盘镜像",
+  "openFolderFailed": "无法打开文件夹：{error}",
+  "allFiles": "所有文件",
+  "jobRunning": "此游戏已有操作正在进行。",
+  "cancelled": "已取消。",
+  "disc": {
+    "reading": "正在读取光盘",
+    "noXex": "根目录下没有 default.xex：这不是 Xbox 360 游戏光盘。",
+    "checking": "正在检查游戏版本",
+    "wrongVersion": "此光盘不是此移植版支持的游戏版本（default.xex 不同）。",
+    "noSpace": "磁盘空间不足：需要 {needed} GB，可用 {free} GB。",
+    "copying": "正在复制游戏文件",
+    "unsafePath": "光盘中存在不安全的路径：{path}",
+    "incomplete": "复制不完整：{path}",
+    "finishing": "正在完成",
+    "achievements": "正在读取游戏成就",
+    "notImage": "此文件不是 Xbox 360 光盘镜像。",
+    "missing": "此文件或文件夹不存在。"
+  }
+}

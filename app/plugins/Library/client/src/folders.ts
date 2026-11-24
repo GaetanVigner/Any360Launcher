@@ -1,4 +1,5 @@
 import { refresh } from '@any360/launcher'
+import { t } from './i18n'
 
 /** The Library module's API (/api/Library/folders): the folders the user added. */
 
@@ -30,7 +31,7 @@ async function post(url: string, path: string): Promise<FolderResult> {
     })
     return (await response.json()) as FolderResult
   } catch (e) {
-    return { ok: false, error: `Launcher injoignable : ${(e as Error).message}`, games: [] }
+    return { ok: false, error: t('library.unreachable', { error: (e as Error).message }), games: [] }
   }
 }
 

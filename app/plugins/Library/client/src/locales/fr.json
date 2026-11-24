@@ -1,0 +1,34 @@
+{
+  "tab": "Bibliothèque",
+  "unreachable": "Launcher injoignable : {error}",
+  "home": {
+    "emptyTitle": "Votre bibliothèque est vide",
+    "emptyText": "Ajoutez le dossier d’un jeu Any360 : le launcher lit son manifeste {file}.",
+    "browseStore": "Parcourir le magasin",
+    "addGame": "Ajouter un jeu",
+    "recent": "Récents",
+    "allGames": "Tous les jeux",
+    "noMatch": "Aucun jeu ne correspond à « {query} »."
+  },
+  "add": {
+    "title": "Ajouter un jeu",
+    "close": "Fermer",
+    "pathLabel": "Dossier du jeu",
+    "pathPlaceholder": "D:\\Jeux\\Crackdown",
+    "submit": "Ajouter",
+    "hint": "Le dossier d’un jeu Any360 (avec son {file}), un dossier qui en contient plusieurs, ou un manifeste.",
+    "foldersTitle": "Dossiers de la bibliothèque",
+    "missing": "Introuvable",
+    "noGames": "Aucun jeu",
+    "folderMissing": "Dossier introuvable",
+    "remove": "Retirer {path}",
+    "noFolders": "Aucun dossier ajouté pour l’instant.",
+    "addedOne": "{title} ajouté.",
+    "addedMany": {
+      "one": "{count} jeu ajouté.",
+      "other": "{count} jeux ajoutés."
+    },
+    "addFailed": "Ajout impossible.",
+    "removeFailed": "Suppression impossible."
+  }
+}

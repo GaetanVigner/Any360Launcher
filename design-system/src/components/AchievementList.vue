@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../i18n'
 import { computed } from 'vue'
 import { Lock, Trophy } from 'lucide-vue-next'
 import type { Achievement } from '../types'
@@ -36,10 +37,10 @@ const sorted = computed(() => {
       </div>
       <div class="list-col-grow">
         <p class="font-medium" :class="a.unlockedAt ? '' : 'text-base-content/70'">
-          {{ a.hidden && !a.unlockedAt ? 'Succès secret' : a.name }}
+          {{ a.hidden && !a.unlockedAt ? t('ui.achievements.secret') : a.name }}
         </p>
         <p class="text-xs text-base-content/60">
-          {{ a.hidden && !a.unlockedAt ? 'Continuez à jouer pour le découvrir.' : a.description }}
+          {{ a.hidden && !a.unlockedAt ? t('ui.achievements.secretHint') : a.description }}
         </p>
         <progress
           v-if="!a.unlockedAt && a.progress !== undefined"

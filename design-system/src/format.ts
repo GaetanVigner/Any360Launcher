@@ -1,12 +1,17 @@
-/** Display helpers shared by components (French UI strings for now). */
+import { locale } from './i18n'
 
+/** Display helpers shared by components, in the launcher's language (i18n.ts). */
+
+/** Playtime: minutes under an hour, then hours (one decimal under ten). */
 export function formatPlaytime(minutes: number): string {
+  const unit = (value: number, name: 'minute' | 'hour', digits: number) =>
+    new Intl.NumberFormat(locale.value, { style: 'unit', unit: name, unitDisplay: 'short', maximumFractionDigits: digits }).format(value)
   if (minutes < 60) {
-    return `${minutes} min`
+    return unit(minutes, 'minute', 0)
   }
 
   const hours = minutes / 60
-  return hours < 10 ? `${hours.toFixed(1).replace('.', ',')} h` : `${Math.round(hours)} h`
+  return hours < 10 ? unit(Math.round(hours * 10) / 10, 'hour', 1) : unit(Math.round(hours), 'hour', 0)
 }
 
 export function percent(part: number, total: number): number {

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { connectShell } from '@any360/launcher'
+import { locale } from '@any360/ui'
 import ScreenshotsSection from './ScreenshotsSection.vue'
 import register from './index'
 import { PREVIEW, step, type Screenshot, type ScreenshotList } from './screenshots'
@@ -126,5 +127,18 @@ describe('Screenshots module', () => {
     await wrapper.setProps({ game: { ...game, state: 'installed' as const, screenshots: 2 } })
     await flushPromises()
     expect(wrapper.findAll('li')).toHaveLength(2)
+  })
+
+  it('speaks English when the launcher does', async () => {
+    locale.value = 'en'
+    try {
+      backend(() => ({ items: [], folder: '/ud/screenshots' }))
+      const wrapper = mount(ScreenshotsSection, { props: { game } })
+      await flushPromises()
+      expect(wrapper.find('h2').text()).toBe('Screenshots')
+      expect(wrapper.text()).toContain('No screenshots yet: in game, F5 saves the current image.')
+    } finally {
+      locale.value = 'fr'
+    }
   })
 })

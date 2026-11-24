@@ -1,0 +1,25 @@
+{
+  "tab": "Magasin",
+  "title": "Magasin",
+  "intro": "Les jeux portés avec Any360. Téléchargez le portage, puis activez-le avec votre propre disque (.iso) : le jeu n’est pas fourni.",
+  "unreachable": "Magasin injoignable : {error}",
+  "empty": "Le catalogue est vide.",
+  "job": {
+    "done": "Terminé.",
+    "failed": "Échec.",
+    "impossible": "Impossible."
+  },
+  "actions": {
+    "cancel": "Annuler",
+    "download": "Télécharger",
+    "activate": "Activer avec le disque…",
+    "changeDisc": "Changer de disque",
+    "play": "Jouer"
+  },
+  "state": {
+    "available": "Disponible",
+    "needsBuild": "À télécharger",
+    "needsDisc": "Disque requis",
+    "installed": "Installé"
+  }
+}

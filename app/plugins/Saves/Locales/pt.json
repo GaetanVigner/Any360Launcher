@@ -1,0 +1,23 @@
+{
+  "noSaveFolder": "Este jogo não declara uma pasta de jogos salvos.",
+  "nothingNew": "Nada novo desde o último instantâneo.",
+  "snapshotMade": "Instantâneo criado.",
+  "badRequest": "Solicitação inválida.",
+  "quitToRestore": "Feche o jogo antes de restaurar um jogo salvo.",
+  "restored": "Jogo salvo restaurado. O estado anterior está nos instantâneos.",
+  "syncLater": "O jogo está em execução: a sincronização ocorrerá quando ele for fechado.",
+  "snapshotMissing": "Instantâneo não encontrado: {name}",
+  "sync": {
+    "disabled": "Sincronização desativada.",
+    "none": "Nenhum jogo salvo.",
+    "upToDate": "Atualizado.",
+    "uploaded": "Jogo salvo enviado.",
+    "downloaded": "Jogo salvo baixado ({date}).",
+    "conflict": "Conflito: os dois jogos salvos mudaram. O seu é mantido e enviado; o outro está nos instantâneos.",
+    "error": "Falha na sincronização: {error}"
+  },
+  "reason": {
+    "beforeDownload": "antes do download",
+    "conflict": "conflito: cópia sincronizada"
+  }
+}

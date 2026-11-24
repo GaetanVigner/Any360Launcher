@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { locale } from '@any360/ui'
 import AchievementsSection from './AchievementsSection.vue'
 import register from './index'
 import { toAchievements, type AchievementItem, type AchievementSummary } from './achievements'
@@ -102,5 +103,19 @@ describe('AchievementsSection', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('2 / 3')
     expect(wrapper.findAll('.list-row')).toHaveLength(1) // same game: the chosen tab stays
+  })
+
+  it('speaks English when the launcher does', async () => {
+    locale.value = 'en'
+    try {
+      backend(summary)
+      const wrapper = mount(AchievementsSection, { props: { game } })
+      await flushPromises()
+      expect(wrapper.find('h2').text()).toBe('Achievements')
+      expect(wrapper.findAll('[role="tab"]').map(t => t.text())).toEqual(['All', 'Unlocked', 'Locked'])
+      expect(toAchievements(summary.items)[0]!.unlockedAt).toBe('yesterday')
+    } finally {
+      locale.value = 'fr'
+    }
   })
 })

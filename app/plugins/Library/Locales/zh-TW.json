@@ -1,0 +1,7 @@
+{
+  "badPath": "路徑無效。",
+  "noFolder": "此資料夾不存在。",
+  "noGame": "找不到 Any360 遊戲：遊戲資料夾中需要有 {file} 檔案。",
+  "already": "此資料夾已在收藏庫中。",
+  "notInLibrary": "此資料夾不在收藏庫中。"
+}

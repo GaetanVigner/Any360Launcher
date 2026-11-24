@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { games, sections, status } from '@any360/launcher'
+import { locale } from '@any360/ui'
 import LibraryHome from './LibraryHome.vue'
 import register from './index'
 
@@ -76,5 +77,19 @@ describe('LibraryHome', () => {
     await wrapper.get('main .grid button[data-nav]').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.fullPath).toBe('/game/b')
+  })
+})
+
+describe('Library in English', () => {
+  it('shows its text and its tab in the current language', async () => {
+    locale.value = 'en'
+    try {
+      register({ overrideComponent: vi.fn() } as any)
+      expect(sections.find(s => s.id === 'library')!.label).toBe('Library')
+      const { wrapper } = await home()
+      expect(wrapper.text()).toContain('Your library is empty')
+    } finally {
+      locale.value = 'fr'
+    }
   })
 })

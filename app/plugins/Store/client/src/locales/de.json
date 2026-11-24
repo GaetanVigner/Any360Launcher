@@ -1,0 +1,25 @@
+{
+  "tab": "Store",
+  "title": "Store",
+  "intro": "Mit Any360 portierte Spiele. Lade die Portierung herunter und aktiviere sie dann mit deiner eigenen Disc (.iso): Das Spiel ist nicht enthalten.",
+  "unreachable": "Store nicht erreichbar: {error}",
+  "empty": "Der Katalog ist leer.",
+  "job": {
+    "done": "Fertig.",
+    "failed": "Fehlgeschlagen.",
+    "impossible": "Nicht möglich."
+  },
+  "actions": {
+    "cancel": "Abbrechen",
+    "download": "Herunterladen",
+    "activate": "Mit Disc aktivieren…",
+    "changeDisc": "Disc wechseln",
+    "play": "Spielen"
+  },
+  "state": {
+    "available": "Verfügbar",
+    "needsBuild": "Zum Herunterladen",
+    "needsDisc": "Disc erforderlich",
+    "installed": "Installiert"
+  }
+}

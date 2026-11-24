@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../i18n'
 import { watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import { GameCapsule, type Game } from '@any360/ui'
@@ -24,7 +25,7 @@ watchEffect(() => {
     <div v-if="status.error" role="alert" class="alert alert-error alert-soft">{{ status.error }}</div>
     <div v-else-if="!status.loading && games.length === 0" class="hero mt-16">
       <div class="hero-content text-center">
-        <p class="text-base-content/70">Aucun jeu n’est fourni avec ce launcher.</p>
+        <p class="text-base-content/70">{{ t('launcher.noBundledGame') }}</p>
       </div>
     </div>
     <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-6">

@@ -1,0 +1,17 @@
+{
+  "unknownGame": "目錄中沒有此遊戲。",
+  "catalog": {
+    "invalid": "目錄無效：{errors}",
+    "unreachable": "無法連線至目錄：{error}",
+    "cached": "{problem}（顯示的是最後已知的版本）"
+  },
+  "install": {
+    "noBuild": "{title} 沒有適用於此系統的版本。",
+    "finding": "正在尋找最新版本",
+    "noAsset": "最新版本（{version}）中沒有「{pattern}」檔案。",
+    "downloading": "正在下載 {file}",
+    "extracting": "正在解壓縮",
+    "done": "{title} {version} 已下載。",
+    "noRelease": "{repo} 尚未發布任何版本。"
+  }
+}

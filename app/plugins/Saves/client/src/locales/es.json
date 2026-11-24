@@ -1,0 +1,33 @@
+{
+  "unreachable": "No se puede conectar con el launcher: {error}",
+  "size": {
+    "bytes": "{value} B",
+    "kb": "{value} KB",
+    "mb": "{value} MB",
+    "gb": "{value} GB"
+  },
+  "badge": {
+    "synced": "Sincronizada",
+    "conflict": "Conflicto resuelto",
+    "error": "Error",
+    "never": "Nunca sincronizada"
+  },
+  "section": {
+    "title": "Partidas guardadas",
+    "snapshot": "Instantánea",
+    "sync": "Sincronizar",
+    "enableSync": "Activar sincronización",
+    "gameFolder": "Carpeta del juego",
+    "syncedWith": "Sincronizada con",
+    "noSyncFolder": "Ninguna carpeta (solo local)",
+    "snapshots": "Instantáneas ({count})",
+    "restore": "Restaurar",
+    "restoreLabel": "Restaurar la instantánea {name}",
+    "noSnapshots": "No hay instantáneas: el launcher crea una antes y después de cada sesión."
+  },
+  "options": {
+    "label": "Sincronización de partidas guardadas",
+    "description": "Una carpeta compartida entre tus dispositivos (Steam Cloud, OneDrive, Syncthing…). Vacía: las partidas guardadas solo se quedan en local.",
+    "placeholder": "Ninguna (solo local)"
+  }
+}

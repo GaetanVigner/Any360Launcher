@@ -1,0 +1,34 @@
+{
+  "tab": "Biblioteca",
+  "unreachable": "No se puede conectar con el launcher: {error}",
+  "home": {
+    "emptyTitle": "Tu biblioteca está vacía",
+    "emptyText": "Añade la carpeta de un juego de Any360: el launcher lee su manifiesto {file}.",
+    "browseStore": "Explorar la tienda",
+    "addGame": "Añadir un juego",
+    "recent": "Recientes",
+    "allGames": "Todos los juegos",
+    "noMatch": "Ningún juego coincide con «{query}»."
+  },
+  "add": {
+    "title": "Añadir un juego",
+    "close": "Cerrar",
+    "pathLabel": "Carpeta del juego",
+    "pathPlaceholder": "D:\\Juegos\\Crackdown",
+    "submit": "Añadir",
+    "hint": "La carpeta de un juego de Any360 (con su {file}), una carpeta que contenga varios o un manifiesto.",
+    "foldersTitle": "Carpetas de la biblioteca",
+    "missing": "No encontrada",
+    "noGames": "No hay juegos",
+    "folderMissing": "Carpeta no encontrada",
+    "remove": "Quitar {path}",
+    "noFolders": "Aún no has añadido ninguna carpeta.",
+    "addedOne": "{title} añadido.",
+    "addedMany": {
+      "one": "{count} juego añadido.",
+      "other": "{count} juegos añadidos."
+    },
+    "addFailed": "No se pudo añadir la carpeta.",
+    "removeFailed": "No se pudo quitar la carpeta."
+  }
+}

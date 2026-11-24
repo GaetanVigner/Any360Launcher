@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../i18n'
 import type { KeyBinding } from '../types'
 import ButtonGlyph from './ButtonGlyph.vue'
 
@@ -14,7 +15,7 @@ defineEmits<{ rebind: [action: string, device: 'gamepad' | 'keyboard'] }>()
   <div class="overflow-x-auto rounded-box border border-base-content/5">
     <table class="table table-zebra">
       <thead>
-        <tr><th>Action</th><th>Manette</th><th>Clavier</th></tr>
+        <tr><th>{{ t('ui.bindings.action') }}</th><th>{{ t('ui.bindings.gamepad') }}</th><th>{{ t('ui.bindings.keyboard') }}</th></tr>
       </thead>
       <tbody>
         <tr v-for="binding in bindings" :key="binding.action">

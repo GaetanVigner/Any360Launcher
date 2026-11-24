@@ -1,0 +1,53 @@
+{
+  "achievements": {
+    "secret": "Secret achievement",
+    "secretHint": "Keep playing to discover it."
+  },
+  "navbar": {
+    "sections": "Sections",
+    "options": "Settings"
+  },
+  "game": {
+    "update": "Update",
+    "updateAction": "Update",
+    "notInstalled": "Not installed",
+    "favorite": "Favorite",
+    "neverPlayed": "Never played",
+    "activateDisc": "Activate with the disc…",
+    "running": "Running",
+    "play": "Play",
+    "lastSession": "Last session: {when}",
+    "achievements": "Achievements",
+    "achievementsPercent": "{percent}% of achievements",
+    "settings": "Game settings",
+    "info": "Information"
+  },
+  "bindings": {
+    "action": "Action",
+    "gamepad": "Controller",
+    "keyboard": "Keyboard"
+  },
+  "library": {
+    "allGames": "All games",
+    "searchPlaceholder": "Search by name",
+    "search": "Search for a game",
+    "noMatch": "No game matches “{query}”.",
+    "empty": "No games yet."
+  },
+  "options": {
+    "custom": "Custom",
+    "backToGlobal": "Back to the global setting",
+    "global": "Global"
+  },
+  "saves": {
+    "storage": "Save storage",
+    "unavailable": "Not available here",
+    "synced": "Synced {when}"
+  },
+  "updates": {
+    "installed": "Installed"
+  },
+  "time": {
+    "justNow": "just now"
+  }
+}

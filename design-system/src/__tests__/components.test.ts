@@ -40,7 +40,7 @@ describe('GameCapsule', () => {
   it('shows playtime only when a module provides it', () => {
     expect(mount(GameCapsule, { props: { game: game() } }).findAll('p')).toHaveLength(1)
     expect(mount(GameCapsule, { props: { game: game({ playtimeMinutes: 0 }) } }).text()).toContain('Jamais lancé')
-    expect(mount(GameCapsule, { props: { game: game({ playtimeMinutes: 90 }) } }).text()).toContain('1,5 h')
+    expect(mount(GameCapsule, { props: { game: game({ playtimeMinutes: 90 }) } }).text().replace(/\s/g, ' ')).toContain('1,5 h')
   })
 
   it.each([

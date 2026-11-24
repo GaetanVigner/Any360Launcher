@@ -1,0 +1,49 @@
+{
+  "started": "{title} 已启动。",
+  "launchFailed": "无法启动游戏。",
+  "activated": "游戏已激活。",
+  "activationStopped": "激活已中止。",
+  "cancel": "取消",
+  "close": "关闭",
+  "noBundledGame": "此启动器未附带任何游戏。",
+  "game": {
+    "missingExecutable": "{title} 未安装在此处：找不到其可执行文件",
+    "noBuild": "{title} 没有适用于此系统的版本。",
+    "needsDisc": "此移植版需要您的 {title} 光盘中的文件。请选择光盘镜像（.iso）：校验后会将其复制到游戏旁边，只需一次。",
+    "notFound": "未找到游戏。"
+  },
+  "options": {
+    "title": "设置",
+    "gameTitle": "游戏设置",
+    "video": "视频",
+    "controls": "控制",
+    "launch": "启动",
+    "interface": "界面",
+    "overridden": {
+      "other": "此游戏有 {count} 项自定义设置，其余设置遵循全局设置。"
+    },
+    "scale": "渲染比例",
+    "scaleHelp": "按倍数提高游戏的内部分辨率。",
+    "msaa": "抗锯齿（MSAA）",
+    "off": "关",
+    "fpsLimit": "帧率上限",
+    "unlimited": "无限制",
+    "vsync": "垂直同步",
+    "vsyncHelp": "防止画面撕裂。",
+    "fpsOverlay": "帧率计数器",
+    "fpsOverlayHelp": "由 Any360 显示在画面左上角：每秒帧数、帧时间、中位数与低帧（10% / 1%）、GPU 时间。",
+    "extraArguments": "额外参数",
+    "extraArgumentsHelp": "追加到游戏命令行的末尾。",
+    "argumentPlaceholder": "--option=值",
+    "commandLine": "命令行",
+    "commandLineHelp": "启动器传给游戏的内容：游戏清单中的参数、游戏声明支持的选项，然后是您的参数。",
+    "language": "语言",
+    "languageHelp": "启动器的语言。未选择时使用系统语言；系统语言不可用时使用英语。",
+    "languageSystem": "系统（{language}）"
+  },
+  "hints": {
+    "change": "更改",
+    "choose": "选择",
+    "back": "返回"
+  }
+}

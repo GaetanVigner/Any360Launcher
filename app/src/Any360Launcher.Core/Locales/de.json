@@ -1,0 +1,33 @@
+{
+  "unknownGame": "Unbekanntes Spiel: {id}",
+  "noDisc": "Dieses Spiel wird nicht mit einer Disc aktiviert.",
+  "chooseDiscImage": "Wähle das Disc-Abbild.",
+  "quitFirst": "Das Spiel läuft: Beende es zuerst.",
+  "activated": "{title} aktiviert: {files} Dateien, {achievements} Erfolge.",
+  "alreadyRunning": "Das Spiel läuft bereits.",
+  "noExecutable": "Keine ausführbare Datei für dieses System.",
+  "activateFirst": "Aktiviere das Spiel zuerst mit seiner Disc.",
+  "launchFailed": "Das Spiel konnte nicht gestartet werden: {error}",
+  "badRequestId": "Ungültige Anfrage: ID fehlt.",
+  "badRequestKey": "Ungültige Anfrage: Schlüssel fehlt.",
+  "pickDiscTitle": "Disc-Abbild auswählen",
+  "pickDiscFilter": "Disc-Abbild (Xbox 360)",
+  "openFolderFailed": "Der Ordner konnte nicht geöffnet werden: {error}",
+  "allFiles": "Alle Dateien",
+  "jobRunning": "Für dieses Spiel läuft bereits ein Vorgang.",
+  "cancelled": "Abgebrochen.",
+  "disc": {
+    "reading": "Disc wird gelesen",
+    "noXex": "Keine default.xex im Stammverzeichnis: Dies ist keine Spiel-Disc für Xbox 360.",
+    "checking": "Spielversion wird geprüft",
+    "wrongVersion": "Diese Disc enthält nicht die Spielversion, die diese Portierung unterstützt (andere default.xex).",
+    "noSpace": "Nicht genug Speicherplatz: {needed} GB benötigt, {free} GB frei.",
+    "copying": "Spieldateien werden kopiert",
+    "unsafePath": "Unsicherer Pfad auf der Disc: {path}",
+    "incomplete": "Unvollständige Kopie: {path}",
+    "finishing": "Wird abgeschlossen",
+    "achievements": "Erfolge des Spiels werden gelesen",
+    "notImage": "Diese Datei ist kein Disc-Abbild für Xbox 360.",
+    "missing": "Diese Datei oder dieser Ordner existiert nicht."
+  }
+}

@@ -61,16 +61,16 @@ public sealed class Installer(HttpMessageHandler? handler = null)
     {
         var paths = InstallPaths.For(title.Id);
         var pattern = title.Assets.FirstOrDefault(a => a.Os == Catalog.CurrentOs)?.Name
-            ?? throw new InvalidOperationException($"{title.Title} n'a pas de build pour ce système.");
+            ?? throw new InvalidOperationException(StoreText.T.Format("install.noBuild", ("title", title.Title)));
 
-        progress.Restart("Recherche de la dernière version", 0);
+        progress.Restart(StoreText.T["install.finding"], 0);
         var release = await LatestReleaseAsync(title.Repo, cancel);
         var asset = release.Assets.FirstOrDefault(a => Catalog.AssetMatches(pattern, a.Name))
-            ?? throw new InvalidOperationException($"La dernière version ({release.TagName}) ne contient pas de fichier « {pattern} ».");
+            ?? throw new InvalidOperationException(StoreText.T.Format("install.noAsset", ("version", release.TagName), ("pattern", pattern)));
 
         Directory.CreateDirectory(paths.Bundle);
         var zip = Path.Combine(paths.Bundle, "build.zip.download");
-        progress.Restart($"Téléchargement de {asset.Name}", asset.Size);
+        progress.Restart(StoreText.T.Format("install.downloading", ("file", asset.Name)), asset.Size);
         using var download = new HttpRequestMessage(HttpMethod.Get, asset.Url);
         download.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/octet-stream"));
         using (var response = await _http.SendAsync(download, HttpCompletionOption.ResponseHeadersRead, cancel))
@@ -87,7 +87,7 @@ public sealed class Installer(HttpMessageHandler? handler = null)
             }
         }
 
-        progress.Restart("Décompression", 0);
+        progress.Restart(StoreText.T["install.extracting"], 0);
         var staging = paths.Build + ".new";
         DiscInstaller.DeleteDirectory(staging);
         try
@@ -111,7 +111,7 @@ public sealed class Installer(HttpMessageHandler? handler = null)
         }
 
         WriteManifestIfReady(title);
-        return $"{title.Title} {release.TagName} téléchargé.";
+        return StoreText.T.Format("install.done", ("title", title.Title), ("version", release.TagName));
     }
 
     public async Task<GitHubRelease> LatestReleaseAsync(string repo, CancellationToken cancel)
@@ -119,7 +119,7 @@ public sealed class Installer(HttpMessageHandler? handler = null)
         using var response = await _http.GetAsync($"https://api.github.com/repos/{repo}/releases/latest", cancel);
         if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
         {
-            throw new InvalidOperationException($"{repo} n'a publié aucune version.");
+            throw new InvalidOperationException(StoreText.T.Format("install.noRelease", ("repo", repo)));
         }
 
         response.EnsureSuccessStatusCode();
@@ -139,7 +139,7 @@ public sealed class Installer(HttpMessageHandler? handler = null)
         Directory.CreateDirectory(paths.Bundle);
         var done = await DiscInstaller.ActivateAsync(title.Disc, source, paths.Game, paths.Bundle, progress, cancel);
         WriteManifestIfReady(title);
-        return $"{DiscInstaller.Name(done.Title, title.Title)} activé : {done.Files} fichiers, {done.Achievements} succès.";
+        return CoreText.T.Format("activated", ("title", DiscInstaller.Name(done.Title, title.Title)), ("files", done.Files), ("achievements", done.Achievements));
     }
 
     // ---- 3. the manifest ------------------------------------------------------------

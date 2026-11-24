@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { connectShell, sections } from '@any360/launcher'
+import { locale } from '@any360/ui'
 import StoreView from './StoreView.vue'
 import register from './index'
 import { jobPercent, jobText, type Job, type StoreTitle } from './store'
@@ -39,6 +40,9 @@ async function screen() {
   return { wrapper, router }
 }
 
+/** Intl puts (narrow) no-break spaces before units; the expectations use plain ones. */
+const plain = (text: string) => text.replace(/[  ]/g, ' ')
+
 const button = (wrapper: any, text: string) => wrapper.findAll('button').find((b: any) => b.text().includes(text))
 
 beforeEach(() => {
@@ -62,9 +66,9 @@ describe('Store module', () => {
 describe('job text', () => {
   it('shows the phase and the bytes, or just the phase', () => {
     const job: Job = { titleId: 'a', kind: 'activate', phase: 'Copie', done: 2 ** 30, total: 6 * 2 ** 30, status: 'running' }
-    expect(jobText(job)).toBe('Copie — 1,0 Go / 6,0 Go')
+    expect(plain(jobText(job))).toBe('Copie — 1,0 Go / 6,0 Go')
     expect(jobPercent(job)).toBe(17)
-    expect(jobText({ ...job, total: 50 * 2 ** 20, done: 10 * 2 ** 20 })).toBe('Copie — 10 Mo / 50 Mo')
+    expect(plain(jobText({ ...job, total: 50 * 2 ** 20, done: 10 * 2 ** 20 }))).toBe('Copie — 10 Mo / 50 Mo')
     expect(jobText({ ...job, total: 0 })).toBe('Copie')
     expect(jobPercent({ ...job, total: 0 })).toBeUndefined()
   })
@@ -128,7 +132,7 @@ describe('StoreView', () => {
     const posted = backend([title({ state: 'needs-disc', job: job() })], { jobs: () => [job()] })
     const { wrapper } = await screen()
 
-    expect(wrapper.text()).toContain('Copie des fichiers du jeu — 3,0 Go / 6,0 Go')
+    expect(plain(wrapper.text())).toContain('Copie des fichiers du jeu — 3,0 Go / 6,0 Go')
     expect(wrapper.find('progress').attributes('value')).toBe('50')
     await wrapper.get('button[aria-label="Annuler"]').trigger('click')
     expect(posted).toContainEqual({ url: '/api/Store/cancel', body: { id: 'crackdown' } })
@@ -153,5 +157,21 @@ describe('StoreView', () => {
     await button(wrapper, 'Jouer').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.fullPath).toBe('/game/crackdown')
+  })
+})
+
+describe('Store in English', () => {
+  it('shows its text in the current language', async () => {
+    locale.value = 'en'
+    try {
+      backend([title({ state: 'needs-disc' })])
+      const { wrapper } = await screen()
+      expect(wrapper.text()).toContain('Activate with disc')
+      expect(wrapper.text()).toContain('Disc required')
+      register({ addRoute: vi.fn() } as any)
+      expect(sections.find(s => s.id === 'store')!.label).toBe('Store')
+    } finally {
+      locale.value = 'fr'
+    }
   })
 })

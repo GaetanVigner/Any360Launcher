@@ -1,0 +1,53 @@
+{
+  "achievements": {
+    "secret": "Geheimer Erfolg",
+    "secretHint": "Spiel weiter, um ihn zu entdecken."
+  },
+  "navbar": {
+    "sections": "Bereiche",
+    "options": "Einstellungen"
+  },
+  "game": {
+    "update": "Update",
+    "updateAction": "Aktualisieren",
+    "notInstalled": "Nicht installiert",
+    "favorite": "Favorit",
+    "neverPlayed": "Nie gespielt",
+    "activateDisc": "Mit der Disc aktivieren…",
+    "running": "Läuft",
+    "play": "Spielen",
+    "lastSession": "Letzte Sitzung: {when}",
+    "achievements": "Erfolge",
+    "achievementsPercent": "{percent} % der Erfolge",
+    "settings": "Spieleinstellungen",
+    "info": "Informationen"
+  },
+  "bindings": {
+    "action": "Aktion",
+    "gamepad": "Controller",
+    "keyboard": "Tastatur"
+  },
+  "library": {
+    "allGames": "Alle Spiele",
+    "searchPlaceholder": "Nach Name suchen",
+    "search": "Spiel suchen",
+    "noMatch": "Kein Spiel passt zu „{query}“.",
+    "empty": "Noch keine Spiele."
+  },
+  "options": {
+    "custom": "Benutzerdefiniert",
+    "backToGlobal": "Zur globalen Einstellung zurück",
+    "global": "Global"
+  },
+  "saves": {
+    "storage": "Spielstand-Speicher",
+    "unavailable": "Hier nicht verfügbar",
+    "synced": "Synchronisiert: {when}"
+  },
+  "updates": {
+    "installed": "Installiert"
+  },
+  "time": {
+    "justNow": "gerade eben"
+  }
+}

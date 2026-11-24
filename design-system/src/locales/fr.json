@@ -1,0 +1,53 @@
+{
+  "achievements": {
+    "secret": "Succès secret",
+    "secretHint": "Continuez à jouer pour le découvrir."
+  },
+  "navbar": {
+    "sections": "Sections",
+    "options": "Options"
+  },
+  "game": {
+    "update": "Mise à jour",
+    "updateAction": "Mettre à jour",
+    "notInstalled": "Non installé",
+    "favorite": "Favori",
+    "neverPlayed": "Jamais lancé",
+    "activateDisc": "Activer avec le disque…",
+    "running": "En cours",
+    "play": "Jouer",
+    "lastSession": "Dernière session : {when}",
+    "achievements": "Succès",
+    "achievementsPercent": "{percent} % des succès",
+    "settings": "Réglages du jeu",
+    "info": "Informations"
+  },
+  "bindings": {
+    "action": "Action",
+    "gamepad": "Manette",
+    "keyboard": "Clavier"
+  },
+  "library": {
+    "allGames": "Tous les jeux",
+    "searchPlaceholder": "Rechercher par nom",
+    "search": "Rechercher un jeu",
+    "noMatch": "Aucun jeu ne correspond à « {query} ».",
+    "empty": "Aucun jeu pour l’instant."
+  },
+  "options": {
+    "custom": "Personnalisé",
+    "backToGlobal": "Revenir au réglage global",
+    "global": "Global"
+  },
+  "saves": {
+    "storage": "Stockage des sauvegardes",
+    "unavailable": "Indisponible ici",
+    "synced": "Synchronisé {when}"
+  },
+  "updates": {
+    "installed": "Installée"
+  },
+  "time": {
+    "justNow": "à l’instant"
+  }
+}

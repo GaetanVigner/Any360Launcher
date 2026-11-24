@@ -1,0 +1,23 @@
+{
+  "noSaveFolder": "此遊戲未宣告存檔資料夾。",
+  "nothingNew": "自上次快照以來沒有新內容。",
+  "snapshotMade": "已建立快照。",
+  "badRequest": "無效的要求。",
+  "quitToRestore": "請先結束遊戲再還原存檔。",
+  "restored": "存檔已還原。先前的狀態保留在快照中。",
+  "syncLater": "遊戲正在執行：將於遊戲關閉時同步。",
+  "snapshotMissing": "找不到快照：{name}",
+  "sync": {
+    "disabled": "同步已關閉。",
+    "none": "沒有存檔。",
+    "upToDate": "已是最新狀態。",
+    "uploaded": "存檔已上傳。",
+    "downloaded": "存檔已下載（{date}）。",
+    "conflict": "衝突：兩邊的存檔都有變更。已保留並上傳您的存檔，另一份則保留在快照中。",
+    "error": "同步失敗：{error}"
+  },
+  "reason": {
+    "beforeDownload": "下載前",
+    "conflict": "衝突：已同步的副本"
+  }
+}

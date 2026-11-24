@@ -41,16 +41,16 @@ public static class DiscInstaller
 
     public static DiscActivation Activate(DiscSpec spec, string source, string gameFolder, string metadataFolder, JobProgress progress, CancellationToken cancel)
     {
-        progress.Restart("Lecture du disque", 0);
+        progress.Restart(CoreText.T["disc.reading"], 0);
         using var disc = new DiscSource(source.Trim().Trim('"'));
 
         var xex = disc.Files.FirstOrDefault(f => string.Equals(f.Path, "default.xex", StringComparison.OrdinalIgnoreCase));
         if (xex.Path is null)
         {
-            throw new InvalidOperationException("Pas de default.xex à la racine : ce n'est pas un disque de jeu Xbox 360.");
+            throw new InvalidOperationException(CoreText.T["disc.noXex"]);
         }
 
-        progress.Restart("Vérification de la version du jeu", xex.Size);
+        progress.Restart(CoreText.T["disc.checking"], xex.Size);
         string sha;
         using (var hasher = new HashingStream())
         {
@@ -60,7 +60,7 @@ public static class DiscInstaller
 
         if (xex.Size != spec.XexSize || !string.Equals(sha, spec.XexSha256, StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException("Ce disque n'est pas la version du jeu que ce portage prend en charge (default.xex différent).");
+            throw new InvalidOperationException(CoreText.T["disc.wrongVersion"]);
         }
 
         var excluded = spec.Excluded ?? DiscSpec.DefaultExcluded;
@@ -71,21 +71,21 @@ public static class DiscInstaller
         var free = new DriveInfo(Path.GetPathRoot(parent)!).AvailableFreeSpace;
         if (free < total + SpaceMargin)
         {
-            throw new InvalidOperationException($"Espace disque insuffisant : {total / (double)(1 << 30):0.0} Go nécessaires, {free / (double)(1 << 30):0.0} Go libres.");
+            throw new InvalidOperationException(CoreText.T.Format("disc.noSpace", ("needed", Math.Round(total / (double)(1 << 30), 1)), ("free", Math.Round(free / (double)(1 << 30), 1))));
         }
 
         var staging = Path.GetFullPath(gameFolder) + ".new";
         DeleteDirectory(staging);
         try
         {
-            progress.Restart("Copie des fichiers du jeu", total);
+            progress.Restart(CoreText.T["disc.copying"], total);
             foreach (var (relative, size) in files)
             {
                 cancel.ThrowIfCancellationRequested();
                 var target = Path.GetFullPath(Path.Combine(staging, relative));
                 if (!target.StartsWith(staging + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new InvalidOperationException($"Chemin dangereux dans le disque : {relative}");
+                    throw new InvalidOperationException(CoreText.T.Format("disc.unsafePath", ("path", relative)));
                 }
 
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
@@ -96,11 +96,11 @@ public static class DiscInstaller
 
                 if (new FileInfo(target).Length != size)
                 {
-                    throw new InvalidOperationException($"Copie incomplète : {relative}");
+                    throw new InvalidOperationException(CoreText.T.Format("disc.incomplete", ("path", relative)));
                 }
             }
 
-            progress.Restart("Finalisation", 0);
+            progress.Restart(CoreText.T["disc.finishing"], 0);
             Swap(staging, Path.GetFullPath(gameFolder));
         }
         finally
@@ -108,7 +108,7 @@ public static class DiscInstaller
             DeleteDirectory(staging);
         }
 
-        progress.Restart("Lecture des succès du jeu", 0);
+        progress.Restart(CoreText.T["disc.achievements"], 0);
         var (title, achievements) = SpaExtractor.Extract(Path.Combine(gameFolder, "default.xex"), metadataFolder);
         return new DiscActivation(files.Count, title, achievements);
     }
@@ -175,14 +175,14 @@ public static class DiscInstaller
                 }
                 catch (XdvdfsException e) when (e.Status == XdvdfsStatus.NotAnImage)
                 {
-                    throw new InvalidOperationException("Ce fichier n'est pas une image de disque Xbox 360.");
+                    throw new InvalidOperationException(CoreText.T["disc.notImage"]);
                 }
 
                 Files = [.. _image.Files.Select(f => (f.Path, f.Size))];
             }
             else
             {
-                throw new InvalidOperationException("Ce fichier ou dossier n'existe pas.");
+                throw new InvalidOperationException(CoreText.T["disc.missing"]);
             }
         }
 

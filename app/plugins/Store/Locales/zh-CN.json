@@ -1,0 +1,17 @@
+{
+  "unknownGame": "目录中没有此游戏。",
+  "catalog": {
+    "invalid": "目录无效：{errors}",
+    "unreachable": "无法连接目录：{error}",
+    "cached": "{problem}（显示的是最后已知的版本）"
+  },
+  "install": {
+    "noBuild": "{title} 没有适用于此系统的版本。",
+    "finding": "正在查找最新版本",
+    "noAsset": "最新版本（{version}）中没有“{pattern}”文件。",
+    "downloading": "正在下载 {file}",
+    "extracting": "正在解压",
+    "done": "{title} {version} 已下载。",
+    "noRelease": "{repo} 尚未发布任何版本。"
+  }
+}

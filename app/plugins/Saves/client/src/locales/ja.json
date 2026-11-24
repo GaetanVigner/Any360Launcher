@@ -1,0 +1,33 @@
+{
+  "unreachable": "ランチャーに接続できません：{error}",
+  "size": {
+    "bytes": "{value} B",
+    "kb": "{value} KB",
+    "mb": "{value} MB",
+    "gb": "{value} GB"
+  },
+  "badge": {
+    "synced": "同期済み",
+    "conflict": "競合を解決済み",
+    "error": "エラー",
+    "never": "未同期"
+  },
+  "section": {
+    "title": "セーブデータ",
+    "snapshot": "スナップショット",
+    "sync": "同期",
+    "enableSync": "同期をオンにする",
+    "gameFolder": "ゲームフォルダー",
+    "syncedWith": "同期先",
+    "noSyncFolder": "フォルダーなし（ローカルのみ）",
+    "snapshots": "スナップショット（{count}）",
+    "restore": "復元",
+    "restoreLabel": "スナップショット {name} を復元",
+    "noSnapshots": "スナップショットはありません。ランチャーは各セッションの前後に作成します。"
+  },
+  "options": {
+    "label": "セーブデータの同期",
+    "description": "デバイス間で共有するフォルダー（Steam Cloud、OneDrive、Syncthing など）。空欄の場合、セーブデータはローカルにのみ保存されます。",
+    "placeholder": "なし（ローカルのみ）"
+  }
+}

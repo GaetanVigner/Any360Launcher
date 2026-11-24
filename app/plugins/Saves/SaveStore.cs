@@ -14,7 +14,7 @@ public sealed record CloudIndex(int Version, List<CloudEntry> Games)
 
 public sealed record SyncResult(string Status, string Message)
 {
-    public static SyncResult Disabled { get; } = new("disabled", "Synchronisation désactivée.");
+    public static SyncResult Disabled { get; } = new("disabled", SavesText.T["sync.disabled"]);
 }
 
 /// <summary>
@@ -84,7 +84,7 @@ public sealed class SaveStore(string dataRoot)
             var file = Path.Combine(SnapshotFolder(id), Path.GetFileName(name));
             if (!File.Exists(file) || !Snapshots(id).Any(s => s.Name == name))
             {
-                throw new FileNotFoundException($"Instantané introuvable : {name}");
+                throw new FileNotFoundException(SavesText.T.Format("snapshotMissing", ("name", name)));
             }
 
             Snapshot(id, saveFolder, "avant restauration");
@@ -157,39 +157,39 @@ public sealed class SaveStore(string dataRoot)
 
                 if (local is null && remote is null)
                 {
-                    result = new SyncResult("unchanged", "Aucune sauvegarde.");
+                    result = new SyncResult("unchanged", SavesText.T["sync.none"]);
                 }
                 else if (local == remote?.Hash)
                 {
                     baseHash = local;
-                    result = new SyncResult("unchanged", "À jour.");
+                    result = new SyncResult("unchanged", SavesText.T["sync.upToDate"]);
                 }
                 else if (remote is null || (remote.Hash == baseHash && local is not null))
                 {
                     Upload(id, title, saveFolder, local!, syncFolder, zipPath);
                     baseHash = local;
-                    result = new SyncResult("uploaded", "Sauvegarde envoyée.");
+                    result = new SyncResult("uploaded", SavesText.T["sync.uploaded"]);
                 }
                 else if (local is null || local == baseHash)
                 {
-                    Snapshot(id, saveFolder, "avant téléchargement");
+                    Snapshot(id, saveFolder, SavesText.T["reason.beforeDownload"]);
                     SaveArchive.Unpack(File.ReadAllBytes(zipPath), saveFolder);
                     baseHash = remote.Hash;
-                    result = new SyncResult("downloaded", $"Sauvegarde récupérée ({remote.Modified}).");
+                    result = new SyncResult("downloaded", SavesText.T.Format("sync.downloaded", ("date", remote.Modified)));
                 }
                 else
                 {
                     // Both sides changed since the last sync: keep both.
                     var list = Snapshots(id);
-                    Add(id, File.ReadAllBytes(zipPath), remote.Hash, "conflit : copie synchronisée", list);
+                    Add(id, File.ReadAllBytes(zipPath), remote.Hash, SavesText.T["reason.conflict"], list);
                     Upload(id, title, saveFolder, local, syncFolder, zipPath);
                     baseHash = local;
-                    result = new SyncResult("conflict", "Conflit : les deux sauvegardes ont changé. La vôtre est gardée et envoyée, l'autre est dans les instantanés.");
+                    result = new SyncResult("conflict", SavesText.T["sync.conflict"]);
                 }
             }
             catch (Exception e)
             {
-                result = new SyncResult("error", $"Synchronisation impossible : {e.Message}");
+                result = new SyncResult("error", SavesText.T.Format("sync.error", ("error", e.Message)));
             }
 
             WriteJson(Path.Combine(GameFolder(id), "sync.json"), new SyncState(baseHash, DateTimeOffset.UtcNow.ToString("O"), result.Status, result.Message));

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../i18n'
 import { ExternalLink, GitCommitHorizontal } from 'lucide-vue-next'
 import type { Release } from '../types'
 
@@ -23,7 +24,7 @@ defineProps<{ releases: Release[] }>()
       <div class="timeline-end mb-6 w-full">
         <div class="flex flex-wrap items-center gap-2">
           <span class="font-semibold">{{ release.version }}</span>
-          <span v-if="release.current" class="badge badge-sm badge-primary">Installée</span>
+          <span v-if="release.current" class="badge badge-sm badge-primary">{{ t('ui.updates.installed') }}</span>
           <time class="text-xs text-base-content/60">{{ release.date }}</time>
           <a v-if="release.url" :href="release.url" class="link link-hover ml-auto flex items-center gap-1 text-xs text-base-content/60">
             GitHub <ExternalLink class="size-3" aria-hidden="true" />

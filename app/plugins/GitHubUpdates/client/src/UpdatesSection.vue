@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { UpdateTimeline, type Game, type Release } from '@any360/ui'
+import { t } from './i18n'
 
 const props = defineProps<{ game: Game }>()
 const releases = ref<Release[] | null>(null)
@@ -13,11 +14,14 @@ watch(() => props.game.id, async id => {
     releases.value = []
   }
 }, { immediate: true })
+
+/** The empty message around the repository's name: the text before and after {repo}. */
+const noRelease = computed(() => t('githubupdates.noRelease').split('{repo}'))
 </script>
 
 <template>
   <section class="flex flex-col gap-3">
-    <h2 class="text-sm font-semibold uppercase tracking-wider text-base-content/70">Mises à jour</h2>
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-base-content/70">{{ t('githubupdates.title') }}</h2>
     <div class="card bg-base-200">
       <div class="card-body">
         <div v-if="releases === null" class="flex flex-col gap-3">
@@ -25,7 +29,7 @@ watch(() => props.game.id, async id => {
         </div>
         <UpdateTimeline v-else-if="releases.length" :releases="releases" />
         <p v-else class="text-sm text-base-content/60">
-          Aucune release publique sur <span class="font-mono">{{ game.repo ?? 'le dépôt du jeu' }}</span>.
+          {{ noRelease[0] }}<span class="font-mono">{{ game.repo ?? t('githubupdates.gameRepository') }}</span>{{ noRelease[1] }}
         </p>
       </div>
     </div>

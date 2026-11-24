@@ -1,0 +1,33 @@
+{
+  "unreachable": "런처에 연결할 수 없습니다: {error}",
+  "size": {
+    "bytes": "{value} B",
+    "kb": "{value} KB",
+    "mb": "{value} MB",
+    "gb": "{value} GB"
+  },
+  "badge": {
+    "synced": "동기화됨",
+    "conflict": "충돌 해결됨",
+    "error": "오류",
+    "never": "동기화한 적 없음"
+  },
+  "section": {
+    "title": "저장 데이터",
+    "snapshot": "스냅샷",
+    "sync": "동기화",
+    "enableSync": "동기화 켜기",
+    "gameFolder": "게임 폴더",
+    "syncedWith": "동기화 대상",
+    "noSyncFolder": "폴더 없음(로컬 전용)",
+    "snapshots": "스냅샷({count})",
+    "restore": "복원",
+    "restoreLabel": "스냅샷 {name} 복원",
+    "noSnapshots": "스냅샷이 없습니다. 런처는 세션 전후마다 스냅샷을 만듭니다."
+  },
+  "options": {
+    "label": "저장 데이터 동기화",
+    "description": "여러 기기에서 공유하는 폴더(Steam Cloud, OneDrive, Syncthing 등). 비워 두면 저장 데이터는 로컬에만 보관됩니다.",
+    "placeholder": "없음(로컬 전용)"
+  }
+}

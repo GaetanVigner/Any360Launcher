@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../i18n'
 import { Clock, Disc3, Download, Info, Play, Settings, Trophy } from 'lucide-vue-next'
 import type { Game } from '../types'
 import { formatPlaytime, percent } from '../format'
@@ -41,7 +42,7 @@ defineEmits<{ play: []; settings: []; activate: [] }>()
         type="button"
         class="btn btn-lg gap-2"
         disabled
-      >Non installé</button>
+      >{{ t('ui.game.notInstalled') }}</button>
       <button
         v-else-if="game.state === 'update-available' && props.onUpdate"
         type="button"
@@ -49,7 +50,7 @@ defineEmits<{ play: []; settings: []; activate: [] }>()
         class="btn btn-primary btn-lg gap-2"
         :disabled="busy"
         @click="props.onUpdate()"
-      ><Download class="size-5" aria-hidden="true" /> Mettre à jour</button>
+      ><Download class="size-5" aria-hidden="true" /> {{ t('ui.game.updateAction') }}</button>
       <button
         v-else-if="game.state === 'needs-disc'"
         type="button"
@@ -57,7 +58,7 @@ defineEmits<{ play: []; settings: []; activate: [] }>()
         class="btn btn-primary btn-lg gap-2"
         :disabled="busy"
         @click="$emit('activate')"
-      ><Disc3 class="size-5" aria-hidden="true" /> Activer avec le disque…</button>
+      ><Disc3 class="size-5" aria-hidden="true" /> {{ t('ui.game.activateDisc') }}</button>
       <button
         v-else
         type="button"
@@ -67,24 +68,24 @@ defineEmits<{ play: []; settings: []; activate: [] }>()
         @click="$emit('play')"
       >
         <Play class="size-5" aria-hidden="true" />
-        {{ game.state === 'running' ? 'En cours' : 'Jouer' }}
+        {{ game.state === 'running' ? t('ui.game.running') : t('ui.game.play') }}
       </button>
 
       <div class="stats stats-horizontal bg-transparent">
         <div v-if="game.playtimeMinutes !== undefined" class="stat px-4 py-1">
           <div class="stat-title flex items-center gap-1"><Clock class="size-3.5" aria-hidden="true" /> Temps de jeu</div>
           <div class="stat-value text-lg">{{ formatPlaytime(game.playtimeMinutes ?? 0) }}</div>
-          <div class="stat-desc">{{ game.lastPlayed ? `Dernière session : ${game.lastPlayed}` : 'Jamais lancé' }}</div>
+          <div class="stat-desc">{{ game.lastPlayed ? t('ui.game.lastSession', { when: game.lastPlayed }) : t('ui.game.neverPlayed') }}</div>
         </div>
         <div v-if="game.achievements" class="stat px-4 py-1">
-          <div class="stat-title flex items-center gap-1"><Trophy class="size-3.5" aria-hidden="true" /> Succès</div>
+          <div class="stat-title flex items-center gap-1"><Trophy class="size-3.5" aria-hidden="true" /> {{ t('ui.game.achievements') }}</div>
           <div class="stat-value text-lg">{{ game.achievements?.unlocked ?? 0 }}/{{ game.achievements?.total ?? 0 }}</div>
           <div class="stat-desc">
             <progress
               class="progress progress-primary w-28"
               :value="game.achievements?.unlocked ?? 0"
               :max="game.achievements?.total ?? 0"
-              :aria-label="`${percent(game.achievements?.unlocked ?? 0, game.achievements?.total ?? 0)} % des succès`"
+              :aria-label="t('ui.game.achievementsPercent', { percent: percent(game.achievements?.unlocked ?? 0, game.achievements?.total ?? 0) })"
             />
           </div>
         </div>
@@ -93,10 +94,10 @@ defineEmits<{ play: []; settings: []; activate: [] }>()
       </div>
 
       <div class="ml-auto flex gap-1">
-        <button type="button" data-nav class="btn btn-ghost btn-square" aria-label="Réglages du jeu" @click="$emit('settings')">
+        <button type="button" data-nav class="btn btn-ghost btn-square" :aria-label="t('ui.game.settings')" @click="$emit('settings')">
           <Settings class="size-5" />
         </button>
-        <button type="button" data-nav class="btn btn-ghost btn-square" aria-label="Informations">
+        <button type="button" data-nav class="btn btn-ghost btn-square" :aria-label="t('ui.game.info')">
           <Info class="size-5" />
         </button>
       </div>
