@@ -1,0 +1,121 @@
+{
+  "title": "操作設定",
+  "saved": "配置を保存しました。",
+  "saveFailed": "配置を保存できませんでした。",
+  "custom": "カスタム",
+  "global": "共通",
+  "backToGlobal": "共通に戻す",
+  "noPad": "コントローラーが検出されません。操作を選び、リストからボタンを選んでください。",
+  "duplicates": "ボタンの重複",
+  "duplicatesAlert": "同じボタンやキーを使っている操作があります（赤色）。保存するには、それぞれに別のボタンを割り当ててください。",
+  "tabs": {
+    "all": "全プレイヤー",
+    "allShort": "全員",
+    "player": "プレイヤー{n}",
+    "shared": "共通",
+    "padAndKeyboard": "{pad} + キーボード",
+    "keyboard": "キーボード",
+    "noPad": "コントローラーなし",
+    "withKeyboard": "キーボードで",
+    "ownLayout": "個別の配置"
+  },
+  "scope": {
+    "all": "個別の配置を持たないすべてのプレイヤーの配置です。",
+    "keyboard": "プレイヤー{n}（{color}）、キーボードとマウス：操作ごとにキーまたはマウスボタンを1つ割り当てます。",
+    "own": "プレイヤー{n}（{color}）：個別の配置です。",
+    "shared": "プレイヤー{n}（{color}）：全プレイヤー共通の配置です。操作を変更すると個別の配置になります。"
+  },
+  "actions": {
+    "default": "デフォルト",
+    "shared": "共通の配置",
+    "takeShared": "共通の配置を使う",
+    "undo": "元に戻す",
+    "save": "保存",
+    "cancel": "キャンセル"
+  },
+  "hints": {
+    "tab": "タブ",
+    "choose": "選択",
+    "back": "戻る"
+  },
+  "devices": {
+    "label": "表示するデバイス",
+    "pad": "コントローラー",
+    "keyboard": "キーボードとマウス",
+    "join": "キーボードとマウスで参加",
+    "takenFrom": "（プレイヤー{n}から移動）",
+    "mouseLook": "マウス = 右スティック",
+    "sensitivity": "感度",
+    "leave": "キーボードを外す"
+  },
+  "entry": {
+    "bound": "{control}：{bound}",
+    "keyTwice": "{control}：{bound}（キーが重複）",
+    "buttonTwice": "{control}：{bound}（ボタンが重複）"
+  },
+  "capture": {
+    "waiting": "入力待ち",
+    "player": "（プレイヤー{n}）",
+    "key": "キーを押すか、使いたいマウスボタンで枠内をクリックしてください。",
+    "anyPad": "いずれかのコントローラーのボタンを押すか、ここで選んでください。",
+    "thisPad": "コントローラーのボタンを押すか、ここで選んでください。",
+    "escape": "Esc",
+    "cancels": "でキャンセル。",
+    "mouseZone": "ここで左・右・中クリック"
+  },
+  "mouse": {
+    "left": "左クリック",
+    "right": "右クリック",
+    "middle": "中クリック"
+  },
+  "colors": {
+    "0": "青",
+    "1": "赤",
+    "2": "緑",
+    "3": "ピンク"
+  },
+  "targets": {
+    "lt": "左トリガー",
+    "lb": "左バンパー",
+    "back": "Back",
+    "ls": "左スティック押し込み",
+    "up": "十字キー上",
+    "left": "十字キー左",
+    "right": "十字キー右",
+    "down": "十字キー下",
+    "rt": "右トリガー",
+    "rb": "右バンパー",
+    "start": "Start",
+    "y": "Y",
+    "x": "X",
+    "b": "B",
+    "a": "A",
+    "rs": "右スティック押し込み",
+    "lstick_up": "左スティック上",
+    "lstick_down": "左スティック下",
+    "lstick_left": "左スティック左",
+    "lstick_right": "左スティック右",
+    "rstick_up": "右スティック上",
+    "rstick_down": "右スティック下",
+    "rstick_left": "右スティック左",
+    "rstick_right": "右スティック右"
+  },
+  "positions": {
+    "south": "下ボタン",
+    "east": "右ボタン",
+    "west": "左ボタン",
+    "north": "上ボタン",
+    "left_shoulder": "左バンパー (LB)",
+    "right_shoulder": "右バンパー (RB)",
+    "left_trigger": "左トリガー",
+    "right_trigger": "右トリガー",
+    "left_stick": "左スティック押し込み",
+    "right_stick": "右スティック押し込み",
+    "dpad_up": "十字キー上",
+    "dpad_down": "十字キー下",
+    "dpad_left": "十字キー左",
+    "dpad_right": "十字キー右",
+    "start": "Start",
+    "back": "Back"
+  }
+}

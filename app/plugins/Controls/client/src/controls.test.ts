@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { locale } from '@any360/ui'
 import { flushPromises, mount } from '@vue/test-utils'
 import { connectShell } from '@any360/launcher'
 import ControlsEditor from './ControlsEditor.vue'
@@ -375,5 +376,22 @@ describe('keyboard and mouse', () => {
     await flushPromises()
     expect(puts).toContainEqual({ game: null, key: 'keyboardPlayer', value: '0' })
     wrapper.unmount()
+  })
+})
+
+describe('languages', () => {
+  it('shows the page in English when the launcher is in English', async () => {
+    backend({ global: {} })
+    locale.value = 'en'
+    try {
+      const wrapper = mount(ControlsEditor, { attachTo: document.body })
+      await flushPromises()
+      expect(wrapper.find('[data-players]').text()).toContain('All players')
+      expect(wrapper.find('[data-target="lt"]').attributes('aria-label')).toBe('Left trigger: left trigger')
+      expect(wrapper.find('[data-save]').text()).toBe('Save')
+      wrapper.unmount()
+    } finally {
+      locale.value = 'fr'
+    }
   })
 })

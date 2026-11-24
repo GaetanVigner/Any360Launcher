@@ -1,4 +1,5 @@
 import index from './glyphs/families.json'
+import { tr } from './i18n'
 import type { Position } from './layout'
 import type { Family } from './pads'
 
@@ -32,10 +33,6 @@ export function glyphUrl(family: Family | 'keyboard_mouse', control: Position | 
 }
 
 /** A button's name for screen readers and when an image is missing. */
-export const POSITION_NAMES: Record<Position, string> = {
-  south: 'bouton du bas', east: 'bouton de droite', west: 'bouton de gauche', north: 'bouton du haut',
-  left_shoulder: 'bouton gauche (LB)', right_shoulder: 'bouton droit (RB)', left_trigger: 'gâchette gauche',
-  right_trigger: 'gâchette droite', left_stick: 'clic du stick gauche', right_stick: 'clic du stick droit',
-  dpad_up: 'croix haut', dpad_down: 'croix bas', dpad_left: 'croix gauche', dpad_right: 'croix droite',
-  start: 'Start', back: 'Back',
-}
+export const POSITION_NAMES = new Proxy({} as Record<Position, string>, {
+  get: (_, position: string) => tr(`controls.positions.${position}`),
+})

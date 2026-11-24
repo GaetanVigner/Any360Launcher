@@ -1,9 +1,13 @@
+import { tr } from './i18n'
+
 /**
  * Each player's number and colour, the same everywhere on the page (tabs, cards, the selected entry, the line): the
  * order console pads light their player number in, and the PlayStation lightbar's colours for players 1 to 4.
  */
 export const PLAYER_COLORS = ['#3b82f6', '#ef4444', '#22c55e', '#ec4899'] as const
-export const PLAYER_COLOR_NAMES = ['bleu', 'rouge', 'vert', 'rose'] as const
+export const PLAYER_COLOR_NAMES = new Proxy([] as string[], {
+  get: (target, index) => (typeof index === 'string' && /^[0-3]$/.test(index) ? tr(`controls.colors.${index}`) : Reflect.get(target, index)),
+})
 /** The keyboard's accent when it plays no player. */
 export const KEYBOARD_COLOR = '#94a3b8'
 /** The shared layout's accent (no player). */

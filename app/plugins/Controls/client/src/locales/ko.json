@@ -1,0 +1,121 @@
+{
+  "title": "조작",
+  "saved": "배치를 저장했습니다.",
+  "saveFailed": "배치를 저장할 수 없습니다.",
+  "custom": "사용자 지정",
+  "global": "전체",
+  "backToGlobal": "전체 설정으로 되돌리기",
+  "noPad": "컨트롤러가 감지되지 않았습니다. 조작을 선택한 다음 목록에서 버튼을 선택합니다.",
+  "duplicates": "중복된 버튼",
+  "duplicatesAlert": "일부 조작이 같은 버튼이나 키를 사용합니다(빨간색). 저장하려면 각각 다른 버튼을 지정해야 합니다.",
+  "tabs": {
+    "all": "모든 플레이어",
+    "allShort": "전체",
+    "player": "플레이어 {n}",
+    "shared": "공용",
+    "padAndKeyboard": "{pad} + 키보드",
+    "keyboard": "키보드",
+    "noPad": "컨트롤러 없음",
+    "withKeyboard": "키보드 사용",
+    "ownLayout": "개별 배치"
+  },
+  "scope": {
+    "all": "개별 배치가 없는 모든 플레이어의 배치입니다.",
+    "keyboard": "플레이어 {n}({color}), 키보드와 마우스: 조작마다 키 또는 마우스 버튼 하나를 지정합니다.",
+    "own": "플레이어 {n}({color}): 개별 배치입니다.",
+    "shared": "플레이어 {n}({color}): 모든 플레이어의 공용 배치입니다. 조작을 변경하면 개별 배치가 됩니다."
+  },
+  "actions": {
+    "default": "기본값",
+    "shared": "공용 배치",
+    "takeShared": "공용 배치 사용",
+    "undo": "실행 취소",
+    "save": "저장",
+    "cancel": "취소"
+  },
+  "hints": {
+    "tab": "탭",
+    "choose": "선택",
+    "back": "뒤로"
+  },
+  "devices": {
+    "label": "표시할 장치",
+    "pad": "컨트롤러",
+    "keyboard": "키보드와 마우스",
+    "join": "키보드와 마우스로 참가",
+    "takenFrom": "(플레이어 {n}에게서 가져옴)",
+    "mouseLook": "마우스 = 오른쪽 스틱",
+    "sensitivity": "감도",
+    "leave": "키보드 제거"
+  },
+  "entry": {
+    "bound": "{control}: {bound}",
+    "keyTwice": "{control}: {bound} (키 중복)",
+    "buttonTwice": "{control}: {bound} (버튼 중복)"
+  },
+  "capture": {
+    "waiting": "대기 중",
+    "player": "(플레이어 {n})",
+    "key": "키를 누르거나 원하는 마우스 버튼으로 프레임 안을 클릭합니다.",
+    "anyPad": "아무 컨트롤러에서 버튼을 누르거나 여기에서 선택합니다.",
+    "thisPad": "컨트롤러에서 버튼을 누르거나 여기에서 선택합니다.",
+    "escape": "Esc",
+    "cancels": "키로 취소합니다.",
+    "mouseZone": "여기에서 왼쪽, 오른쪽 또는 가운데 클릭"
+  },
+  "mouse": {
+    "left": "왼쪽 클릭",
+    "right": "오른쪽 클릭",
+    "middle": "가운데 클릭"
+  },
+  "colors": {
+    "0": "파란색",
+    "1": "빨간색",
+    "2": "초록색",
+    "3": "분홍색"
+  },
+  "targets": {
+    "lt": "왼쪽 트리거",
+    "lb": "왼쪽 범퍼",
+    "back": "Back",
+    "ls": "왼쪽 스틱 누르기",
+    "up": "방향 패드 위",
+    "left": "방향 패드 왼쪽",
+    "right": "방향 패드 오른쪽",
+    "down": "방향 패드 아래",
+    "rt": "오른쪽 트리거",
+    "rb": "오른쪽 범퍼",
+    "start": "Start",
+    "y": "Y",
+    "x": "X",
+    "b": "B",
+    "a": "A",
+    "rs": "오른쪽 스틱 누르기",
+    "lstick_up": "왼쪽 스틱 위",
+    "lstick_down": "왼쪽 스틱 아래",
+    "lstick_left": "왼쪽 스틱 왼쪽",
+    "lstick_right": "왼쪽 스틱 오른쪽",
+    "rstick_up": "오른쪽 스틱 위",
+    "rstick_down": "오른쪽 스틱 아래",
+    "rstick_left": "오른쪽 스틱 왼쪽",
+    "rstick_right": "오른쪽 스틱 오른쪽"
+  },
+  "positions": {
+    "south": "아래쪽 버튼",
+    "east": "오른쪽 버튼",
+    "west": "왼쪽 버튼",
+    "north": "위쪽 버튼",
+    "left_shoulder": "왼쪽 범퍼(LB)",
+    "right_shoulder": "오른쪽 범퍼(RB)",
+    "left_trigger": "왼쪽 트리거",
+    "right_trigger": "오른쪽 트리거",
+    "left_stick": "왼쪽 스틱 누르기",
+    "right_stick": "오른쪽 스틱 누르기",
+    "dpad_up": "방향 패드 위",
+    "dpad_down": "방향 패드 아래",
+    "dpad_left": "방향 패드 왼쪽",
+    "dpad_right": "방향 패드 오른쪽",
+    "start": "Start",
+    "back": "Back"
+  }
+}

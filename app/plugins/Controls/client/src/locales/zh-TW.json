@@ -1,0 +1,121 @@
+{
+  "title": "控制",
+  "saved": "配置已儲存。",
+  "saveFailed": "無法儲存配置。",
+  "custom": "自訂",
+  "global": "全域",
+  "backToGlobal": "恢復為全域",
+  "noPad": "未偵測到控制器：請選擇一個操作，再從清單中選擇對應的按鈕。",
+  "duplicates": "按鈕重複",
+  "duplicatesAlert": "部分操作使用了相同的按鈕或按鍵（以紅色標示）：請為每個操作指定不同的按鈕後再儲存。",
+  "tabs": {
+    "all": "所有玩家",
+    "allShort": "全部",
+    "player": "玩家 {n}",
+    "shared": "共用",
+    "padAndKeyboard": "{pad} + 鍵盤",
+    "keyboard": "鍵盤",
+    "noPad": "無控制器",
+    "withKeyboard": "使用鍵盤",
+    "ownLayout": "獨立配置"
+  },
+  "scope": {
+    "all": "所有沒有獨立配置的玩家使用此配置。",
+    "keyboard": "玩家 {n}（{color}），鍵盤和滑鼠：每個操作對應一個按鍵或滑鼠按鈕。",
+    "own": "玩家 {n}（{color}）：獨立配置。",
+    "shared": "玩家 {n}（{color}）：所有玩家共用的配置；變更任一操作後將取得獨立配置。"
+  },
+  "actions": {
+    "default": "預設",
+    "shared": "共用配置",
+    "takeShared": "使用共用配置",
+    "undo": "復原",
+    "save": "儲存",
+    "cancel": "取消"
+  },
+  "hints": {
+    "tab": "切換分頁",
+    "choose": "選擇",
+    "back": "返回"
+  },
+  "devices": {
+    "label": "顯示的裝置",
+    "pad": "控制器",
+    "keyboard": "鍵盤和滑鼠",
+    "join": "使用鍵盤和滑鼠加入",
+    "takenFrom": "（取自玩家 {n}）",
+    "mouseLook": "滑鼠 = 右搖桿",
+    "sensitivity": "靈敏度",
+    "leave": "移除鍵盤"
+  },
+  "entry": {
+    "bound": "{control}：{bound}",
+    "keyTwice": "{control}：{bound}（按鍵重複）",
+    "buttonTwice": "{control}：{bound}（按鈕重複）"
+  },
+  "capture": {
+    "waiting": "等待中",
+    "player": "（玩家 {n}）",
+    "key": "請按下一個按鍵，或用想要的滑鼠按鈕點擊框內。",
+    "anyPad": "請在任一控制器上按下按鈕，或在此處選擇。",
+    "thisPad": "請在控制器上按下按鈕，或在此處選擇。",
+    "escape": "Esc",
+    "cancels": "取消。",
+    "mouseZone": "在此處按一下左鍵、右鍵或中鍵"
+  },
+  "mouse": {
+    "left": "左鍵",
+    "right": "右鍵",
+    "middle": "中鍵"
+  },
+  "colors": {
+    "0": "藍色",
+    "1": "紅色",
+    "2": "綠色",
+    "3": "粉紅色"
+  },
+  "targets": {
+    "lt": "左扳機",
+    "lb": "左肩鍵",
+    "back": "Back",
+    "ls": "按下左搖桿",
+    "up": "十字鍵上",
+    "left": "十字鍵左",
+    "right": "十字鍵右",
+    "down": "十字鍵下",
+    "rt": "右扳機",
+    "rb": "右肩鍵",
+    "start": "Start",
+    "y": "Y",
+    "x": "X",
+    "b": "B",
+    "a": "A",
+    "rs": "按下右搖桿",
+    "lstick_up": "左搖桿上",
+    "lstick_down": "左搖桿下",
+    "lstick_left": "左搖桿左",
+    "lstick_right": "左搖桿右",
+    "rstick_up": "右搖桿上",
+    "rstick_down": "右搖桿下",
+    "rstick_left": "右搖桿左",
+    "rstick_right": "右搖桿右"
+  },
+  "positions": {
+    "south": "下方按鈕",
+    "east": "右側按鈕",
+    "west": "左側按鈕",
+    "north": "上方按鈕",
+    "left_shoulder": "左肩鍵 (LB)",
+    "right_shoulder": "右肩鍵 (RB)",
+    "left_trigger": "左扳機",
+    "right_trigger": "右扳機",
+    "left_stick": "按下左搖桿",
+    "right_stick": "按下右搖桿",
+    "dpad_up": "十字鍵上",
+    "dpad_down": "十字鍵下",
+    "dpad_left": "十字鍵左",
+    "dpad_right": "十字鍵右",
+    "start": "Start",
+    "back": "Back"
+  }
+}

@@ -264,3 +264,28 @@ copie `assets/glyphs` : Xbox 360, Xbox, PS3/4/5, Switch, Steam Controller, Steam
   `<données du launcher>/bindings/<id>.json` et passe `--any360_input_bindings=<fichier>` (rien sans disposition).
 
 Tests : `ControlsTests` (.NET), `controls.test.ts`.
+
+## Langues
+
+Le launcher existe en anglais, français, espagnol, allemand, portugais, chinois simplifié et traditionnel, japonais,
+coréen et russe ; anglais par défaut.
+
+- **Qui décide** : le cœur (`Localization.cs`). L'option globale `language` (Options › Interface › Langue), sinon la
+  langue du système (culture d'interface, puis `LANGUAGE` / `LC_ALL` / `LANG` sous Linux), sinon l'anglais. Le chinois
+  suit l'écriture ou la région (traditionnel pour Taïwan, Hong Kong, Macao), tout portugais donne `pt`. Le client
+  affiche ce que dit `/api/launcher/environment` (`locale`, `systemLocale`) : la page et les messages du serveur sont
+  toujours dans la même langue.
+- **Client** : un petit moteur dans le design system (`design-system/src/i18n.ts`, partagé par `@any360/ui`) :
+  `registerMessages(espace, catalogues)`, `t('espace.clé', { paramètres })` réactif, pluriels par `Intl.PluralRules`,
+  dates, durées relatives, nombres et temps de jeu dans la langue courante. Chaque partie a `src/locales/<langue>.json`
+  et un `src/i18n.ts` qui les enregistre tous (`catalogsFrom(import.meta.glob(...))`) ; une clé absente d'une langue
+  retombe sur l'anglais. Espaces : `ui` (design system), `launcher` (cœur), puis un par module (`store`, `controls`…).
+- **Serveur** : les messages renvoyés au client (erreurs, étapes des tâches, état de synchronisation) viennent de
+  `Locales/<langue>.json` incorporés à chaque assemblage (`Texts`, `CoreText`) : le cœur, Library, Saves, Screenshots,
+  Store.
+- **Ajouter une langue** : son code dans `LOCALES` (client) et `Localization.Languages` (serveur), puis un fichier par
+  dossier `locales` / `Locales`. **Ajouter un texte** : une clé dans `en.json` et dans chaque langue.
+- **Tests** : `tools/i18n.test.ts` (chaque catalogue client dans chaque langue : clés, paramètres, pluriels),
+  `LocalizationTests` (catalogues .NET, choix de la langue) ; les tests existants tournent en français
+  (`tools/vitest.setup.ts`, `TestCulture.cs`) et chaque module a un test en anglais.
+

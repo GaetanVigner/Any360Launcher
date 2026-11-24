@@ -1,0 +1,121 @@
+{
+  "title": "Controles",
+  "saved": "Disposición guardada.",
+  "saveFailed": "No se pudo guardar la disposición.",
+  "custom": "Personalizada",
+  "global": "Global",
+  "backToGlobal": "Volver a la global",
+  "noPad": "No se detecta ningún mando: elige un control y luego su botón en la lista.",
+  "duplicates": "Botones repetidos",
+  "duplicatesAlert": "Algunos controles comparten botón o tecla (en rojo): asigna uno distinto a cada uno para guardar.",
+  "tabs": {
+    "all": "Todos los jugadores",
+    "allShort": "Todos",
+    "player": "Jugador {n}",
+    "shared": "Común",
+    "padAndKeyboard": "{pad} + teclado",
+    "keyboard": "Teclado",
+    "noPad": "Sin mando",
+    "withKeyboard": "con el teclado",
+    "ownLayout": "Disposición propia"
+  },
+  "scope": {
+    "all": "La disposición de todos los jugadores que no tienen una propia.",
+    "keyboard": "Jugador {n} ({color}), teclado y ratón: una tecla o botón del ratón por control.",
+    "own": "Jugador {n} ({color}): su propia disposición.",
+    "shared": "Jugador {n} ({color}): la disposición de todos los jugadores; al cambiar un control, pasa a tener la suya."
+  },
+  "actions": {
+    "default": "Predeterminada",
+    "shared": "Disposición común",
+    "takeShared": "Usar la disposición común",
+    "undo": "Deshacer",
+    "save": "Guardar",
+    "cancel": "Cancelar"
+  },
+  "hints": {
+    "tab": "Pestaña",
+    "choose": "Elegir",
+    "back": "Atrás"
+  },
+  "devices": {
+    "label": "Dispositivo mostrado",
+    "pad": "Mando",
+    "keyboard": "Teclado y ratón",
+    "join": "Unirse con teclado y ratón",
+    "takenFrom": "(tomado del jugador {n})",
+    "mouseLook": "Ratón = joystick derecho",
+    "sensitivity": "Sensibilidad",
+    "leave": "Quitar el teclado"
+  },
+  "entry": {
+    "bound": "{control}: {bound}",
+    "keyTwice": "{control}: {bound} (tecla repetida)",
+    "buttonTwice": "{control}: {bound} (botón repetido)"
+  },
+  "capture": {
+    "waiting": "Esperando",
+    "player": "(jugador {n})",
+    "key": "pulsa una tecla o haz clic en el recuadro con el botón del ratón que quieras.",
+    "anyPad": "pulsa un botón en cualquier mando o elígelo aquí.",
+    "thisPad": "pulsa el botón en el mando o elígelo aquí.",
+    "escape": "Esc",
+    "cancels": "cancela.",
+    "mouseZone": "Clic izquierdo, derecho o central aquí"
+  },
+  "mouse": {
+    "left": "clic izquierdo",
+    "right": "clic derecho",
+    "middle": "clic central"
+  },
+  "colors": {
+    "0": "azul",
+    "1": "rojo",
+    "2": "verde",
+    "3": "rosa"
+  },
+  "targets": {
+    "lt": "Gatillo izq.",
+    "lb": "Botón sup. izq.",
+    "back": "Back",
+    "ls": "Clic joystick izq.",
+    "up": "Cruceta arriba",
+    "left": "Cruceta izquierda",
+    "right": "Cruceta derecha",
+    "down": "Cruceta abajo",
+    "rt": "Gatillo der.",
+    "rb": "Botón sup. der.",
+    "start": "Start",
+    "y": "Y",
+    "x": "X",
+    "b": "B",
+    "a": "A",
+    "rs": "Clic joystick der.",
+    "lstick_up": "Joystick izq. arriba",
+    "lstick_down": "Joystick izq. abajo",
+    "lstick_left": "Joystick izq. izquierda",
+    "lstick_right": "Joystick izq. derecha",
+    "rstick_up": "Joystick der. arriba",
+    "rstick_down": "Joystick der. abajo",
+    "rstick_left": "Joystick der. izquierda",
+    "rstick_right": "Joystick der. derecha"
+  },
+  "positions": {
+    "south": "botón inferior",
+    "east": "botón derecho",
+    "west": "botón izquierdo",
+    "north": "botón superior",
+    "left_shoulder": "botón superior izquierdo (LB)",
+    "right_shoulder": "botón superior derecho (RB)",
+    "left_trigger": "gatillo izquierdo",
+    "right_trigger": "gatillo derecho",
+    "left_stick": "clic del joystick izquierdo",
+    "right_stick": "clic del joystick derecho",
+    "dpad_up": "cruceta arriba",
+    "dpad_down": "cruceta abajo",
+    "dpad_left": "cruceta izquierda",
+    "dpad_right": "cruceta derecha",
+    "start": "Start",
+    "back": "Back"
+  }
+}

@@ -7,6 +7,7 @@
  * the runtime's keyboard driver (any360/host/keyboard_binds.h); the player is the option "keyboardPlayer"
  * (--any360_keyboard_player: 1 to 4, 0 none).
  */
+import { tr } from './i18n'
 import { TARGETS, type Target } from './targets'
 
 /** A key or mouse button, as the bindings file names it (`key:space`, `mouse:left`). */
@@ -14,16 +15,16 @@ export type KeySource = string
 
 /** The keyboard page's controls: the pad's sixteen and each stick's four directions. */
 export const KEY_TARGETS = [
-  ...TARGETS.filter(t => t.side === 'left').map(t => ({ id: t.id as KeyTarget, label: t.label, side: 'left' as const, anchor: t.id as Target, glyph: t.own as string })),
-  { id: 'lstick_up', label: 'Stick G haut', side: 'left', anchor: 'ls', glyph: 'left_y+' },
-  { id: 'lstick_down', label: 'Stick G bas', side: 'left', anchor: 'ls', glyph: 'left_y-' },
-  { id: 'lstick_left', label: 'Stick G gauche', side: 'left', anchor: 'ls', glyph: 'left_x-' },
-  { id: 'lstick_right', label: 'Stick G droite', side: 'left', anchor: 'ls', glyph: 'left_x+' },
-  ...TARGETS.filter(t => t.side === 'right').map(t => ({ id: t.id as KeyTarget, label: t.label, side: 'right' as const, anchor: t.id as Target, glyph: t.own as string })),
-  { id: 'rstick_up', label: 'Stick D haut', side: 'right', anchor: 'rs', glyph: 'right_y+' },
-  { id: 'rstick_down', label: 'Stick D bas', side: 'right', anchor: 'rs', glyph: 'right_y-' },
-  { id: 'rstick_left', label: 'Stick D gauche', side: 'right', anchor: 'rs', glyph: 'right_x-' },
-  { id: 'rstick_right', label: 'Stick D droite', side: 'right', anchor: 'rs', glyph: 'right_x+' },
+  ...TARGETS.filter(t => t.side === 'left').map(t => ({ id: t.id as KeyTarget, get label() { return t.label }, side: 'left' as const, anchor: t.id as Target, glyph: t.own as string })),
+  { id: 'lstick_up', get label() { return tr('controls.targets.lstick_up') }, side: 'left', anchor: 'ls', glyph: 'left_y+' },
+  { id: 'lstick_down', get label() { return tr('controls.targets.lstick_down') }, side: 'left', anchor: 'ls', glyph: 'left_y-' },
+  { id: 'lstick_left', get label() { return tr('controls.targets.lstick_left') }, side: 'left', anchor: 'ls', glyph: 'left_x-' },
+  { id: 'lstick_right', get label() { return tr('controls.targets.lstick_right') }, side: 'left', anchor: 'ls', glyph: 'left_x+' },
+  ...TARGETS.filter(t => t.side === 'right').map(t => ({ id: t.id as KeyTarget, get label() { return t.label }, side: 'right' as const, anchor: t.id as Target, glyph: t.own as string })),
+  { id: 'rstick_up', get label() { return tr('controls.targets.rstick_up') }, side: 'right', anchor: 'rs', glyph: 'right_y+' },
+  { id: 'rstick_down', get label() { return tr('controls.targets.rstick_down') }, side: 'right', anchor: 'rs', glyph: 'right_y-' },
+  { id: 'rstick_left', get label() { return tr('controls.targets.rstick_left') }, side: 'right', anchor: 'rs', glyph: 'right_x-' },
+  { id: 'rstick_right', get label() { return tr('controls.targets.rstick_right') }, side: 'right', anchor: 'rs', glyph: 'right_x+' },
 ] as const satisfies readonly { id: string; label: string; side: 'left' | 'right'; anchor: Target; glyph: string }[]
 
 type StickTarget = 'lstick_up' | 'lstick_down' | 'lstick_left' | 'lstick_right' | 'rstick_up' | 'rstick_down' | 'rstick_left' | 'rstick_right'
@@ -148,6 +149,6 @@ export function mouseName(button: number): KeySource | null {
 /** A key's name for screen readers and when its image is missing. */
 export function sourceLabel(source: KeySource): string {
   const [kind, name = ''] = source.split(':')
-  if (kind === 'mouse') return ({ left: 'clic gauche', right: 'clic droit', middle: 'clic molette' } as Record<string, string>)[name] ?? name
+  if (kind === 'mouse') return ['left', 'right', 'middle'].includes(name) ? tr(`controls.mouse.${name}`) : name
   return name.length === 1 ? name.toUpperCase() : name.replace(/_/g, ' ')
 }

@@ -1,0 +1,121 @@
+{
+  "title": "Contrôles",
+  "saved": "Disposition enregistrée.",
+  "saveFailed": "La disposition n’a pas pu être enregistrée.",
+  "custom": "Personnalisé",
+  "global": "Global",
+  "backToGlobal": "Revenir au global",
+  "noPad": "Aucune manette détectée : choisissez un contrôle puis le bouton dans la liste.",
+  "duplicates": "Boutons en double",
+  "duplicatesAlert": "Des contrôles partagent un bouton ou une touche (en rouge) : donnez à chacun le sien pour pouvoir valider.",
+  "tabs": {
+    "all": "Tous les joueurs",
+    "allShort": "Tous",
+    "player": "Joueur {n}",
+    "shared": "Commune",
+    "padAndKeyboard": "{pad} + clavier",
+    "keyboard": "Clavier",
+    "noPad": "Sans manette",
+    "withKeyboard": "avec le clavier",
+    "ownLayout": "Disposition propre"
+  },
+  "scope": {
+    "all": "La disposition de tous les joueurs qui n’ont pas la leur.",
+    "keyboard": "Joueur {n} ({color}), clavier et souris : une touche ou un bouton de souris par contrôle.",
+    "own": "Joueur {n} ({color}) : sa propre disposition.",
+    "shared": "Joueur {n} ({color}) : la disposition de tous les joueurs ; changer un contrôle lui donne la sienne."
+  },
+  "actions": {
+    "default": "Par défaut",
+    "shared": "Disposition commune",
+    "takeShared": "Reprendre la disposition commune",
+    "undo": "Annuler",
+    "save": "Valider",
+    "cancel": "Annuler"
+  },
+  "hints": {
+    "tab": "Onglet",
+    "choose": "Choisir",
+    "back": "Retour"
+  },
+  "devices": {
+    "label": "Appareil affiché",
+    "pad": "Manette",
+    "keyboard": "Clavier et souris",
+    "join": "Rejoindre avec le clavier et la souris",
+    "takenFrom": "(pris au joueur {n})",
+    "mouseLook": "Souris = stick droit",
+    "sensitivity": "Sensibilité",
+    "leave": "Retirer le clavier"
+  },
+  "entry": {
+    "bound": "{control} : {bound}",
+    "keyTwice": "{control} : {bound} (touche en double)",
+    "buttonTwice": "{control} : {bound} (bouton en double)"
+  },
+  "capture": {
+    "waiting": "En attente",
+    "player": "(joueur {n})",
+    "key": "appuyez sur une touche, ou cliquez dans le cadre avec le bouton de souris voulu.",
+    "anyPad": "appuyez sur le bouton d’une manette, ou choisissez-le ici.",
+    "thisPad": "appuyez sur le bouton de la manette, ou choisissez-le ici.",
+    "escape": "Échap",
+    "cancels": "annule.",
+    "mouseZone": "Clic gauche, droit ou molette ici"
+  },
+  "mouse": {
+    "left": "clic gauche",
+    "right": "clic droit",
+    "middle": "clic molette"
+  },
+  "colors": {
+    "0": "bleu",
+    "1": "rouge",
+    "2": "vert",
+    "3": "rose"
+  },
+  "targets": {
+    "lt": "Gâchette G",
+    "lb": "Bouton G",
+    "back": "Back",
+    "ls": "Clic stick G",
+    "up": "Croix haut",
+    "left": "Croix gauche",
+    "right": "Croix droite",
+    "down": "Croix bas",
+    "rt": "Gâchette D",
+    "rb": "Bouton D",
+    "start": "Start",
+    "y": "Y",
+    "x": "X",
+    "b": "B",
+    "a": "A",
+    "rs": "Clic stick D",
+    "lstick_up": "Stick G haut",
+    "lstick_down": "Stick G bas",
+    "lstick_left": "Stick G gauche",
+    "lstick_right": "Stick G droite",
+    "rstick_up": "Stick D haut",
+    "rstick_down": "Stick D bas",
+    "rstick_left": "Stick D gauche",
+    "rstick_right": "Stick D droite"
+  },
+  "positions": {
+    "south": "bouton du bas",
+    "east": "bouton de droite",
+    "west": "bouton de gauche",
+    "north": "bouton du haut",
+    "left_shoulder": "bouton gauche (LB)",
+    "right_shoulder": "bouton droit (RB)",
+    "left_trigger": "gâchette gauche",
+    "right_trigger": "gâchette droite",
+    "left_stick": "clic du stick gauche",
+    "right_stick": "clic du stick droit",
+    "dpad_up": "croix haut",
+    "dpad_down": "croix bas",
+    "dpad_left": "croix gauche",
+    "dpad_right": "croix droite",
+    "start": "Start",
+    "back": "Back"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "title": "Steuerung",
+  "saved": "Belegung gespeichert.",
+  "saveFailed": "Die Belegung konnte nicht gespeichert werden.",
+  "custom": "Benutzerdefiniert",
+  "global": "Global",
+  "backToGlobal": "Zurück zur globalen",
+  "noPad": "Kein Controller erkannt: Wähle eine Steuerung und dann ihre Taste in der Liste.",
+  "duplicates": "Doppelte Tasten",
+  "duplicatesAlert": "Einige Steuerungen teilen sich eine Taste (rot markiert): Gib jeder ihre eigene, um zu speichern.",
+  "tabs": {
+    "all": "Alle Spieler",
+    "allShort": "Alle",
+    "player": "Spieler {n}",
+    "shared": "Gemeinsam",
+    "padAndKeyboard": "{pad} + Tastatur",
+    "keyboard": "Tastatur",
+    "noPad": "Kein Controller",
+    "withKeyboard": "mit der Tastatur",
+    "ownLayout": "Eigene Belegung"
+  },
+  "scope": {
+    "all": "Die Belegung aller Spieler, die keine eigene haben.",
+    "keyboard": "Spieler {n} ({color}), Tastatur und Maus: eine Taste oder Maustaste pro Steuerung.",
+    "own": "Spieler {n} ({color}): eigene Belegung.",
+    "shared": "Spieler {n} ({color}): die Belegung aller Spieler; wird eine Steuerung geändert, erhält er eine eigene."
+  },
+  "actions": {
+    "default": "Standard",
+    "shared": "Gemeinsame Belegung",
+    "takeShared": "Gemeinsame Belegung verwenden",
+    "undo": "Rückgängig",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
+  },
+  "hints": {
+    "tab": "Tab",
+    "choose": "Auswählen",
+    "back": "Zurück"
+  },
+  "devices": {
+    "label": "Angezeigtes Gerät",
+    "pad": "Controller",
+    "keyboard": "Tastatur und Maus",
+    "join": "Mit Tastatur und Maus beitreten",
+    "takenFrom": "(von Spieler {n} übernommen)",
+    "mouseLook": "Maus = rechter Stick",
+    "sensitivity": "Empfindlichkeit",
+    "leave": "Tastatur entfernen"
+  },
+  "entry": {
+    "bound": "{control}: {bound}",
+    "keyTwice": "{control}: {bound} (Taste doppelt belegt)",
+    "buttonTwice": "{control}: {bound} (Taste doppelt belegt)"
+  },
+  "capture": {
+    "waiting": "Warten",
+    "player": "(Spieler {n})",
+    "key": "Drücke eine Taste oder klicke mit der gewünschten Maustaste in den Rahmen.",
+    "anyPad": "Drücke eine Taste auf einem beliebigen Controller oder wähle sie hier aus.",
+    "thisPad": "Drücke die Taste auf dem Controller oder wähle sie hier aus.",
+    "escape": "Esc",
+    "cancels": "bricht ab.",
+    "mouseZone": "Hier links, rechts oder mit dem Mausrad klicken"
+  },
+  "mouse": {
+    "left": "Linksklick",
+    "right": "Rechtsklick",
+    "middle": "Mittelklick"
+  },
+  "colors": {
+    "0": "blau",
+    "1": "rot",
+    "2": "grün",
+    "3": "rosa"
+  },
+  "targets": {
+    "lt": "Linker Trigger",
+    "lb": "Linke Schultertaste",
+    "back": "Back",
+    "ls": "Linker Stick drücken",
+    "up": "Steuerkreuz oben",
+    "left": "Steuerkreuz links",
+    "right": "Steuerkreuz rechts",
+    "down": "Steuerkreuz unten",
+    "rt": "Rechter Trigger",
+    "rb": "Rechte Schultertaste",
+    "start": "Start",
+    "y": "Y",
+    "x": "X",
+    "b": "B",
+    "a": "A",
+    "rs": "Rechter Stick drücken",
+    "lstick_up": "Linker Stick oben",
+    "lstick_down": "Linker Stick unten",
+    "lstick_left": "Linker Stick links",
+    "lstick_right": "Linker Stick rechts",
+    "rstick_up": "Rechter Stick oben",
+    "rstick_down": "Rechter Stick unten",
+    "rstick_left": "Rechter Stick links",
+    "rstick_right": "Rechter Stick rechts"
+  },
+  "positions": {
+    "south": "untere Taste",
+    "east": "rechte Taste",
+    "west": "linke Taste",
+    "north": "obere Taste",
+    "left_shoulder": "linke Schultertaste (LB)",
+    "right_shoulder": "rechte Schultertaste (RB)",
+    "left_trigger": "linker Trigger",
+    "right_trigger": "rechter Trigger",
+    "left_stick": "linken Stick drücken",
+    "right_stick": "rechten Stick drücken",
+    "dpad_up": "Steuerkreuz oben",
+    "dpad_down": "Steuerkreuz unten",
+    "dpad_left": "Steuerkreuz links",
+    "dpad_right": "Steuerkreuz rechts",
+    "start": "Start",
+    "back": "Back"
+  }
+}

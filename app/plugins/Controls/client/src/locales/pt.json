@@ -1,0 +1,121 @@
+{
+  "title": "Controles",
+  "saved": "Layout salvo.",
+  "saveFailed": "Não foi possível salvar o layout.",
+  "custom": "Personalizado",
+  "global": "Global",
+  "backToGlobal": "Voltar ao global",
+  "noPad": "Nenhum controle detectado: escolha um comando e depois o botão dele na lista.",
+  "duplicates": "Botões repetidos",
+  "duplicatesAlert": "Alguns comandos usam o mesmo botão ou tecla (em vermelho): dê um diferente a cada um para salvar.",
+  "tabs": {
+    "all": "Todos os jogadores",
+    "allShort": "Todos",
+    "player": "Jogador {n}",
+    "shared": "Comum",
+    "padAndKeyboard": "{pad} + teclado",
+    "keyboard": "Teclado",
+    "noPad": "Sem controle",
+    "withKeyboard": "com o teclado",
+    "ownLayout": "Layout próprio"
+  },
+  "scope": {
+    "all": "O layout de todos os jogadores que não têm um próprio.",
+    "keyboard": "Jogador {n} ({color}), teclado e mouse: uma tecla ou botão do mouse por comando.",
+    "own": "Jogador {n} ({color}): layout próprio.",
+    "shared": "Jogador {n} ({color}): o layout de todos os jogadores; mudar um comando dá a ele um layout próprio."
+  },
+  "actions": {
+    "default": "Padrão",
+    "shared": "Layout comum",
+    "takeShared": "Usar o layout comum",
+    "undo": "Desfazer",
+    "save": "Salvar",
+    "cancel": "Cancelar"
+  },
+  "hints": {
+    "tab": "Aba",
+    "choose": "Escolher",
+    "back": "Voltar"
+  },
+  "devices": {
+    "label": "Dispositivo exibido",
+    "pad": "Controle",
+    "keyboard": "Teclado e mouse",
+    "join": "Entrar com teclado e mouse",
+    "takenFrom": "(retirado do jogador {n})",
+    "mouseLook": "Mouse = analógico direito",
+    "sensitivity": "Sensibilidade",
+    "leave": "Remover o teclado"
+  },
+  "entry": {
+    "bound": "{control}: {bound}",
+    "keyTwice": "{control}: {bound} (tecla repetida)",
+    "buttonTwice": "{control}: {bound} (botão repetido)"
+  },
+  "capture": {
+    "waiting": "Aguardando",
+    "player": "(jogador {n})",
+    "key": "pressione uma tecla ou clique no quadro com o botão do mouse desejado.",
+    "anyPad": "pressione um botão em qualquer controle ou escolha-o aqui.",
+    "thisPad": "pressione o botão no controle ou escolha-o aqui.",
+    "escape": "Esc",
+    "cancels": "cancela.",
+    "mouseZone": "Clique esquerdo, direito ou do meio aqui"
+  },
+  "mouse": {
+    "left": "clique esquerdo",
+    "right": "clique direito",
+    "middle": "clique do meio"
+  },
+  "colors": {
+    "0": "azul",
+    "1": "vermelho",
+    "2": "verde",
+    "3": "rosa"
+  },
+  "targets": {
+    "lt": "Gatilho esq.",
+    "lb": "Bumper esq.",
+    "back": "Back",
+    "ls": "Clique analóg. esq.",
+    "up": "Direcional cima",
+    "left": "Direcional esquerda",
+    "right": "Direcional direita",
+    "down": "Direcional baixo",
+    "rt": "Gatilho dir.",
+    "rb": "Bumper dir.",
+    "start": "Start",
+    "y": "Y",
+    "x": "X",
+    "b": "B",
+    "a": "A",
+    "rs": "Clique analóg. dir.",
+    "lstick_up": "Analóg. esq. cima",
+    "lstick_down": "Analóg. esq. baixo",
+    "lstick_left": "Analóg. esq. esquerda",
+    "lstick_right": "Analóg. esq. direita",
+    "rstick_up": "Analóg. dir. cima",
+    "rstick_down": "Analóg. dir. baixo",
+    "rstick_left": "Analóg. dir. esquerda",
+    "rstick_right": "Analóg. dir. direita"
+  },
+  "positions": {
+    "south": "botão de baixo",
+    "east": "botão da direita",
+    "west": "botão da esquerda",
+    "north": "botão de cima",
+    "left_shoulder": "bumper esquerdo (LB)",
+    "right_shoulder": "bumper direito (RB)",
+    "left_trigger": "gatilho esquerdo",
+    "right_trigger": "gatilho direito",
+    "left_stick": "clique do analógico esquerdo",
+    "right_stick": "clique do analógico direito",
+    "dpad_up": "direcional cima",
+    "dpad_down": "direcional baixo",
+    "dpad_left": "direcional esquerda",
+    "dpad_right": "direcional direita",
+    "start": "Start",
+    "back": "Back"
+  }
+}

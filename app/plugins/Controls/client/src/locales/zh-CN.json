@@ -1,0 +1,121 @@
+{
+  "title": "控制",
+  "saved": "布局已保存。",
+  "saveFailed": "无法保存布局。",
+  "custom": "自定义",
+  "global": "全局",
+  "backToGlobal": "恢复为全局",
+  "noPad": "未检测到手柄：请选择一个操作，然后在列表中选择对应按键。",
+  "duplicates": "按键重复",
+  "duplicatesAlert": "部分操作使用了相同的按键（红色标出）：请为每个操作分配不同的按键后再保存。",
+  "tabs": {
+    "all": "所有玩家",
+    "allShort": "全部",
+    "player": "玩家 {n}",
+    "shared": "共用",
+    "padAndKeyboard": "{pad} + 键盘",
+    "keyboard": "键盘",
+    "noPad": "无手柄",
+    "withKeyboard": "使用键盘",
+    "ownLayout": "独立布局"
+  },
+  "scope": {
+    "all": "所有没有独立布局的玩家使用此布局。",
+    "keyboard": "玩家 {n}（{color}），键盘和鼠标：每个操作对应一个按键或鼠标按键。",
+    "own": "玩家 {n}（{color}）：独立布局。",
+    "shared": "玩家 {n}（{color}）：所有玩家共用的布局；修改任一操作后将获得独立布局。"
+  },
+  "actions": {
+    "default": "默认",
+    "shared": "共用布局",
+    "takeShared": "使用共用布局",
+    "undo": "撤销",
+    "save": "保存",
+    "cancel": "取消"
+  },
+  "hints": {
+    "tab": "切换标签",
+    "choose": "选择",
+    "back": "返回"
+  },
+  "devices": {
+    "label": "显示的设备",
+    "pad": "手柄",
+    "keyboard": "键盘和鼠标",
+    "join": "使用键盘和鼠标加入",
+    "takenFrom": "（取自玩家 {n}）",
+    "mouseLook": "鼠标 = 右摇杆",
+    "sensitivity": "灵敏度",
+    "leave": "移除键盘"
+  },
+  "entry": {
+    "bound": "{control}：{bound}",
+    "keyTwice": "{control}：{bound}（按键重复）",
+    "buttonTwice": "{control}：{bound}（按键重复）"
+  },
+  "capture": {
+    "waiting": "等待中",
+    "player": "（玩家 {n}）",
+    "key": "请按下一个按键，或用所需的鼠标按键点击框内。",
+    "anyPad": "请在任意手柄上按下按键，或在此处选择。",
+    "thisPad": "请在手柄上按下按键，或在此处选择。",
+    "escape": "Esc",
+    "cancels": "取消。",
+    "mouseZone": "在此处单击左键、右键或中键"
+  },
+  "mouse": {
+    "left": "左键",
+    "right": "右键",
+    "middle": "中键"
+  },
+  "colors": {
+    "0": "蓝色",
+    "1": "红色",
+    "2": "绿色",
+    "3": "粉色"
+  },
+  "targets": {
+    "lt": "左扳机",
+    "lb": "左肩键",
+    "back": "Back",
+    "ls": "按下左摇杆",
+    "up": "十字键上",
+    "left": "十字键左",
+    "right": "十字键右",
+    "down": "十字键下",
+    "rt": "右扳机",
+    "rb": "右肩键",
+    "start": "Start",
+    "y": "Y",
+    "x": "X",
+    "b": "B",
+    "a": "A",
+    "rs": "按下右摇杆",
+    "lstick_up": "左摇杆上",
+    "lstick_down": "左摇杆下",
+    "lstick_left": "左摇杆左",
+    "lstick_right": "左摇杆右",
+    "rstick_up": "右摇杆上",
+    "rstick_down": "右摇杆下",
+    "rstick_left": "右摇杆左",
+    "rstick_right": "右摇杆右"
+  },
+  "positions": {
+    "south": "下方按键",
+    "east": "右侧按键",
+    "west": "左侧按键",
+    "north": "上方按键",
+    "left_shoulder": "左肩键 (LB)",
+    "right_shoulder": "右肩键 (RB)",
+    "left_trigger": "左扳机",
+    "right_trigger": "右扳机",
+    "left_stick": "按下左摇杆",
+    "right_stick": "按下右摇杆",
+    "dpad_up": "十字键上",
+    "dpad_down": "十字键下",
+    "dpad_left": "十字键左",
+    "dpad_right": "十字键右",
+    "start": "Start",
+    "back": "Back"
+  }
+}

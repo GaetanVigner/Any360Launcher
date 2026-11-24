@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Gamepad2, Keyboard as KeyboardIcon, RotateCcw, TriangleAlert } from 'lucide-vue-next'
 import { getOptions, notify, setOption } from '@any360/launcher'
 import ControllerDiagram from './ControllerDiagram.vue'
+import { tr } from './i18n'
 import { ANCHORS, VIEWBOX } from './anchors'
 import { glyphUrl, POSITION_NAMES } from './glyphs'
 import {
@@ -429,9 +430,9 @@ async function save() {
       await setOption(props.game?.id, 'keyboardPlayer', keyboardPlayer.value === '' ? null : keyboardPlayer.value)
     }
     await load()
-    notify('Disposition enregistrée.', 'success')
+    notify(tr('controls.saved'), 'success')
   } catch {
-    notify('La disposition n’a pas pu être enregistrée.', 'error')
+    notify(tr('controls.saveFailed'), 'error')
   }
 }
 
@@ -450,8 +451,8 @@ function leave() {
 }
 
 const tabs = computed(() => [
-  { id: null as Tab, label: 'Tous les joueurs', short: 'Tous' },
-  ...Array.from({ length: PLAYERS }, (_, i) => ({ id: i as Tab, label: `Joueur ${i + 1}`, short: `${i + 1}` })),
+  { id: null as Tab, label: tr('controls.tabs.all'), short: tr('controls.tabs.allShort') },
+  ...Array.from({ length: PLAYERS }, (_, i) => ({ id: i as Tab, label: tr('controls.tabs.player', { n: i + 1 }), short: `${i + 1}` })),
 ])
 
 /** A tab's badge: ★ shared, the player's number, the keyboard's player. */
@@ -462,35 +463,35 @@ function badge(t: Tab): string {
 
 /** A tab's second line in Big Picture. */
 function subtitle(t: Tab): string {
-  if (t === null) return 'Commune'
+  if (t === null) return tr('controls.tabs.shared')
   const pad = padOf(t)
   const keys = t === keyboardPlays.value
-  return pad ? FAMILY_NAMES[pad.family] + (keys ? ' + clavier' : '') : keys ? 'Clavier' : 'Sans manette'
+  return pad ? (keys ? tr('controls.tabs.padAndKeyboard', { pad: FAMILY_NAMES[pad.family] }) : FAMILY_NAMES[pad.family]) : keys ? tr('controls.tabs.keyboard') : tr('controls.tabs.noPad')
 }
 
 /** What the tab edits, in words. */
 const scopeText = computed(() => {
-  if (padTab.value === null) return 'La disposition de tous les joueurs qui n’ont pas la leur.'
+  if (padTab.value === null) return tr('controls.scope.all')
   if (isKeyboard.value) {
-    return `Joueur ${padTab.value + 1} (${PLAYER_COLOR_NAMES[padTab.value]}), clavier et souris : une touche ou un bouton de souris par contrôle.`
+    return tr('controls.scope.keyboard', { n: padTab.value + 1, color: PLAYER_COLOR_NAMES[padTab.value]! })
   }
-  const who = `Joueur ${padTab.value + 1} (${PLAYER_COLOR_NAMES[padTab.value]})`
-  return ownLayout.value ? `${who} : sa propre disposition.` : `${who} : la disposition de tous les joueurs ; changer un contrôle lui donne la sienne.`
+  const params = { n: padTab.value + 1, color: PLAYER_COLOR_NAMES[padTab.value]! }
+  return ownLayout.value ? tr('controls.scope.own', params) : tr('controls.scope.shared', params)
 })
 
-const resetLabel = computed(() => (isKeyboard.value || padTab.value === null ? 'Par défaut' : 'Disposition commune'))
+const resetLabel = computed(() => (isKeyboard.value || padTab.value === null ? tr('controls.actions.default') : tr('controls.actions.shared')))
 const canReset = computed(() => isKeyboard.value || padTab.value === null || ownLayout.value)
 
 const hints = computed(() => {
   const confirm = hintFamily.value === 'switch' ? 'east' : 'south'
   const back = hintFamily.value === 'switch' ? 'south' : 'east'
   return [
-    { position: 'left_shoulder' as Position, also: 'right_shoulder' as Position, label: 'Onglet', action: () => cycleTab(1), disabled: false },
-    { position: confirm as Position, label: 'Choisir', action: () => (document.activeElement as HTMLElement | null)?.click(), disabled: false },
+    { position: 'left_shoulder' as Position, also: 'right_shoulder' as Position, label: tr('controls.hints.tab'), action: () => cycleTab(1), disabled: false },
+    { position: confirm as Position, label: tr('controls.hints.choose'), action: () => (document.activeElement as HTMLElement | null)?.click(), disabled: false },
     { position: 'north' as Position, label: resetLabel.value, action: resetTab, disabled: !canReset.value },
-    { position: 'west' as Position, label: 'Annuler', action: undo, disabled: !changed.value },
-    { position: back as Position, label: 'Retour', action: leave, disabled: false },
-    { position: 'start' as Position, label: 'Valider', action: () => void save(), disabled: !changed.value || !allValid.value },
+    { position: 'west' as Position, label: tr('controls.actions.undo'), action: undo, disabled: !changed.value },
+    { position: back as Position, label: tr('controls.hints.back'), action: leave, disabled: false },
+    { position: 'start' as Position, label: tr('controls.actions.save'), action: () => void save(), disabled: !changed.value || !allValid.value },
   ]
 })
 
@@ -515,11 +516,11 @@ const hints = computed(() => {
           :style="{ background: colorOf(t.id) }"
         >{{ badge(t.id) }}</span>
         <span class="min-w-0">
-          <span class="flex items-center gap-1.5 truncate font-semibold">{{ t.id === null ? 'Tous' : t.label }}<KeyboardIcon v-if="t.id !== null && t.id === keyboardPlays" class="size-4 text-base-content/70" aria-label="avec le clavier" /></span>
+          <span class="flex items-center gap-1.5 truncate font-semibold">{{ t.id === null ? tr('controls.tabs.allShort') : t.label }}<KeyboardIcon v-if="t.id !== null && t.id === keyboardPlays" class="size-4 text-base-content/70" :aria-label="tr('controls.tabs.withKeyboard')" /></span>
           <span class="block truncate text-xs text-base-content/60">{{ subtitle(t.id) }}</span>
         </span>
-        <span v-if="t.id !== null && draft.players[t.id]" class="ml-auto size-2 shrink-0 rounded-full bg-base-content/70" title="Disposition propre" />
-        <TriangleAlert v-if="tabErrors.includes(t.id)" class="ml-auto size-5 shrink-0 text-error" aria-label="Boutons en double" />
+        <span v-if="t.id !== null && draft.players[t.id]" class="ml-auto size-2 shrink-0 rounded-full bg-base-content/70" :title="tr('controls.tabs.ownLayout')" />
+        <TriangleAlert v-if="tabErrors.includes(t.id)" class="ml-auto size-5 shrink-0 text-error" :aria-label="tr('controls.duplicates')" />
       </button>
     </div>
 
@@ -536,38 +537,38 @@ const hints = computed(() => {
           </span>
           {{ t.label }}
           <span v-if="t.id !== null && (padOf(t.id) || t.id === keyboardPlays)" class="text-xs text-base-content/60">{{ subtitle(t.id) }}</span>
-          <TriangleAlert v-if="tabErrors.includes(t.id)" class="size-3.5 text-error" aria-label="Boutons en double" />
+          <TriangleAlert v-if="tabErrors.includes(t.id)" class="size-3.5 text-error" :aria-label="tr('controls.duplicates')" />
         </button>
       </div>
-      <span v-if="game" class="badge" :class="overridden ? 'badge-primary' : 'badge-ghost'">{{ overridden ? 'Personnalisé' : 'Global' }}</span>
-      <button v-if="game && overridden" type="button" data-nav class="btn btn-ghost btn-xs" @click="useGlobal">Revenir au global</button>
+      <span v-if="game" class="badge" :class="overridden ? 'badge-primary' : 'badge-ghost'">{{ overridden ? tr('controls.custom') : tr('controls.global') }}</span>
+      <button v-if="game && overridden" type="button" data-nav class="btn btn-ghost btn-xs" @click="useGlobal">{{ tr('controls.backToGlobal') }}</button>
     </div>
 
     <div class="flex min-h-0 flex-col" :class="fullscreen ? 'flex-1 gap-4 overflow-y-auto pb-4' : 'gap-3'">
     <p v-if="!isKeyboard || (fullscreen && game)" class="flex flex-wrap items-center gap-2 border-l-4 pl-3" :class="fullscreen ? 'mx-10 text-base' : 'text-sm'" :style="{ borderColor: accent }" data-scope>
       <span>{{ scopeText }}</span>
-      <span v-if="!pads.length && !isKeyboard" class="text-base-content/60">Aucune manette détectée : choisissez un contrôle puis le bouton dans la liste.</span>
+      <span v-if="!pads.length && !isKeyboard" class="text-base-content/60">{{ tr('controls.noPad') }}</span>
       <template v-if="fullscreen && game">
-        <span class="badge ml-auto" :class="overridden ? 'badge-primary' : 'badge-ghost'">{{ overridden ? 'Personnalisé' : 'Global' }}</span>
-        <button v-if="overridden" type="button" data-nav class="btn btn-ghost btn-sm" @click="useGlobal">Revenir au global</button>
+        <span class="badge ml-auto" :class="overridden ? 'badge-primary' : 'badge-ghost'">{{ overridden ? tr('controls.custom') : tr('controls.global') }}</span>
+        <button v-if="overridden" type="button" data-nav class="btn btn-ghost btn-sm" @click="useGlobal">{{ tr('controls.backToGlobal') }}</button>
       </template>
     </p>
 
     <!-- A player's devices: their pad, and the keyboard and mouse joined like a new pad (with mouse look). -->
     <div v-if="padTab !== null" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm" :class="fullscreen ? 'mx-10' : ''" data-devices>
-      <div v-if="hasKeyboard" class="join" role="radiogroup" aria-label="Appareil affiché">
+      <div v-if="hasKeyboard" class="join" role="radiogroup" :aria-label="tr('controls.devices.label')">
         <button
           type="button" role="radio" data-nav class="btn btn-sm join-item gap-1.5" :class="device === 'pad' ? 'btn-active' : 'btn-ghost'"
           :aria-checked="device === 'pad'" data-device="pad" @click="device = 'pad'"
-        ><Gamepad2 class="size-4" aria-hidden="true" /> Manette</button>
+        ><Gamepad2 class="size-4" aria-hidden="true" /> {{ tr('controls.devices.pad') }}</button>
         <button
           type="button" role="radio" data-nav class="btn btn-sm join-item gap-1.5" :class="device === 'keyboard' ? 'btn-active' : 'btn-ghost'"
           :aria-checked="device === 'keyboard'" data-device="keyboard" @click="device = 'keyboard'"
-        ><KeyboardIcon class="size-4" aria-hidden="true" /> Clavier et souris</button>
+        ><KeyboardIcon class="size-4" aria-hidden="true" /> {{ tr('controls.devices.keyboard') }}</button>
       </div>
       <button v-if="!hasKeyboard" type="button" data-nav class="btn btn-sm btn-ghost gap-1.5" data-join-keyboard @click="joinKeyboard">
-        <KeyboardIcon class="size-4" aria-hidden="true" /> Rejoindre avec le clavier et la souris
-        <span v-if="keyboardPlays !== null" class="text-base-content/60">(pris au joueur {{ keyboardPlays + 1 }})</span>
+        <KeyboardIcon class="size-4" aria-hidden="true" /> {{ tr('controls.devices.join') }}
+        <span v-if="keyboardPlays !== null" class="text-base-content/60">{{ tr('controls.devices.takenFrom', { n: keyboardPlays + 1 }) }}</span>
       </button>
       <template v-if="isKeyboard">
         <label class="flex items-center gap-2">
@@ -575,10 +576,10 @@ const hints = computed(() => {
             type="checkbox" class="toggle toggle-sm" data-nav :checked="keyboard.mouseLook" data-mouse-look
             @change="setKeyboard({ mouseLook: ($event.target as HTMLInputElement).checked })"
           />
-          Souris = stick droit
+          {{ tr('controls.devices.mouseLook') }}
         </label>
         <label v-if="keyboard.mouseLook" class="flex items-center gap-2">
-          Sensibilité
+          {{ tr('controls.devices.sensitivity') }}
           <input
             type="range" class="range range-xs w-24" min="0.25" max="3" step="0.25" data-nav :value="keyboard.sensitivity"
             @input="setKeyboard({ sensitivity: Number(($event.target as HTMLInputElement).value) })"
@@ -587,7 +588,7 @@ const hints = computed(() => {
         </label>
       </template>
       <button v-if="hasKeyboard" type="button" data-nav class="btn btn-sm btn-ghost ml-auto" data-leave-keyboard @click="leaveKeyboard">
-        Retirer le clavier
+        {{ tr('controls.devices.leave') }}
       </button>
     </div>
 
@@ -602,12 +603,12 @@ const hints = computed(() => {
             class="flex w-full items-center gap-2 rounded-box border-2 px-2.5 text-left text-sm transition-colors focus-visible:outline-none"
             :class="[errors.has(t.id) ? 'border-error bg-error/10 text-error' : selected === t.id ? '' : 'border-base-content/10 bg-base-200', side === 1 ? 'flex-row-reverse text-right' : '', isKeyboard ? 'py-0' : 'py-0.5']"
             :style="!errors.has(t.id) && selected === t.id ? { borderColor: accent, background: `color-mix(in oklab, ${accent} 18%, transparent)` } : {}"
-            :aria-label="`${t.label} : ${t.boundName}${errors.has(t.id) ? (isKeyboard ? ' (touche en double)' : ' (bouton en double)') : ''}`"
+            :aria-label="tr(errors.has(t.id) ? (isKeyboard ? 'controls.entry.keyTwice' : 'controls.entry.buttonTwice') : 'controls.entry.bound', { control: t.label, bound: t.boundName })"
             @click="choose(t.id)"
           >
             <img v-if="t.own" :src="t.own" alt="" class="shrink-0" :class="isKeyboard ? 'size-5' : 'size-6'" />
             <span class="min-w-0 flex-1 truncate font-medium">{{ t.label }}</span>
-            <span v-if="capture?.target === t.id" class="loading loading-dots loading-xs" aria-label="En attente" />
+            <span v-if="capture?.target === t.id" class="loading loading-dots loading-xs" :aria-label="tr('controls.capture.waiting')" />
             <img v-else-if="t.bound" :src="t.bound" :alt="t.boundName" class="shrink-0" :class="isKeyboard ? 'size-6' : 'size-7'" data-bound />
             <kbd v-else class="kbd kbd-sm" data-bound>{{ t.boundName }}</kbd>
           </button>
@@ -626,15 +627,14 @@ const hints = computed(() => {
     <div v-if="capture" class="flex flex-col gap-2 rounded-box border-2 bg-base-200 p-3" :class="fullscreen ? 'mx-10' : ''" :style="{ borderColor: accent }" role="status">
       <p class="text-sm">
         <span class="font-semibold">{{ entries.find(t => t.id === capture!.target)?.label }}</span>
-        <template v-if="padTab !== null"> (joueur {{ padTab + 1 }})</template> :
-        <template v-if="isKeyboard">appuyez sur une touche, ou cliquez dans le cadre avec le bouton de souris voulu.</template>
-        <template v-else>appuyez sur le bouton {{ capture.pad === null ? 'd’une manette' : 'de la manette' }}, ou choisissez-le ici.</template>
-        <kbd class="kbd kbd-sm">Échap</kbd> annule.
+        <template v-if="padTab !== null"> {{ tr('controls.capture.player', { n: padTab + 1 }) }}</template> :
+        {{ tr(isKeyboard ? 'controls.capture.key' : capture.pad === null ? 'controls.capture.anyPad' : 'controls.capture.thisPad') }}
+        <kbd class="kbd kbd-sm">{{ tr('controls.capture.escape') }}</kbd> {{ tr('controls.capture.cancels') }}
       </p>
       <div
         v-if="isKeyboard" class="grid h-16 place-items-center rounded-box border border-dashed border-base-content/30 text-sm text-base-content/60"
         data-mouse-zone @mousedown="onCaptureMouse" @contextmenu.prevent
-      >Clic gauche, droit ou molette ici</div>
+      >{{ tr('controls.capture.mouseZone') }}</div>
       <div v-else class="flex flex-wrap gap-1">
         <button
           v-for="p in POSITIONS" :key="p" type="button" class="btn btn-ghost btn-square btn-sm" :title="POSITION_NAMES[p]"
@@ -643,12 +643,12 @@ const hints = computed(() => {
           <img v-if="glyphUrl(family, p)" :src="glyphUrl(family, p)!" alt="" class="size-6" />
         </button>
       </div>
-      <button type="button" class="btn btn-ghost btn-sm self-end" @click="cancelCapture">Annuler</button>
+      <button type="button" class="btn btn-ghost btn-sm self-end" @click="cancelCapture">{{ tr('controls.actions.cancel') }}</button>
     </div>
 
     <div v-if="!allValid" role="alert" class="alert alert-error alert-soft py-2 text-sm" :class="fullscreen ? 'mx-10' : ''">
       <TriangleAlert class="size-4" />
-      Des contrôles partagent un bouton ou une touche (en rouge) : donnez à chacun le sien pour pouvoir valider.
+      {{ tr('controls.duplicatesAlert') }}
     </div>
     </div>
 
@@ -666,7 +666,7 @@ const hints = computed(() => {
 
     <div v-else class="flex flex-wrap items-center gap-2">
       <span class="flex flex-wrap items-center gap-3 text-xs text-base-content/60">
-        <span v-for="h in hints.filter(x => ['Onglet', 'Choisir', 'Valider'].includes(x.label))" :key="h.label" class="flex items-center gap-1">
+        <span v-for="h in hints.filter(x => [tr('controls.hints.tab'), tr('controls.hints.choose'), tr('controls.actions.save')].includes(x.label))" :key="h.label" class="flex items-center gap-1">
           <img :src="glyphUrl(hintFamily, h.position)!" alt="" class="size-5" />
           <img v-if="h.also" :src="glyphUrl(hintFamily, h.also)!" alt="" class="-ml-1 size-5" />
           {{ h.label }}
@@ -674,10 +674,10 @@ const hints = computed(() => {
       </span>
       <span class="ml-auto" />
       <button v-if="canReset" type="button" data-nav class="btn btn-ghost btn-sm gap-1" @click="resetTab">
-        <RotateCcw class="size-4" /> {{ isKeyboard || padTab === null ? 'Par défaut' : 'Reprendre la disposition commune' }}
+        <RotateCcw class="size-4" /> {{ isKeyboard || padTab === null ? tr('controls.actions.default') : tr('controls.actions.takeShared') }}
       </button>
-      <button type="button" data-nav class="btn btn-ghost btn-sm" :disabled="!changed" @click="undo">Annuler</button>
-      <button type="button" data-nav class="btn btn-primary btn-sm" :disabled="!changed || !allValid" data-save @click="save">Valider</button>
+      <button type="button" data-nav class="btn btn-ghost btn-sm" :disabled="!changed" @click="undo">{{ tr('controls.actions.undo') }}</button>
+      <button type="button" data-nav class="btn btn-primary btn-sm" :disabled="!changed || !allValid" data-save @click="save">{{ tr('controls.actions.save') }}</button>
     </div>
   </div>
 </template>

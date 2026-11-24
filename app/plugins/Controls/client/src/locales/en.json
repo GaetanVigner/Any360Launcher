@@ -1,0 +1,121 @@
+{
+  "title": "Controls",
+  "saved": "Layout saved.",
+  "saveFailed": "The layout could not be saved.",
+  "custom": "Custom",
+  "global": "Global",
+  "backToGlobal": "Back to global",
+  "noPad": "No controller detected: choose a control, then its button in the list.",
+  "duplicates": "Duplicate buttons",
+  "duplicatesAlert": "Some controls share a button or key (in red): give each its own to save.",
+  "tabs": {
+    "all": "All players",
+    "allShort": "All",
+    "player": "Player {n}",
+    "shared": "Shared",
+    "padAndKeyboard": "{pad} + keyboard",
+    "keyboard": "Keyboard",
+    "noPad": "No controller",
+    "withKeyboard": "with the keyboard",
+    "ownLayout": "Own layout"
+  },
+  "scope": {
+    "all": "The layout of every player who has none of their own.",
+    "keyboard": "Player {n} ({color}), keyboard and mouse: one key or mouse button per control.",
+    "own": "Player {n} ({color}): their own layout.",
+    "shared": "Player {n} ({color}): the layout of all players; changing a control gives them their own."
+  },
+  "actions": {
+    "default": "Default",
+    "shared": "Shared layout",
+    "takeShared": "Use the shared layout",
+    "undo": "Undo",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "hints": {
+    "tab": "Tab",
+    "choose": "Choose",
+    "back": "Back"
+  },
+  "devices": {
+    "label": "Device shown",
+    "pad": "Controller",
+    "keyboard": "Keyboard and mouse",
+    "join": "Join with keyboard and mouse",
+    "takenFrom": "(taken from player {n})",
+    "mouseLook": "Mouse = right stick",
+    "sensitivity": "Sensitivity",
+    "leave": "Remove the keyboard"
+  },
+  "entry": {
+    "bound": "{control}: {bound}",
+    "keyTwice": "{control}: {bound} (key used twice)",
+    "buttonTwice": "{control}: {bound} (button used twice)"
+  },
+  "capture": {
+    "waiting": "Waiting",
+    "player": "(player {n})",
+    "key": "press a key, or click in the frame with the mouse button you want.",
+    "anyPad": "press a button on any controller, or choose it here.",
+    "thisPad": "press the button on the controller, or choose it here.",
+    "escape": "Esc",
+    "cancels": "cancels.",
+    "mouseZone": "Left, right or middle click here"
+  },
+  "mouse": {
+    "left": "left click",
+    "right": "right click",
+    "middle": "middle click"
+  },
+  "colors": {
+    "0": "blue",
+    "1": "red",
+    "2": "green",
+    "3": "pink"
+  },
+  "targets": {
+    "lt": "Left trigger",
+    "lb": "Left bumper",
+    "back": "Back",
+    "ls": "Left stick click",
+    "up": "D-pad up",
+    "left": "D-pad left",
+    "right": "D-pad right",
+    "down": "D-pad down",
+    "rt": "Right trigger",
+    "rb": "Right bumper",
+    "start": "Start",
+    "y": "Y",
+    "x": "X",
+    "b": "B",
+    "a": "A",
+    "rs": "Right stick click",
+    "lstick_up": "Left stick up",
+    "lstick_down": "Left stick down",
+    "lstick_left": "Left stick left",
+    "lstick_right": "Left stick right",
+    "rstick_up": "Right stick up",
+    "rstick_down": "Right stick down",
+    "rstick_left": "Right stick left",
+    "rstick_right": "Right stick right"
+  },
+  "positions": {
+    "south": "bottom button",
+    "east": "right button",
+    "west": "left button",
+    "north": "top button",
+    "left_shoulder": "left bumper (LB)",
+    "right_shoulder": "right bumper (RB)",
+    "left_trigger": "left trigger",
+    "right_trigger": "right trigger",
+    "left_stick": "left stick click",
+    "right_stick": "right stick click",
+    "dpad_up": "D-pad up",
+    "dpad_down": "D-pad down",
+    "dpad_left": "D-pad left",
+    "dpad_right": "D-pad right",
+    "start": "Start",
+    "back": "Back"
+  }
+}
