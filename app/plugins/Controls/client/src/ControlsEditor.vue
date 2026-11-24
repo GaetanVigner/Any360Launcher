@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Keyboard as KeyboardIcon, RotateCcw, TriangleAlert } from 'lucide-vue-next'
+import { Gamepad2, Keyboard as KeyboardIcon, RotateCcw, TriangleAlert } from 'lucide-vue-next'
 import { getOptions, notify, setOption } from '@any360/launcher'
 import ControllerDiagram from './ControllerDiagram.vue'
 import { ANCHORS, VIEWBOX } from './anchors'
@@ -13,7 +13,7 @@ import {
   defaultKeyboard, KEY_TARGETS, keyDuplicates, keyName, mouseName, sourceLabel, type Keyboard, type KeySource, type KeyTarget,
 } from './keyboard'
 import { FAMILY_NAMES, usePads, type Direction, type Family } from './pads'
-import { KEYBOARD_COLOR, playerColor, PLAYER_COLOR_NAMES, rumble } from './players'
+import { playerColor, PLAYER_COLOR_NAMES, rumble } from './players'
 
 /**
  * The remap page: the Xbox 360 controller the title reads, its controls in two columns with a line from the selected
@@ -31,7 +31,8 @@ import { KEYBOARD_COLOR, playerColor, PLAYER_COLOR_NAMES, rumble } from './playe
 const props = defineProps<{ game?: { id: string; title?: string }; fullscreen?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
-type Tab = number | null | 'keyboard'
+type Tab = number | null
+type Device = 'pad' | 'keyboard'
 
 const root = ref<HTMLElement | null>(null)
 const area = ref<HTMLElement | null>(null)
@@ -45,6 +46,8 @@ const draft = ref<Layouts>(readLayouts(null))
 const keyboardPlayer = ref('')
 const savedKeyboardPlayer = ref('')
 const tab = ref<Tab>(null)
+/** On the page of the player who has the keyboard: which of their devices is shown. */
+const device = ref<Device>('pad')
 const selected = ref<KeyTarget>('a')
 const lastFamily = ref<Family>('xbox360')
 
@@ -66,8 +69,10 @@ async function load() {
 }
 watch(() => props.game?.id, load, { immediate: true })
 
-const isKeyboard = computed(() => tab.value === 'keyboard')
-const padTab = computed<number | null>(() => (typeof tab.value === 'number' ? tab.value : null))
+const padTab = computed<number | null>(() => tab.value)
+/** The player this page shows has the keyboard. */
+const hasKeyboard = computed(() => padTab.value !== null && padTab.value === keyboardPlays.value)
+const isKeyboard = computed(() => hasKeyboard.value && device.value === 'keyboard')
 const layout = computed<Layout>(() => layoutOf(draft.value, padTab.value))
 const keyboard = computed<Keyboard>(() => draft.value.keyboard ?? defaultKeyboard())
 const ownLayout = computed(() => padTab.value !== null && draft.value.players[padTab.value] !== null)
@@ -80,7 +85,7 @@ const tabErrors = computed<Tab[]>(() => [
   // A player with the shared layout shares its problems: only the shared tab and players' own layouts are flagged.
   ...[null, ...Array.from({ length: PLAYERS }, (_, i) => i)]
     .filter(t => (t === null || draft.value.players[t]) && duplicates(layoutOf(draft.value, t)).size > 0),
-  ...(keyboardValid.value ? [] : ['keyboard' as const]),
+  ...(keyboardValid.value || keyboardPlays.value === null ? [] : [keyboardPlays.value]),
 ].filter(t => t !== tab.value))
 
 // --- The entries of the current tab -------------------------------------------------------------------------------
@@ -118,7 +123,7 @@ const capture = ref<{ target: KeyTarget; pad: number | null; until: number } | n
 let captureTimer: number | undefined
 const CAPTURE_MS = 6000
 
-const padOf = (player: Tab) => (typeof player === 'number' ? pads.value.find(p => p.player === player) : undefined)
+const padOf = (player: Tab) => (player === null ? undefined : pads.value.find(p => p.player === player))
 const family = computed<Family>(() => padOf(tab.value)?.family ?? lastFamily.value)
 const hintFamily = computed<Family>(() => lastFamily.value)
 
@@ -173,25 +178,47 @@ const { pads } = usePads({
 /** Shows a tab; a player's tab makes that player's pad rumble, so the player in hand knows whose layout this is. */
 function selectTab(next: Tab) {
   tab.value = next
+  // A player with the keyboard and no pad: their keyboard.
+  device.value = next !== null && next === keyboardPlays.value && !padOf(next) ? 'keyboard' : 'pad'
   if (!entries.value.some(e => e.id === selected.value)) selected.value = 'a'
   const pad = padOf(next)
   if (pad) rumble(pad.index)
 }
 
-const TAB_ORDER: Tab[] = [null, ...Array.from({ length: PLAYERS }, (_, i) => i), 'keyboard']
+const TAB_ORDER: Tab[] = [null, ...Array.from({ length: PLAYERS }, (_, i) => i)]
 
 function cycleTab(delta: number) {
   selectTab(TAB_ORDER[(TAB_ORDER.indexOf(tab.value) + delta + TAB_ORDER.length) % TAB_ORDER.length] ?? null)
 }
 
-/** The keyboard's player as a number (0 for the first), or null when it plays none. */
+/**
+ * The keyboard's player as a number (0 for the first), or null when it plays none ("0", or unset: left to the game,
+ * whose runtime keeps the keyboard off unless its own settings turn it on).
+ */
 const keyboardPlays = computed<number | null>(() => {
-  const n = Number(keyboardPlayer.value || '1')
+  const n = Number(keyboardPlayer.value || '0')
   return n >= 1 && n <= PLAYERS ? n - 1 : null
 })
-const colorOf = (t: Tab) => (t === 'keyboard' ? (keyboardPlays.value === null ? KEYBOARD_COLOR : playerColor(keyboardPlays.value)) : playerColor(t))
+const colorOf = (t: Tab) => playerColor(t)
 const accent = computed(() => colorOf(tab.value))
-const lit = computed(() => (isKeyboard.value ? keyboardPlays.value : padTab.value))
+const lit = computed(() => padTab.value)
+
+/** The keyboard and mouse join the shown player, as a new pad would (taken from another player if it had them). */
+function joinKeyboard() {
+  if (padTab.value === null) return
+  keyboardPlayer.value = String(padTab.value + 1)
+  device.value = 'keyboard'
+}
+
+function leaveKeyboard() {
+  keyboardPlayer.value = '0'
+  device.value = 'pad'
+}
+
+// Pad and keyboard entries differ (the keyboard adds the sticks' directions): keep a selection that exists.
+watch(entries, list => {
+  if (!list.some(e => e.id === selected.value)) selected.value = 'a'
+})
 
 // --- Focus and the line -------------------------------------------------------------------------------------------
 
@@ -312,15 +339,10 @@ function assign(position: Position) {
   }
 }
 
-/** Editing the keyboard's layout gives it a player (the first) when it had the runtime's default. */
-function keyboardEdited() {
-  if (keyboardPlayer.value === '') keyboardPlayer.value = '1'
-}
 
 function assignKey(source: KeySource) {
   const target = finish()
   if (!target) return
-  keyboardEdited()
   draft.value.keyboard = { ...keyboard.value, layout: { ...keyboard.value.layout, [target]: source } }
 }
 
@@ -338,7 +360,6 @@ function onCaptureMouse(event: MouseEvent) {
 }
 
 function setKeyboard(change: Partial<Keyboard>) {
-  keyboardEdited()
   draft.value.keyboard = { ...keyboard.value, ...change }
 }
 
@@ -395,7 +416,7 @@ function undo() {
 async function save() {
   if (!allValid.value || !changed.value) return
   // A keyboard player plays the layout this page shows (the default one until changed).
-  const layouts = keyboardPlays.value !== null && keyboardPlayer.value !== '' ? { ...draft.value, keyboard: keyboard.value } : draft.value
+  const layouts = keyboardPlays.value !== null ? { ...draft.value, keyboard: keyboard.value } : draft.value
   let next = writeLayouts(layouts, value.value)
   // A game going back to "every control on its own button" while the global layout moves some: say so explicitly.
   if (props.game && next === null && globalValue.value) {
@@ -431,32 +452,28 @@ function leave() {
 const tabs = computed(() => [
   { id: null as Tab, label: 'Tous les joueurs', short: 'Tous' },
   ...Array.from({ length: PLAYERS }, (_, i) => ({ id: i as Tab, label: `Joueur ${i + 1}`, short: `${i + 1}` })),
-  { id: 'keyboard' as Tab, label: 'Clavier et souris', short: 'Clavier' },
 ])
 
 /** A tab's badge: ★ shared, the player's number, the keyboard's player. */
 function badge(t: Tab): string {
   if (t === null) return '★'
-  if (t === 'keyboard') return keyboardPlays.value === null ? '–' : String(keyboardPlays.value + 1)
   return String(t + 1)
 }
 
 /** A tab's second line in Big Picture. */
 function subtitle(t: Tab): string {
   if (t === null) return 'Commune'
-  if (t === 'keyboard') return keyboardPlays.value === null ? 'Désactivés' : `Joueur ${keyboardPlays.value + 1}`
   const pad = padOf(t)
-  return pad ? FAMILY_NAMES[pad.family] : 'Sans manette'
+  const keys = t === keyboardPlays.value
+  return pad ? FAMILY_NAMES[pad.family] + (keys ? ' + clavier' : '') : keys ? 'Clavier' : 'Sans manette'
 }
 
 /** What the tab edits, in words. */
 const scopeText = computed(() => {
-  if (isKeyboard.value) {
-    return keyboardPlays.value === null
-      ? 'Clavier et souris désactivés : aucun joueur ne les utilise.'
-      : `Clavier et souris : joueur ${keyboardPlays.value + 1} (${PLAYER_COLOR_NAMES[keyboardPlays.value]}). Une touche ou un bouton de souris par contrôle.`
-  }
   if (padTab.value === null) return 'La disposition de tous les joueurs qui n’ont pas la leur.'
+  if (isKeyboard.value) {
+    return `Joueur ${padTab.value + 1} (${PLAYER_COLOR_NAMES[padTab.value]}), clavier et souris : une touche ou un bouton de souris par contrôle.`
+  }
   const who = `Joueur ${padTab.value + 1} (${PLAYER_COLOR_NAMES[padTab.value]})`
   return ownLayout.value ? `${who} : sa propre disposition.` : `${who} : la disposition de tous les joueurs ; changer un contrôle lui donne la sienne.`
 })
@@ -477,10 +494,6 @@ const hints = computed(() => {
   ]
 })
 
-const keyboardPlayerChoices = [
-  { value: '0', label: 'Aucun' },
-  ...Array.from({ length: PLAYERS }, (_, i) => ({ value: String(i + 1), label: `Joueur ${i + 1}` })),
-]
 </script>
 
 <template>
@@ -489,7 +502,7 @@ const keyboardPlayerChoices = [
     data-controls @focusin="onFocusIn"
   >
     <!-- Whose layout: players with their number and colour, and the keyboard (cards in Big Picture, tabs on the desktop). -->
-    <div v-if="fullscreen" role="tablist" class="grid grid-cols-6 gap-3 px-10" data-players>
+    <div v-if="fullscreen" role="tablist" class="grid grid-cols-5 gap-3 px-10" data-players>
       <button
         v-for="t in tabs" :key="String(t.id)" type="button" role="tab" data-nav :aria-selected="tab === t.id"
         class="relative flex items-center gap-2.5 overflow-hidden rounded-box border-2 bg-base-200 py-2 pl-4 pr-3 text-left transition"
@@ -500,12 +513,12 @@ const keyboardPlayerChoices = [
         <span
           class="grid size-9 shrink-0 place-items-center rounded-full text-lg font-bold text-white"
           :style="{ background: colorOf(t.id) }"
-        ><KeyboardIcon v-if="t.id === 'keyboard'" class="size-5" aria-hidden="true" /><template v-else>{{ badge(t.id) }}</template></span>
+        >{{ badge(t.id) }}</span>
         <span class="min-w-0">
-          <span class="block truncate font-semibold">{{ t.id === null ? 'Tous' : t.id === 'keyboard' ? 'Clavier' : t.label }}</span>
+          <span class="flex items-center gap-1.5 truncate font-semibold">{{ t.id === null ? 'Tous' : t.label }}<KeyboardIcon v-if="t.id !== null && t.id === keyboardPlays" class="size-4 text-base-content/70" aria-label="avec le clavier" /></span>
           <span class="block truncate text-xs text-base-content/60">{{ subtitle(t.id) }}</span>
         </span>
-        <span v-if="typeof t.id === 'number' && draft.players[t.id]" class="ml-auto size-2 shrink-0 rounded-full bg-base-content/70" title="Disposition propre" />
+        <span v-if="t.id !== null && draft.players[t.id]" class="ml-auto size-2 shrink-0 rounded-full bg-base-content/70" title="Disposition propre" />
         <TriangleAlert v-if="tabErrors.includes(t.id)" class="ml-auto size-5 shrink-0 text-error" aria-label="Boutons en double" />
       </button>
     </div>
@@ -519,10 +532,10 @@ const keyboardPlayerChoices = [
           @click="selectTab(t.id)"
         >
           <span class="grid size-5 place-items-center rounded-full text-[0.7rem] font-bold text-white" :style="{ background: colorOf(t.id) }">
-            <KeyboardIcon v-if="t.id === 'keyboard'" class="size-3" aria-hidden="true" /><template v-else>{{ badge(t.id) }}</template>
+            {{ badge(t.id) }}
           </span>
-          {{ t.id === 'keyboard' ? 'Clavier' : t.label }}
-          <span v-if="typeof t.id === 'number' && padOf(t.id)" class="text-xs text-base-content/60">{{ FAMILY_NAMES[padOf(t.id)!.family] }}</span>
+          {{ t.label }}
+          <span v-if="t.id !== null && (padOf(t.id) || t.id === keyboardPlays)" class="text-xs text-base-content/60">{{ subtitle(t.id) }}</span>
           <TriangleAlert v-if="tabErrors.includes(t.id)" class="size-3.5 text-error" aria-label="Boutons en double" />
         </button>
       </div>
@@ -531,7 +544,7 @@ const keyboardPlayerChoices = [
     </div>
 
     <div class="flex min-h-0 flex-col" :class="fullscreen ? 'flex-1 gap-4 overflow-y-auto pb-4' : 'gap-3'">
-    <p class="flex flex-wrap items-center gap-2 border-l-4 pl-3" :class="fullscreen ? 'mx-10 text-base' : 'text-sm'" :style="{ borderColor: accent }" data-scope>
+    <p v-if="!isKeyboard || (fullscreen && game)" class="flex flex-wrap items-center gap-2 border-l-4 pl-3" :class="fullscreen ? 'mx-10 text-base' : 'text-sm'" :style="{ borderColor: accent }" data-scope>
       <span>{{ scopeText }}</span>
       <span v-if="!pads.length && !isKeyboard" class="text-base-content/60">Aucune manette détectée : choisissez un contrôle puis le bouton dans la liste.</span>
       <template v-if="fullscreen && game">
@@ -540,54 +553,62 @@ const keyboardPlayerChoices = [
       </template>
     </p>
 
-    <!-- The keyboard's player and mouse look. -->
-    <div v-if="isKeyboard" class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm" :class="fullscreen ? 'mx-10' : ''" data-keyboard-options>
-      <div class="flex items-center gap-2">
-        <span class="font-medium">Joue</span>
-        <div class="join">
-          <button
-            v-for="c in keyboardPlayerChoices" :key="c.value" type="button" data-nav class="btn btn-sm join-item"
-            :class="(keyboardPlayer || '1') === c.value ? 'btn-active' : 'btn-ghost'"
-            :style="(keyboardPlayer || '1') === c.value && c.value !== '0' ? { background: playerColor(Number(c.value) - 1), color: 'white' } : {}"
-            :data-keyboard-player="c.value" @click="keyboardPlayer = c.value"
-          >{{ c.label }}</button>
-        </div>
+    <!-- A player's devices: their pad, and the keyboard and mouse joined like a new pad (with mouse look). -->
+    <div v-if="padTab !== null" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm" :class="fullscreen ? 'mx-10' : ''" data-devices>
+      <div v-if="hasKeyboard" class="join" role="radiogroup" aria-label="Appareil affiché">
+        <button
+          type="button" role="radio" data-nav class="btn btn-sm join-item gap-1.5" :class="device === 'pad' ? 'btn-active' : 'btn-ghost'"
+          :aria-checked="device === 'pad'" data-device="pad" @click="device = 'pad'"
+        ><Gamepad2 class="size-4" aria-hidden="true" /> Manette</button>
+        <button
+          type="button" role="radio" data-nav class="btn btn-sm join-item gap-1.5" :class="device === 'keyboard' ? 'btn-active' : 'btn-ghost'"
+          :aria-checked="device === 'keyboard'" data-device="keyboard" @click="device = 'keyboard'"
+        ><KeyboardIcon class="size-4" aria-hidden="true" /> Clavier et souris</button>
       </div>
-      <label class="flex items-center gap-2">
-        <input
-          type="checkbox" class="toggle toggle-sm" data-nav :checked="keyboard.mouseLook" data-mouse-look
-          @change="setKeyboard({ mouseLook: ($event.target as HTMLInputElement).checked })"
-        />
-        La souris déplace le stick droit
-      </label>
-      <label v-if="keyboard.mouseLook" class="flex items-center gap-2">
-        Sensibilité
-        <input
-          type="range" class="range range-xs w-32" min="0.25" max="3" step="0.25" data-nav :value="keyboard.sensitivity"
-          @input="setKeyboard({ sensitivity: Number(($event.target as HTMLInputElement).value) })"
-        />
-        <span class="w-8 tabular-nums">{{ keyboard.sensitivity.toFixed(2) }}</span>
-      </label>
+      <button v-if="!hasKeyboard" type="button" data-nav class="btn btn-sm btn-ghost gap-1.5" data-join-keyboard @click="joinKeyboard">
+        <KeyboardIcon class="size-4" aria-hidden="true" /> Rejoindre avec le clavier et la souris
+        <span v-if="keyboardPlays !== null" class="text-base-content/60">(pris au joueur {{ keyboardPlays + 1 }})</span>
+      </button>
+      <template v-if="isKeyboard">
+        <label class="flex items-center gap-2">
+          <input
+            type="checkbox" class="toggle toggle-sm" data-nav :checked="keyboard.mouseLook" data-mouse-look
+            @change="setKeyboard({ mouseLook: ($event.target as HTMLInputElement).checked })"
+          />
+          Souris = stick droit
+        </label>
+        <label v-if="keyboard.mouseLook" class="flex items-center gap-2">
+          Sensibilité
+          <input
+            type="range" class="range range-xs w-24" min="0.25" max="3" step="0.25" data-nav :value="keyboard.sensitivity"
+            @input="setKeyboard({ sensitivity: Number(($event.target as HTMLInputElement).value) })"
+          />
+          <span class="w-8 tabular-nums">{{ keyboard.sensitivity.toFixed(2) }}</span>
+        </label>
+      </template>
+      <button v-if="hasKeyboard" type="button" data-nav class="btn btn-sm btn-ghost ml-auto" data-leave-keyboard @click="leaveKeyboard">
+        Retirer le clavier
+      </button>
     </div>
 
     <div
       ref="area" class="relative grid items-center gap-4"
       :class="fullscreen ? 'grid-cols-[minmax(13rem,1fr)_minmax(0,2.6fr)_minmax(13rem,1fr)] px-10' : 'shrink-0 grid-cols-[minmax(11rem,1fr)_minmax(0,2.4fr)_minmax(11rem,1fr)]'"
     >
-      <ul v-for="(column, side) in [left, right]" :key="side" class="flex flex-col gap-1.5" :class="side === 0 ? 'order-1' : 'order-3'">
+      <ul v-for="(column, side) in [left, right]" :key="side" class="flex flex-col" :class="[isKeyboard ? 'gap-0.5' : 'gap-1.5', side === 0 ? 'order-1' : 'order-3']">
         <li v-for="t in column" :key="t.id">
           <button
             type="button" data-nav :data-target="t.id"
-            class="flex w-full items-center gap-2 rounded-box border-2 px-2.5 py-1 text-left text-sm transition-colors focus-visible:outline-none"
-            :class="[errors.has(t.id) ? 'border-error bg-error/10 text-error' : selected === t.id ? '' : 'border-base-content/10 bg-base-200', side === 1 ? 'flex-row-reverse text-right' : '']"
+            class="flex w-full items-center gap-2 rounded-box border-2 px-2.5 text-left text-sm transition-colors focus-visible:outline-none"
+            :class="[errors.has(t.id) ? 'border-error bg-error/10 text-error' : selected === t.id ? '' : 'border-base-content/10 bg-base-200', side === 1 ? 'flex-row-reverse text-right' : '', isKeyboard ? 'py-0' : 'py-1']"
             :style="!errors.has(t.id) && selected === t.id ? { borderColor: accent, background: `color-mix(in oklab, ${accent} 18%, transparent)` } : {}"
             :aria-label="`${t.label} : ${t.boundName}${errors.has(t.id) ? (isKeyboard ? ' (touche en double)' : ' (bouton en double)') : ''}`"
             @click="choose(t.id)"
           >
-            <img v-if="t.own" :src="t.own" alt="" class="size-6 shrink-0" />
+            <img v-if="t.own" :src="t.own" alt="" class="shrink-0" :class="isKeyboard ? 'size-5' : 'size-6'" />
             <span class="min-w-0 flex-1 truncate font-medium">{{ t.label }}</span>
             <span v-if="capture?.target === t.id" class="loading loading-dots loading-xs" aria-label="En attente" />
-            <img v-else-if="t.bound" :src="t.bound" :alt="t.boundName" class="size-7 shrink-0" data-bound />
+            <img v-else-if="t.bound" :src="t.bound" :alt="t.boundName" class="shrink-0" :class="isKeyboard ? 'size-6' : 'size-7'" data-bound />
             <kbd v-else class="kbd kbd-sm" data-bound>{{ t.boundName }}</kbd>
           </button>
         </li>

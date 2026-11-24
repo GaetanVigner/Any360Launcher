@@ -250,13 +250,15 @@ copie `assets/glyphs` : Xbox 360, Xbox, PS3/4/5, Switch, Steam Controller, Steam
   une liste, `adjust` de `useSpatialNav`), et Contrôles s'y ouvre en plein écran, des cartes de joueurs (numéro, couleur, manette, disposition commune ou la sienne)
   et la barre du bas de Big Picture : LB/RB Joueur, A Choisir, Y Par défaut, X Annuler, B Retour, Start Valider
   (chaque indication est aussi un bouton à la souris).
-- **Clavier et souris** : un onglet de plus. Le joueur qu'ils jouent (Aucun, Joueur 1 à 4 : option `keyboardPlayer`,
-  passée en `--any360_keyboard_player`, Any360 `dcf106f`), la souris sur le stick droit (et sa sensibilité), et une
-  touche ou un bouton de souris (gauche, droit, molette : ceux que le pilote du runtime lit) par contrôle : les 16 de
-  la manette et les quatre directions de chaque stick. La touche se choisit en l'appuyant (`event.code` : la même place
-  en AZERTY et en QWERTY ; Échap annule), le bouton de souris en cliquant dans le cadre prévu. Disposition par défaut
-  d'un jeu PC (ZQSD/WASD par place, la souris, gâchettes sur les clics). Écrite en entier dans le profil
-  `keyboard_mouse`, qu'Any360 remet au pilote clavier du runtime (`keybind_*`, `mnk_mouse`).
+- **Clavier et souris** : ils rejoignent un joueur comme une nouvelle manette (« Rejoindre avec le clavier et la
+  souris » sur la page du joueur, pris à un autre joueur s'il les avait ; « Retirer le clavier »), option
+  `keyboardPlayer` passée en `--any360_keyboard_player` (Any360 `dcf106f`). La carte du joueur l'indique (« Xbox +
+  clavier ») et sa page bascule entre Manette et Clavier et souris : la souris sur le stick droit (et sa sensibilité),
+  et une touche ou un bouton de souris (gauche, droit, molette : ceux que le pilote du runtime lit) par contrôle, les
+  16 de la manette et les quatre directions de chaque stick. La touche se choisit en l'appuyant (`event.code` : la
+  même place en AZERTY et en QWERTY ; Échap annule), le bouton de souris en cliquant dans le cadre prévu. Disposition
+  par défaut d'un jeu PC (ZQSD/WASD par place, la souris, gâchettes sur les clics), écrite en entier dans le profil
+  `keyboard_mouse` qu'Any360 remet au pilote clavier du runtime (`keybind_*`, `mnk_mouse`).
 - **Stockage** : l'option `inputBindings`, le fichier de bindings d'Any360 (docs/GLYPHS.md section 2) en texte ; les
   entrées que la page n'édite pas (sticks, clavier/souris) sont gardées. Au lancement, le module l'écrit dans
   `<données du launcher>/bindings/<id>.json` et passe `--any360_input_bindings=<fichier>` (rien sans disposition).
