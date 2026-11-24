@@ -2,8 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { Gamepad2, LayoutDashboard, Monitor, Rocket, X } from 'lucide-vue-next'
 import { getExtensions } from '@GaetanVigner/client'
-import { KeyBindingTable, OptionRow, type Game } from '@any360/ui'
-import { bindings } from '../data'
+import { OptionRow, type Game } from '@any360/ui'
 import { getOptions, setOption } from '../launcher'
 
 /**
@@ -14,7 +13,8 @@ import { getOptions, setOption } from '../launcher'
  * (/api/launcher/options); a game gets the ones its manifest maps.
  *
  * Modules add rows through 'launcher.options.<category>' extensions; a
- * category with no core rows (Interface) only appears when a module fills it.
+ * category with no core rows (Contrôles, Interface) only appears when a
+ * module fills it. Contrôles' rows get the game (absent: global).
  */
 const props = defineProps<{ game?: Game }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -23,11 +23,12 @@ const dialog = ref<HTMLDialogElement | null>(null)
 watch(open, value => (value ? dialog.value?.showModal() : dialog.value?.close()), { flush: 'post' })
 
 const interfaceRows = getExtensions('launcher.options.interface')
+const controlsRows = getExtensions('launcher.options.controls')
 
 type CategoryId = 'video' | 'controls' | 'launch' | 'interface'
 const categories = computed(() => [
   { id: 'video' as const, label: 'Vidéo', icon: Monitor, show: true },
-  { id: 'controls' as const, label: 'Contrôles', icon: Gamepad2, show: true },
+  { id: 'controls' as const, label: 'Contrôles', icon: Gamepad2, show: controlsRows.length > 0 },
   { id: 'launch' as const, label: 'Lancement', icon: Rocket, show: !!props.game },
   { id: 'interface' as const, label: 'Interface', icon: LayoutDashboard, show: !props.game && interfaceRows.length > 0 },
 ].filter(c => c.show))
@@ -134,15 +135,7 @@ async function set(key: string, next: string | null) {
           </template>
 
           <template v-else-if="category === 'controls'">
-            <OptionRow label="Disposition" :scope="scope" :overridden="overridden('controlsProfile')" @reset="set('controlsProfile', null)">
-              <select class="select select-sm w-48" data-nav :value="value('controlsProfile') || 'default'" @change="set('controlsProfile', ($event.target as HTMLSelectElement).value)">
-                <option value="default">Any360 par défaut</option>
-                <option value="custom">Personnalisée</option>
-              </select>
-            </OptionRow>
-            <div class="py-4">
-              <KeyBindingTable :bindings="bindings" />
-            </div>
+            <component :is="row" v-for="(row, index) in controlsRows" :key="index" :game="game" />
           </template>
 
           <template v-else-if="category === 'launch' && game">

@@ -16,6 +16,7 @@ import type { Game } from '@any360/ui'
  *   registerExtension('launcher.game-sections', …)   sections of a game page, prop `game`
  *   registerExtension('launcher.navbar-actions', …)  buttons in the title bar
  *   registerExtension('launcher.options.interface', …) rows in Options › Interface
+ *   registerExtension('launcher.options.controls', …)  Options › Contrôles (prop `game`; the tab shows only when filled)
  * and from here: registerSection() for the title bar's tabs.
  */
 

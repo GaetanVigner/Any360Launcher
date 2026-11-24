@@ -15,8 +15,8 @@ app/
 │   ├─ GitHubUpdates/  historique des releases du dépôt du jeu
 │   └─ BigPicture/     mode manette / TV (client uniquement)
 ├─ editions/
-│   ├─ Open/           cœur + Library, Playtime, GitHubUpdates, BigPicture, Saves, Achievements, Store, Screenshots
-│   ├─ Standalone/     cœur + Achievements, Playtime, Screenshots + games/<id>/ (un seul jeu)
+│   ├─ Open/           cœur + Library, Playtime, GitHubUpdates, BigPicture, Saves, Achievements, Store, Screenshots, Controls
+│   ├─ Standalone/     cœur + Achievements, Playtime, Screenshots, Controls + games/<id>/ (un seul jeu)
 │   └─ <Edition>/shell coquille Tauri (3 lignes de Rust + tauri.conf.json)
 └─ Any360Launcher.App/           hôte de développement (Photino, modules chargés à chaud)
 ```
@@ -59,6 +59,7 @@ appelés à l'identique par chaque édition et par l'hôte de dev :
 | `IGameSource` | Library (dossiers de l'utilisateur) ; le cœur fournit `games/` à côté de l'app |
 | `ISessionObserver` | Playtime ; demain : synchro des saves, Steam rich presence |
 | `IGameDetails` | Playtime ajoute `playtimeMinutes`, `lastPlayed` ; Achievements `achievements` ; Screenshots `screenshots` |
+| `ILaunchArguments` | Controls (`--any360_input_bindings=<fichier>`), ajoutés après les options d'Any360 et avant `launchArguments` |
 
 **Client (`@any360/launcher`)** — partagé avec les bundles des modules par la
 même technique que `vue` dans NetVue (global + shim d'import map, voir
@@ -76,8 +77,9 @@ même technique que `vue` dans NetVue (global + shim d'import map, voir
 | `launcher.game-sections` | extension (prop `game`) | GitHubUpdates (Mises à jour) |
 | `launcher.navbar-actions` | extension | BigPicture (son bouton) |
 | `launcher.options.interface` | extension | BigPicture (« Big Picture avec une manette ») |
+| `launcher.options.controls` | extension (prop `game`) ; l'onglet n'apparaît que rempli | Controls (la page de remap) |
 | `registerSection()` | onglet de la barre du haut | Library (« Bibliothèque ») |
-| route `meta.fullscreen` | écran sans barre | BigPicture (`/bigpicture`) |
+| route `meta.fullscreen` | écran sans barre | BigPicture (`/bigpicture`), Controls (`/bigpicture/controls`) |
 
 Les données ajoutées par un module (temps de jeu, succès) s'affichent quand
 elles existent : sans Playtime, le hero n'a simplement pas de statistique.
@@ -86,8 +88,8 @@ elles existent : sans Playtime, le hero n'a simplement pas de statistique.
 
 | Édition | Modules | Distribution |
 |---|---|---|
-| **Standalone** | Achievements, Playtime, Screenshots (cœur + le jeu dans `games/<id>/`) | dans la release de chaque portage : `<Repo>-<tag>-windows-x64-standalone.zip`, fait par Any360Catalog `tools/package_standalone.py` |
-| **Open** | Library, Playtime, GitHubUpdates, BigPicture, Saves, Achievements, Store, Screenshots | open source ; sauvegardes locales, synchro vers un dossier au choix |
+| **Standalone** | Achievements, Playtime, Screenshots, Controls (cœur + le jeu dans `games/<id>/`) | dans la release de chaque portage : `<Repo>-<tag>-windows-x64-standalone.zip`, fait par Any360Catalog `tools/package_standalone.py` |
+| **Open** | Library, Playtime, GitHubUpdates, BigPicture, Saves, Achievements, Store, Screenshots, Controls | open source ; sauvegardes locales, synchro vers un dossier au choix |
 | **Steam** | Open + `edition.json` (synchro vers `{data}/steam-cloud`, Big Picture sur Steam Deck) | uniquement sur Steam : [`tools/steam/README.md`](../tools/steam/README.md) |
 | **Cloud** *(à venir)* | Open + modules d'un dépôt séparé, éventuellement privé/payant | — |
 
@@ -220,3 +222,29 @@ section « Captures d'écran » : les 8 dernières en vignettes puis « Tout voi
 boutons utilisables à la manette) et, sans capture, l'indication F5. Relue quand l'état du jeu change (après une
 session). Tests : `ScreenshotsTests` (.NET), `screenshots.test.ts`.
 
+## Contrôles (module Controls)
+
+Options › Contrôles, globales ou par jeu (« Global » / « Personnalisé », retour au global) ; en Big Picture la même
+page en plein écran (`/bigpicture/controls`). La page montre la manette Xbox 360 que lit le titre (dessin original),
+ses 16 contrôles en deux colonnes (gâchettes, boutons, Back / Start, clics des sticks, croix, A B X Y) et, comme la
+configuration de manette de Steam, une ligne de l'entrée sélectionnée vers sa place sur le dessin. Chaque entrée montre
+le bouton de la manette du joueur qui la fait, avec les glyphes d'Any360 (`tools/sync-glyphs.mjs <checkout Any360>`
+copie `assets/glyphs` : Xbox 360, Xbox, PS3/4/5, Switch, Steam Controller, Steam Deck).
+
+- **Manettes** : l'API Gamepad du navigateur, toutes les manettes ; la famille vient de l'id (vendeur / produit) ;
+  le joueur n est la n-ième manette (Any360 donne aussi la plus petite place libre). Chaque manette navigue (croix,
+  stick gauche), choisit avec son bouton de validation (A Xbox, croix PlayStation, A Switch), revient avec B (rond),
+  valide avec Start. Sans manette (WebKitGTK sans gamepad), la souris et le clavier suffisent : le bouton se choisit
+  dans une liste.
+- **Choisir un bouton** : sur la manette qui a choisi l'entrée (son appui de validation ne compte pas, le suivant
+  oui), ou n'importe laquelle quand l'entrée a été choisie à la souris ; Échap ou 6 s annulent.
+- **Doublons** : deux contrôles sur le même bouton sont en rouge (entrées et dessin) ; « Valider » attend que chacun
+  ait le sien, sur tous les onglets.
+- **Écran partagé** : un onglet « Tous les joueurs » (profil `gamepad`) et un par joueur ; changer un contrôle sur
+  l'onglet d'un joueur lui donne sa disposition (profil `player<n>`, base `gamepad`, Any360 `52e6916`). La page suit la
+  manette touchée en dernier vers l'onglet de son joueur.
+- **Stockage** : l'option `inputBindings`, le fichier de bindings d'Any360 (docs/GLYPHS.md section 2) en texte ; les
+  entrées que la page n'édite pas (sticks, clavier/souris) sont gardées. Au lancement, le module l'écrit dans
+  `<données du launcher>/bindings/<id>.json` et passe `--any360_input_bindings=<fichier>` (rien sans disposition).
+
+Tests : `ControlsTests` (.NET), `controls.test.ts`.

@@ -54,6 +54,7 @@
 		<ProjectReference Include="..\plugins\Saves\Saves.csproj" ReferenceOutputAssembly="false" Private="false" />
 		<ProjectReference Include="..\plugins\Achievements\Achievements.csproj" ReferenceOutputAssembly="false" Private="false" />
 		<ProjectReference Include="..\plugins\Screenshots\Screenshots.csproj" ReferenceOutputAssembly="false" Private="false" />
+		<ProjectReference Include="..\plugins\Controls\Controls.csproj" ReferenceOutputAssembly="false" Private="false" />
 		<ProjectReference Include="..\plugins\Store\Store.csproj" ReferenceOutputAssembly="false" Private="false" />
 	</ItemGroup>
 

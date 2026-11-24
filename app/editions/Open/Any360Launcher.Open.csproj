@@ -32,6 +32,7 @@
 		<TrimmerRootAssembly Include="Saves" />
 		<TrimmerRootAssembly Include="Achievements" />
 		<TrimmerRootAssembly Include="Screenshots" />
+		<TrimmerRootAssembly Include="Controls" />
 		<TrimmerRootAssembly Include="Store" />
 		<ProjectReference Include="..\..\Any360Launcher.Client\Any360Launcher.Client.esproj" ReferenceOutputAssembly="false" />
 		<Content Include="..\..\Any360Launcher.App\Window.json" Link="Window.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
@@ -45,6 +46,7 @@
 		<NetVuePlugin Include="..\..\plugins\Saves\Saves.csproj" />
 		<NetVuePlugin Include="..\..\plugins\Achievements\Achievements.csproj" />
 		<NetVuePlugin Include="..\..\plugins\Screenshots\Screenshots.csproj" />
+		<NetVuePlugin Include="..\..\plugins\Controls\Controls.csproj" />
 		<NetVuePlugin Include="..\..\plugins\Store\Store.csproj" />
 	</ItemGroup>
 

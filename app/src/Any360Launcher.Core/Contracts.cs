@@ -49,3 +49,15 @@ public interface IGameDetails
 {
     void Describe(GameManifest game, IDictionary<string, object?> view);
 }
+
+/// <summary>
+/// Adds arguments to a game's command line from its options — Controls: the
+/// player's button layouts, written to a file the game reads. Asked after
+/// Any360's own switches and before the free "launchArguments" option, also
+/// when the options window shows the command line (so keep it cheap and
+/// idempotent). Return nothing when the options leave the game as it is.
+/// </summary>
+public interface ILaunchArguments
+{
+    IEnumerable<string> ArgumentsFor(GameManifest game, IReadOnlyDictionary<string, string> effective);
+}

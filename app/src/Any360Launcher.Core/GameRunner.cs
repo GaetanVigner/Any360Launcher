@@ -8,8 +8,8 @@ namespace Any360Launcher.Core;
 /// The core's one job: find a game and start it with its options. Every
 /// IGameSource is asked for games; starting one passes the manifest's own
 /// arguments, then its mapped options (global + overrides), then Any360's
-/// own switches (Any360Options), then the game's
-/// free "launchArguments" option; every ISessionObserver hears about the
+/// own switches (Any360Options), then what modules add (ILaunchArguments),
+/// then the game's free "launchArguments" option; every ISessionObserver hears about the
 /// start and the end.
 ///
 /// Registered as an instance by the host, never by type: the host rebuilds its
@@ -100,6 +100,18 @@ public sealed class GameRunner(IServiceProvider services, OptionsStore options)
         var arguments = new List<string>((game.Arguments ?? []).Select(game.ExpandPlaceholders));
         arguments.AddRange(game.ArgumentsFor(effective).Select(game.ExpandPlaceholders));
         arguments.AddRange(Any360Options.ArgumentsFor(game, effective));
+        foreach (var module in services.GetServices<ILaunchArguments>())
+        {
+            try
+            {
+                arguments.AddRange(module.ArgumentsFor(game, effective));
+            }
+            catch (Exception e)
+            {
+                Console.Error.WriteLine($"[games] {module.GetType().Name} failed for {game.Id}: {e.Message}");
+            }
+        }
+
         if (effective.TryGetValue("launchArguments", out var extra) && !string.IsNullOrWhiteSpace(extra))
         {
             arguments.AddRange(extra.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
