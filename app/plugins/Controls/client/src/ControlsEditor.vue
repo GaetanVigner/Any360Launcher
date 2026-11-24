@@ -600,7 +600,7 @@ const hints = computed(() => {
           <button
             type="button" data-nav :data-target="t.id"
             class="flex w-full items-center gap-2 rounded-box border-2 px-2.5 text-left text-sm transition-colors focus-visible:outline-none"
-            :class="[errors.has(t.id) ? 'border-error bg-error/10 text-error' : selected === t.id ? '' : 'border-base-content/10 bg-base-200', side === 1 ? 'flex-row-reverse text-right' : '', isKeyboard ? 'py-0' : 'py-1']"
+            :class="[errors.has(t.id) ? 'border-error bg-error/10 text-error' : selected === t.id ? '' : 'border-base-content/10 bg-base-200', side === 1 ? 'flex-row-reverse text-right' : '', isKeyboard ? 'py-0' : 'py-0.5']"
             :style="!errors.has(t.id) && selected === t.id ? { borderColor: accent, background: `color-mix(in oklab, ${accent} 18%, transparent)` } : {}"
             :aria-label="`${t.label} : ${t.boundName}${errors.has(t.id) ? (isKeyboard ? ' (touche en double)' : ' (bouton en double)') : ''}`"
             @click="choose(t.id)"
