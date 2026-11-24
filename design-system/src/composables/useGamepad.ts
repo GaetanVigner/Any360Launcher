@@ -30,7 +30,9 @@ export interface GamepadHandlers {
 export function useGamepad(handlers: GamepadHandlers) {
   const connected = ref(false)
   let frame = 0
-  let previous: boolean[] = []
+  // Null until the first read: buttons already held when the screen opens (the B that left the previous screen)
+  // are not presses here.
+  let previous: boolean[] | null = null
   let held: { direction: Direction; since: number; last: number } | undefined
 
   function pressed(pad: Gamepad, index: number) {
@@ -38,7 +40,7 @@ export function useGamepad(handlers: GamepadHandlers) {
   }
 
   function edge(pad: Gamepad, index: number) {
-    return pressed(pad, index) && !previous[index]
+    return pressed(pad, index) && previous !== null && !previous[index]
   }
 
   function directionOf(pad: Gamepad): Direction | undefined {
@@ -53,7 +55,9 @@ export function useGamepad(handlers: GamepadHandlers) {
   function poll(now: number) {
     const pad = navigator.getGamepads?.().find(p => p?.connected) ?? null
     connected.value = pad !== null
-    if (pad) {
+    if (pad && previous === null) {
+      previous = pad.buttons.map(b => b.pressed)
+    } else if (pad) {
       const direction = directionOf(pad)
       if (!direction) {
         held = undefined
