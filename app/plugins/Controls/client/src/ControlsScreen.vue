@@ -17,7 +17,7 @@ onBeforeUnmount(() => document.documentElement.classList.remove('text-[20px]', '
 
 <template>
   <main class="flex h-screen flex-col bg-base-100">
-    <header class="flex items-center gap-3 px-8 pt-6">
+    <header class="flex items-center gap-3 px-10 pt-6">
       <h1 class="font-display text-2xl font-semibold">Contrôles</h1>
       <span v-if="game" class="text-base-content/60">{{ game.title }}</span>
     </header>

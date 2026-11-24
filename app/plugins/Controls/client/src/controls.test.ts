@@ -206,18 +206,34 @@ describe('Controls module', () => {
     wrapper.unmount()
   })
 
-  it('follows the pad last touched to its player\'s tab, and gives that player their own layout', async () => {
+  it("opens on the player of the first pad used, LB / RB change player, and that player's pad rumbles", async () => {
     const { wrapper, puts, entry } = await page()
-    connected = [gamepad(0, XBOX), gamepad(1, DUALSENSE)]
+    const rumbles: number[] = []
+    const withMotor = (pad: Gamepad) => Object.assign(pad, { vibrationActuator: { playEffect: async () => { rumbles.push(pad.index) } } })
+    connected = [withMotor(gamepad(0, XBOX)), withMotor(gamepad(1, DUALSENSE))]
+    frame()
+    connected = [withMotor(gamepad(0, XBOX)), withMotor(gamepad(1, DUALSENSE, [], [0.9, 0, 0, 0]))] // player 2 pushes the stick
     frame()
     await flushPromises()
-    expect(wrapper.find('[role="tab"].tab-active').text()).toContain('Joueur 1')
-    connected = [gamepad(0, XBOX), gamepad(1, DUALSENSE, [], [0.9, 0, 0, 0])] // player 2 pushes the stick
+    const active = () => wrapper.find('[role="tab"][aria-selected="true"]').text()
+    expect(active()).toContain('Joueur 2')
+    expect(rumbles).toEqual([1])
+    expect(wrapper.find('[data-light="2"]').attributes('stroke')).toBe('#ef4444') // player 2's light, red
+    expect(wrapper.find('[data-scope]').text()).toContain('Joueur 2 (rouge)')
+
+    // Player 1's pad goes on to player 3 with RB: the page stays there (no following back to player 1).
+    connected = [withMotor(gamepad(0, XBOX)), withMotor(gamepad(1, DUALSENSE))]
+    frame()
+    connected = [withMotor(gamepad(0, XBOX, [5])), withMotor(gamepad(1, DUALSENSE))]
     frame()
     await flushPromises()
-    expect(wrapper.find('[role="tab"].tab-active').text()).toContain('Joueur 2')
-    connected = [gamepad(0, XBOX), gamepad(1, DUALSENSE)]
+    expect(active()).toContain('Joueur 3')
+    connected = [withMotor(gamepad(0, XBOX)), withMotor(gamepad(1, DUALSENSE))]
     frame()
+    connected = [withMotor(gamepad(0, XBOX, [4])), withMotor(gamepad(1, DUALSENSE))] // LB: back to player 2
+    frame()
+    await flushPromises()
+    expect(active()).toContain('Joueur 2')
 
     await entry('a').trigger('click')
     await wrapper.find('[data-position][aria-label="bouton de droite"]').trigger('click')
@@ -228,6 +244,19 @@ describe('Controls module', () => {
     expect(JSON.parse((puts[0] as { value: string }).value).profiles).toEqual({
       player2: { 'xbox:a': ['east'], 'xbox:b': ['south'], base: 'gamepad' },
     })
+    wrapper.unmount()
+  })
+
+  it('in Big Picture: player cards with their number and colour, and a bar of what each button does', async () => {
+    backend({ global: {} })
+    const wrapper = mount(ControlsEditor, { props: { fullscreen: true }, attachTo: document.body })
+    await flushPromises()
+    const cards = wrapper.findAll('[data-players] [role="tab"]')
+    expect(cards.map(c => c.text())).toEqual(['★TousCommune', '1Joueur 1Sans manette', '2Joueur 2Sans manette', '3Joueur 3Sans manette', '4Joueur 4Sans manette'])
+    const hints = wrapper.findAll('[data-hints] button').map(b => b.text())
+    expect(hints).toEqual(['Joueur', 'Choisir', 'Par défaut', 'Annuler', 'Retour', 'Valider'])
+    await wrapper.findAll('[data-hints] button')[4]!.trigger('click')
+    expect(wrapper.emitted('close')).toHaveLength(1)
     wrapper.unmount()
   })
 

@@ -9,7 +9,8 @@ import {
   duplicates, identity, layoutOf, PLAYERS, POSITIONS, readLayouts, TARGETS, valid, writeLayouts,
   type Layout, type Layouts, type Position, type Target,
 } from './layout'
-import { FAMILY_NAMES, usePads, type Direction, type Family, type Pad } from './pads'
+import { FAMILY_NAMES, usePads, type Direction, type Family } from './pads'
+import { playerColor, PLAYER_COLOR_NAMES, rumble } from './players'
 
 /**
  * The remap page: the Xbox 360 controller the title reads, its controls in two columns with a line from the selected
@@ -76,11 +77,14 @@ const hintFamily = computed<Family>(() => lastFamily.value)
 
 let choosingPad: number | null = null
 
+let followed = false
 const { pads } = usePads({
   touched(pad) {
     lastFamily.value = pad.family
-    if (!capture.value && tab.value !== null && tab.value !== pad.player) {
-      tab.value = pad.player
+    // Several pads: the page opens on the player of the first pad used, then only LB / RB or a click change player.
+    if (!followed && !capture.value && pads.value.length > 1) {
+      followed = true
+      selectTab(pad.player)
     }
   },
   move(direction) {
@@ -106,16 +110,29 @@ const { pads } = usePads({
       leave()
     } else if (position === 'start') {
       void save()
+    } else if (position === 'left_shoulder' || position === 'right_shoulder') {
+      cycleTab(position === 'left_shoulder' ? -1 : 1)
+    } else if (position === 'north') {
+      resetTab()
+    } else if (position === 'west') {
+      undo()
     }
   },
 }, () => !capture.value)
 
-watch(pads, (now, before) => {
-  // Several pads: start on the first player's tab (the shared one stays a click or a move away).
-  if (before.length === 0 && now.length > 1 && tab.value === null && !changed.value) {
-    tab.value = 0
-  }
-})
+/** Shows a tab; a player's tab makes that player's pad rumble, so the player in hand knows whose layout this is. */
+function selectTab(next: number | null) {
+  tab.value = next
+  const pad = padOf(next)
+  if (pad) rumble(pad.index)
+}
+
+function cycleTab(delta: number) {
+  const order = [null, ...Array.from({ length: PLAYERS }, (_, i) => i)]
+  selectTab(order[(order.indexOf(tab.value) + delta + order.length) % order.length] ?? null)
+}
+
+const accent = computed(() => playerColor(tab.value))
 
 // --- Focus and the line -------------------------------------------------------------------------------------------
 
@@ -310,9 +327,29 @@ function leave() {
 }
 
 const tabs = computed(() => [
-  { id: null as number | null, label: 'Tous les joueurs' },
-  ...Array.from({ length: PLAYERS }, (_, i) => ({ id: i as number | null, label: `Joueur ${i + 1}` })),
+  { id: null as number | null, label: 'Tous les joueurs', short: 'Tous' },
+  ...Array.from({ length: PLAYERS }, (_, i) => ({ id: i as number | null, label: `Joueur ${i + 1}`, short: `${i + 1}` })),
 ])
+
+/** What the tab edits, in words. */
+const scopeText = computed(() => {
+  if (tab.value === null) return 'La disposition de tous les joueurs qui n’ont pas la leur.'
+  const who = `Joueur ${tab.value + 1} (${PLAYER_COLOR_NAMES[tab.value]})`
+  return ownLayout.value ? `${who} : sa propre disposition.` : `${who} : la disposition de tous les joueurs ; changer un contrôle lui donne la sienne.`
+})
+
+const hints = computed(() => {
+  const confirm = hintFamily.value === 'switch' ? 'east' : 'south'
+  const back = hintFamily.value === 'switch' ? 'south' : 'east'
+  return [
+    { position: 'left_shoulder' as Position, also: 'right_shoulder' as Position, label: 'Joueur', action: () => cycleTab(1), disabled: false },
+    { position: confirm as Position, label: 'Choisir', action: () => (document.activeElement as HTMLElement | null)?.click(), disabled: false },
+    { position: 'north' as Position, label: tab.value === null ? 'Par défaut' : 'Disposition commune', action: resetTab, disabled: tab.value !== null && !ownLayout.value },
+    { position: 'west' as Position, label: 'Annuler', action: undo, disabled: !changed.value },
+    { position: back as Position, label: 'Retour', action: leave, disabled: false },
+    { position: 'start' as Position, label: 'Valider', action: () => void save(), disabled: !changed.value || !allValid.value },
+  ]
+})
 
 const left = TARGETS.filter(t => t.side === 'left')
 const right = TARGETS.filter(t => t.side === 'right')
@@ -320,18 +357,48 @@ const xbox = (own: Position) => glyphUrl('xbox360', own)
 </script>
 
 <template>
-  <div ref="root" class="flex min-h-0 flex-col gap-3" :class="fullscreen ? 'h-full overflow-y-auto p-8' : ''" data-controls @focusin="onFocusIn">
-    <div class="flex flex-wrap items-center gap-2">
-      <div role="tablist" class="tabs tabs-box tabs-sm">
+  <div
+    ref="root" class="flex min-h-0 flex-col" :class="fullscreen ? 'h-full gap-4' : 'gap-3'"
+    data-controls @focusin="onFocusIn"
+  >
+    <!-- Whose layout: a strip of players, each with its number and colour (cards in Big Picture, tabs on the desktop). -->
+    <div v-if="fullscreen" role="tablist" class="grid grid-cols-5 gap-3 px-10" data-players>
+      <button
+        v-for="t in tabs" :key="String(t.id)" type="button" role="tab" data-nav :aria-selected="tab === t.id"
+        class="relative flex items-center gap-2.5 overflow-hidden rounded-box border-2 bg-base-200 py-2 pl-4 pr-3 text-left transition"
+        :style="tab === t.id ? { borderColor: playerColor(t.id), background: `color-mix(in oklab, ${playerColor(t.id)} 22%, transparent)` } : { borderColor: 'transparent' }"
+        @click="selectTab(t.id)"
+      >
+        <span class="absolute inset-y-0 left-0 w-1.5" :style="{ background: playerColor(t.id) }" />
+        <span
+          class="grid size-9 shrink-0 place-items-center rounded-full text-lg font-bold text-white"
+          :style="{ background: playerColor(t.id) }"
+        >{{ t.id === null ? '★' : t.id + 1 }}</span>
+        <span class="min-w-0">
+          <span class="block truncate font-semibold">{{ t.id === null ? 'Tous' : t.label }}</span>
+          <span class="block truncate text-sm text-base-content/60">
+            <template v-if="t.id === null">Commune</template>
+            <template v-else>{{ padOf(t.id) ? FAMILY_NAMES[padOf(t.id)!.family] : 'Sans manette' }}</template>
+          </span>
+        </span>
+        <span v-if="t.id !== null && draft.players[t.id]" class="ml-auto size-2 shrink-0 rounded-full bg-base-content/70" title="Disposition propre" />
+        <TriangleAlert v-if="otherTabErrors.includes(t.id)" class="ml-auto size-5 shrink-0 text-error" aria-label="Boutons en double" />
+      </button>
+    </div>
+
+    <div v-else class="flex flex-wrap items-center gap-2">
+      <div role="tablist" class="tabs tabs-box tabs-sm" data-players>
         <button
           v-for="t in tabs" :key="String(t.id)" type="button" role="tab" data-nav class="tab gap-1.5"
-          :class="{ 'tab-active': tab === t.id }" :aria-selected="tab === t.id" @click="tab = t.id"
+          :class="{ 'tab-active': tab === t.id }" :aria-selected="tab === t.id"
+          :style="tab === t.id ? { boxShadow: `inset 0 -3px 0 ${playerColor(t.id)}` } : {}"
+          @click="selectTab(t.id)"
         >
-          {{ t.label }}
-          <span v-if="t.id !== null && padOf(t.id)" class="badge badge-xs badge-primary" :title="FAMILY_NAMES[padOf(t.id)!.family]">
-            {{ FAMILY_NAMES[padOf(t.id)!.family] }}
+          <span class="grid size-5 place-items-center rounded-full text-[0.7rem] font-bold text-white" :style="{ background: playerColor(t.id) }">
+            {{ t.id === null ? '★' : t.id + 1 }}
           </span>
-          <span v-if="t.id !== null && draft.players[t.id]" class="size-1.5 rounded-full bg-secondary" title="Disposition propre" />
+          {{ t.label }}
+          <span v-if="t.id !== null && padOf(t.id)" class="text-xs text-base-content/60">{{ FAMILY_NAMES[padOf(t.id)!.family] }}</span>
           <TriangleAlert v-if="otherTabErrors.includes(t.id)" class="size-3.5 text-error" aria-label="Boutons en double" />
         </button>
       </div>
@@ -339,23 +406,27 @@ const xbox = (own: Position) => glyphUrl('xbox360', own)
       <button v-if="game && overridden" type="button" data-nav class="btn btn-ghost btn-xs" @click="useGlobal">Revenir au global</button>
     </div>
 
-    <p class="text-sm text-base-content/70">
-      <template v-if="tab === null">La disposition de tous les joueurs qui n’ont pas la leur.</template>
-      <template v-else-if="ownLayout">Disposition propre au joueur {{ tab + 1 }}.</template>
-      <template v-else>Le joueur {{ tab + 1 }} a la disposition de tous les joueurs : changer un contrôle lui donne la sienne.</template>
-      <template v-if="!pads.length"> Aucune manette détectée : choisissez un contrôle puis le bouton dans la liste.</template>
+    <div class="flex min-h-0 flex-col" :class="fullscreen ? 'flex-1 gap-4 overflow-y-auto pb-4' : 'gap-3'">
+    <p class="flex flex-wrap items-center gap-2 border-l-4 pl-3" :class="fullscreen ? 'mx-10 text-base' : 'text-sm'" :style="{ borderColor: accent }" data-scope>
+      <span>{{ scopeText }}</span>
+      <span v-if="!pads.length" class="text-base-content/60">Aucune manette détectée : choisissez un contrôle puis le bouton dans la liste.</span>
+      <template v-if="fullscreen && game">
+        <span class="badge ml-auto" :class="overridden ? 'badge-primary' : 'badge-ghost'">{{ overridden ? 'Personnalisé' : 'Global' }}</span>
+        <button v-if="overridden" type="button" data-nav class="btn btn-ghost btn-sm" @click="useGlobal">Revenir au global</button>
+      </template>
     </p>
 
-    <div ref="area" class="relative grid shrink-0 grid-cols-[minmax(11rem,1fr)_minmax(0,2.4fr)_minmax(11rem,1fr)] items-center gap-4">
+    <div
+      ref="area" class="relative grid items-center gap-4"
+      :class="fullscreen ? 'grid-cols-[minmax(13rem,1fr)_minmax(0,2.6fr)_minmax(13rem,1fr)] px-10' : 'shrink-0 grid-cols-[minmax(11rem,1fr)_minmax(0,2.4fr)_minmax(11rem,1fr)]'"
+    >
       <ul v-for="(column, side) in [left, right]" :key="side" class="flex flex-col gap-1.5" :class="side === 0 ? 'order-1' : 'order-3'">
         <li v-for="t in column" :key="t.id">
           <button
             type="button" data-nav :data-target="t.id"
-            class="flex w-full items-center gap-2 rounded-box border px-2.5 py-1.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-primary"
-            :class="[
-              errors.has(t.id) ? 'border-error bg-error/10 text-error' : selected === t.id ? 'border-primary bg-primary/10' : 'border-base-content/10 bg-base-200',
-              side === 1 ? 'flex-row-reverse text-right' : '',
-            ]"
+            class="flex w-full items-center gap-2 rounded-box border-2 px-2.5 py-1 text-left text-sm transition-colors focus-visible:outline-none"
+            :class="[errors.has(t.id) ? 'border-error bg-error/10 text-error' : selected === t.id ? '' : 'border-base-content/10 bg-base-200', side === 1 ? 'flex-row-reverse text-right' : '']"
+            :style="!errors.has(t.id) && selected === t.id ? { borderColor: accent, background: `color-mix(in oklab, ${accent} 18%, transparent)` } : {}"
             :aria-label="`${t.label} : ${POSITION_NAMES[layout[t.id]]}${errors.has(t.id) ? ' (bouton en double)' : ''}`"
             @click="choose(t.id)"
           >
@@ -368,17 +439,18 @@ const xbox = (own: Position) => glyphUrl('xbox360', own)
       </ul>
 
       <div class="order-2 flex h-full min-h-56 items-center">
-        <ControllerDiagram :selected="selected" :errors="errors" />
+        <ControllerDiagram :selected="selected" :errors="errors" :accent="accent" :player="tab" />
       </div>
 
       <svg class="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
-        <path v-if="line" :d="line" fill="none" stroke-width="2" :class="errors.has(selected) ? 'stroke-error' : 'stroke-primary'" />
+        <path v-if="line" :d="line" fill="none" stroke-width="2.5" :stroke="errors.has(selected) ? 'var(--color-error)' : accent" />
       </svg>
     </div>
 
-    <div v-if="capture" class="flex flex-col gap-2 rounded-box border border-primary/40 bg-base-200 p-3" role="status">
+    <div v-if="capture" class="flex flex-col gap-2 rounded-box border-2 bg-base-200 p-3" :class="fullscreen ? 'mx-10' : ''" :style="{ borderColor: accent }" role="status">
       <p class="text-sm">
-        <span class="font-semibold">{{ TARGETS.find(t => t.id === capture!.target)?.label }}</span> :
+        <span class="font-semibold">{{ TARGETS.find(t => t.id === capture!.target)?.label }}</span>
+        <template v-if="tab !== null"> (joueur {{ tab + 1 }})</template> :
         appuyez sur le bouton {{ capture.pad === null ? 'd’une manette' : 'de la manette' }}, ou choisissez-le ici.
         <kbd class="kbd kbd-sm">Échap</kbd> annule.
       </p>
@@ -393,16 +465,32 @@ const xbox = (own: Position) => glyphUrl('xbox360', own)
       </div>
     </div>
 
-    <div v-if="!allValid" role="alert" class="alert alert-error alert-soft py-2 text-sm">
+    <div v-if="!allValid" role="alert" class="alert alert-error alert-soft py-2 text-sm" :class="fullscreen ? 'mx-10' : ''">
       <TriangleAlert class="size-4" />
       Des contrôles partagent un bouton (en rouge) : donnez à chacun le sien pour pouvoir valider.
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <span class="flex items-center gap-3 text-xs text-base-content/60">
-        <span class="flex items-center gap-1"><img :src="glyphUrl(hintFamily, hintFamily === 'switch' ? 'east' : 'south')!" alt="" class="size-5" /> Choisir</span>
-        <span class="flex items-center gap-1"><img :src="glyphUrl(hintFamily, hintFamily === 'switch' ? 'south' : 'east')!" alt="" class="size-5" /> Retour</span>
-        <span class="flex items-center gap-1"><img :src="glyphUrl(hintFamily, 'start')!" alt="" class="size-5" /> Valider</span>
+    </div>
+
+    <!-- Big Picture: what each button does, in its bottom bar (each hint is also a button for the mouse). -->
+    <footer v-if="fullscreen" class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-base-content/5 bg-base-300 px-8 py-3" data-hints>
+      <button
+        v-for="h in hints" :key="h.label" type="button" class="btn btn-ghost gap-2" :disabled="h.disabled"
+        :data-save="h.position === 'start' ? '' : undefined" @click="h.action()"
+      >
+        <img :src="glyphUrl(hintFamily, h.position)!" alt="" class="size-6" />
+        <img v-if="h.also" :src="glyphUrl(hintFamily, h.also)!" alt="" class="-ml-1 size-6" />
+        {{ h.label }}
+      </button>
+    </footer>
+
+    <div v-else class="flex flex-wrap items-center gap-2">
+      <span class="flex flex-wrap items-center gap-3 text-xs text-base-content/60">
+        <span v-for="h in hints.filter(x => ['Joueur', 'Choisir', 'Valider'].includes(x.label))" :key="h.label" class="flex items-center gap-1">
+          <img :src="glyphUrl(hintFamily, h.position)!" alt="" class="size-5" />
+          <img v-if="h.also" :src="glyphUrl(hintFamily, h.also)!" alt="" class="-ml-1 size-5" />
+          {{ h.label }}
+        </span>
       </span>
       <span class="ml-auto" />
       <button v-if="tab === null || ownLayout" type="button" data-nav class="btn btn-ghost btn-sm gap-1" @click="resetTab">

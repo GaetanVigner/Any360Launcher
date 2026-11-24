@@ -240,9 +240,15 @@ copie `assets/glyphs` : Xbox 360, Xbox, PS3/4/5, Switch, Steam Controller, Steam
   oui), ou n'importe laquelle quand l'entrée a été choisie à la souris ; Échap ou 6 s annulent.
 - **Doublons** : deux contrôles sur le même bouton sont en rouge (entrées et dessin) ; « Valider » attend que chacun
   ait le sien, sur tous les onglets.
-- **Écran partagé** : un onglet « Tous les joueurs » (profil `gamepad`) et un par joueur ; changer un contrôle sur
-  l'onglet d'un joueur lui donne sa disposition (profil `player<n>`, base `gamepad`, Any360 `52e6916`). La page suit la
-  manette touchée en dernier vers l'onglet de son joueur.
+- **Écran partagé** : un onglet « Tous les joueurs » (profil `gamepad`) et un par joueur, chacun avec son numéro et
+  sa couleur (bleu, rouge, vert, rose, l'ordre des lumières des manettes) sur l'onglet, l'entrée sélectionnée, la ligne
+  et l'anneau de lumière autour du bouton Guide du dessin. Changer un contrôle sur l'onglet d'un joueur lui donne sa
+  disposition (profil `player<n>`, base `gamepad`, Any360 `52e6916`). La page s'ouvre sur le joueur de la première
+  manette utilisée, puis LB / RB (ou un clic) changent de joueur ; la manette du joueur affiché vibre brièvement pour
+  qu'il la reconnaisse (les manettes qui savent afficher un numéro ou une couleur le feront en jeu, par SDL).
+- **Big Picture** : en plein écran, des cartes de joueurs (numéro, couleur, manette, disposition commune ou la sienne)
+  et la barre du bas de Big Picture : LB/RB Joueur, A Choisir, Y Par défaut, X Annuler, B Retour, Start Valider
+  (chaque indication est aussi un bouton à la souris).
 - **Stockage** : l'option `inputBindings`, le fichier de bindings d'Any360 (docs/GLYPHS.md section 2) en texte ; les
   entrées que la page n'édite pas (sticks, clavier/souris) sont gardées. Au lancement, le module l'écrit dans
   `<données du launcher>/bindings/<id>.json` et passe `--any360_input_bindings=<fichier>` (rien sans disposition).

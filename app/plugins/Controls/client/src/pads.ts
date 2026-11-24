@@ -13,7 +13,7 @@ import { POSITIONS, type Position } from './layout'
 export type Family = 'xbox360' | 'xbox_one' | 'ps3' | 'ps4' | 'ps5' | 'switch' | 'steam_controller' | 'steam_deck'
 
 export const FAMILY_NAMES: Record<Family, string> = {
-  xbox360: 'Xbox 360', xbox_one: 'Xbox', ps3: 'PlayStation 3', ps4: 'PlayStation 4', ps5: 'PlayStation 5',
+  xbox360: 'Xbox', xbox_one: 'Xbox One / Series', ps3: 'PlayStation 3', ps4: 'PlayStation 4', ps5: 'PlayStation 5',
   switch: 'Switch', steam_controller: 'Steam Controller', steam_deck: 'Steam Deck',
 }
 
