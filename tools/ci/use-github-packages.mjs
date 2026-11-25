@@ -57,8 +57,10 @@ export function npmrc(token) {
   return [
     `@${OWNER}:registry=${NPM_REGISTRY}`,
     `//npm.pkg.github.com/:_authToken=${token}`,
-    // Lockfile URLs of other registries are replaced by the configured one.
-    'replace-registry-host=always',
+    // No replace-registry-host=always: it would also rewrite the tarball URLs
+    // GitHub Packages returns to registry.npmjs.org (the default registry), which
+    // has no @GaetanVigner packages (404). The lockfile's Verdaccio URLs are
+    // removed by unpinNetVueTarballs instead.
     '',
   ].join('\n')
 }

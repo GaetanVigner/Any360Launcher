@@ -41,11 +41,12 @@ describe('use-github-packages', () => {
     expect(xml).not.toContain('F:/NetVue')
   })
 
-  it('points @GaetanVigner at GitHub Packages and replaces lockfile hosts', () => {
+  it('points @GaetanVigner at GitHub Packages and keeps its tarball hosts', () => {
     const rc = npmrc('tok')
     expect(rc).toContain('@GaetanVigner:registry=https://npm.pkg.github.com')
     expect(rc).toContain('//npm.pkg.github.com/:_authToken=tok')
-    expect(rc).toContain('replace-registry-host=always')
+    // replace-registry-host=always sent GitHub's tarball URLs to registry.npmjs.org (CI run 45673003923: 404).
+    expect(rc).not.toContain('replace-registry-host')
     expect(rc).not.toContain('127.0.0.1')
   })
 
