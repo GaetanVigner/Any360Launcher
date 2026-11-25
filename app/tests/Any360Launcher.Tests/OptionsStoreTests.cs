@@ -72,6 +72,20 @@ public sealed class OptionsStoreTests
     }
 
     [Fact]
+    public void A_hand_written_file_with_only_global_values_can_still_be_changed()
+    {
+        File.WriteAllText(LauncherPaths.OptionsFile, "\uFEFF{\"global\":{\"language\":\"ja\"}}");
+        var store = new OptionsStore();
+        Assert.Equal("ja", store.Snapshot().Global["language"]);
+        Assert.Empty(store.Snapshot().Games);
+
+        store.Set(null, "language", "zh-TW");
+        store.Set("crackdown", "fpsLimit", "30");
+        Assert.Equal("zh-TW", new OptionsStore().Snapshot().Global["language"]);
+        Assert.Equal("30", new OptionsStore().Effective("crackdown")["fpsLimit"]);
+    }
+
+    [Fact]
     public void Failing_edition_defaults_fall_back_to_built_in_ones()
     {
         var store = new OptionsStore(() => throw new IOException("gone"));

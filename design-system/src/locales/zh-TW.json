@@ -8,6 +8,7 @@
     "options": "設定"
   },
   "game": {
+    "playtime": "遊戲時數",
     "update": "更新",
     "updateAction": "更新",
     "notInstalled": "未安裝",
@@ -20,7 +21,8 @@
     "achievements": "成就",
     "achievementsPercent": "已取得 {percent}% 的成就",
     "settings": "遊戲設定",
-    "info": "資訊"
+    "info": "資訊",
+    "install": "安裝"
   },
   "bindings": {
     "action": "動作",

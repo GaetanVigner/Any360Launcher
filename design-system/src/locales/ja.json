@@ -8,6 +8,7 @@
     "options": "設定"
   },
   "game": {
+    "playtime": "プレイ時間",
     "update": "アップデート",
     "updateAction": "アップデート",
     "notInstalled": "未インストール",
@@ -20,7 +21,8 @@
     "achievements": "実績",
     "achievementsPercent": "実績 {percent}%",
     "settings": "ゲーム設定",
-    "info": "情報"
+    "info": "情報",
+    "install": "インストール"
   },
   "bindings": {
     "action": "アクション",

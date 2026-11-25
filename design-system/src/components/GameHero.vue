@@ -36,7 +36,7 @@ defineEmits<{ play: []; settings: []; activate: [] }>()
         class="btn btn-primary btn-lg gap-2"
         :disabled="busy"
         @click="props.onInstall()"
-      ><Download class="size-5" aria-hidden="true" /> Installer</button>
+      ><Download class="size-5" aria-hidden="true" /> {{ t('ui.game.install') }}</button>
       <button
         v-else-if="game.state === 'not-installed'"
         type="button"
@@ -73,7 +73,7 @@ defineEmits<{ play: []; settings: []; activate: [] }>()
 
       <div class="stats stats-horizontal bg-transparent">
         <div v-if="game.playtimeMinutes !== undefined" class="stat px-4 py-1">
-          <div class="stat-title flex items-center gap-1"><Clock class="size-3.5" aria-hidden="true" /> Temps de jeu</div>
+          <div class="stat-title flex items-center gap-1"><Clock class="size-3.5" aria-hidden="true" /> {{ t('ui.game.playtime') }}</div>
           <div class="stat-value text-lg">{{ formatPlaytime(game.playtimeMinutes ?? 0) }}</div>
           <div class="stat-desc">{{ game.lastPlayed ? t('ui.game.lastSession', { when: game.lastPlayed }) : t('ui.game.neverPlayed') }}</div>
         </div>

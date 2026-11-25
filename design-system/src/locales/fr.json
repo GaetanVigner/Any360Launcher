@@ -8,6 +8,7 @@
     "options": "Options"
   },
   "game": {
+    "playtime": "Temps de jeu",
     "update": "Mise à jour",
     "updateAction": "Mettre à jour",
     "notInstalled": "Non installé",
@@ -20,7 +21,8 @@
     "achievements": "Succès",
     "achievementsPercent": "{percent} % des succès",
     "settings": "Réglages du jeu",
-    "info": "Informations"
+    "info": "Informations",
+    "install": "Installer"
   },
   "bindings": {
     "action": "Action",

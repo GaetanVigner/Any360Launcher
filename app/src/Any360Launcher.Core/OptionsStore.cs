@@ -127,7 +127,8 @@ public sealed class OptionsStore(Func<IReadOnlyDictionary<string, string>>? edit
             if (File.Exists(LauncherPaths.OptionsFile)
                 && NetVueJson.Deserialize<OptionsFile>(File.ReadAllText(LauncherPaths.OptionsFile)) is { } file)
             {
-                return file;
+                // A file written by hand may leave out a section: it reads as empty, not null.
+                return new OptionsFile(file.Global ?? [], file.Games ?? []);
             }
         }
         catch (Exception e)

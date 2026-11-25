@@ -4,6 +4,7 @@ import { TARGETS, type Target } from './layout'
 import { ANCHORS, GUIDE, lightArc, VIEWBOX } from './anchors'
 import { glyphUrl } from './glyphs'
 import { PLAYER_COLORS } from './players'
+import { t } from './i18n'
 
 /**
  * The Xbox 360 controller the title reads, an original drawing of its shape (no maker's logo or art): two shoulder
@@ -38,7 +39,7 @@ const numbers = [
 </script>
 
 <template>
-  <svg :viewBox="`0 0 ${VIEWBOX.width} ${VIEWBOX.height}`" class="h-full w-full" role="img" aria-label="Manette Xbox 360" data-diagram>
+  <svg :viewBox="`0 0 ${VIEWBOX.width} ${VIEWBOX.height}`" class="h-full w-full" role="img" :aria-label="t('controls.diagram')" data-diagram>
     <defs>
       <clipPath :id="clip"><path :d="body" /></clipPath>
     </defs>

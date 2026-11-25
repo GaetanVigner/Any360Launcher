@@ -8,6 +8,7 @@
     "options": "Configurações"
   },
   "game": {
+    "playtime": "Tempo de jogo",
     "update": "Atualização",
     "updateAction": "Atualizar",
     "notInstalled": "Não instalado",
@@ -20,7 +21,8 @@
     "achievements": "Conquistas",
     "achievementsPercent": "{percent}% das conquistas",
     "settings": "Configurações do jogo",
-    "info": "Informações"
+    "info": "Informações",
+    "install": "Instalar"
   },
   "bindings": {
     "action": "Ação",

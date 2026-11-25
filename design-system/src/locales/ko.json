@@ -8,6 +8,7 @@
     "options": "설정"
   },
   "game": {
+    "playtime": "플레이 시간",
     "update": "업데이트",
     "updateAction": "업데이트",
     "notInstalled": "설치되지 않음",
@@ -20,7 +21,8 @@
     "achievements": "도전 과제",
     "achievementsPercent": "도전 과제 {percent}%",
     "settings": "게임 설정",
-    "info": "정보"
+    "info": "정보",
+    "install": "설치"
   },
   "bindings": {
     "action": "동작",

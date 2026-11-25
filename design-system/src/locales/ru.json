@@ -8,6 +8,7 @@
     "options": "Настройки"
   },
   "game": {
+    "playtime": "Время в игре",
     "update": "Обновление",
     "updateAction": "Обновить",
     "notInstalled": "Не установлена",
@@ -20,7 +21,8 @@
     "achievements": "Достижения",
     "achievementsPercent": "{percent}% достижений",
     "settings": "Настройки игры",
-    "info": "Информация"
+    "info": "Информация",
+    "install": "Установить"
   },
   "bindings": {
     "action": "Действие",
