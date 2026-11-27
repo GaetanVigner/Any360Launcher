@@ -21,5 +21,24 @@
     "needsBuild": "未ダウンロード",
     "needsDisc": "ディスクが必要",
     "installed": "インストール済み"
+  },
+  "folders": {
+    "title": "{title} をインストール",
+    "hint": "ゲームをインストールするフォルダーを選んでください。",
+    "moveHint": "ゲームのフォルダーを選んでください。ダウンロード済みの移植版はそこへ移動します。",
+    "listLabel": "インストールフォルダー",
+    "kind": {
+      "launcher": "ランチャーの隣",
+      "any360": "Any360 フォルダー",
+      "user": "あなたのフォルダー"
+    },
+    "free": "空き {size}",
+    "games": {
+      "other": "{count} 本のゲーム"
+    },
+    "remove": "{path} を一覧から削除",
+    "create": "新しいフォルダー…",
+    "confirm": "ここにインストール",
+    "confirmMove": "続ける"
   }
 }

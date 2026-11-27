@@ -184,7 +184,7 @@ public static class LauncherCore
     }
 
     /// <summary>
-    /// A title bundle's cover or hero (TitlesRoot/&lt;id&gt;/art/&lt;kind&gt;.jpg|png|webp),
+    /// A title bundle's cover or hero (&lt;bundle&gt;/art/&lt;kind&gt;.jpg|png|webp; not installed: the store's cache in TitlesRoot),
     /// installed or not — the store shows games before they are. Ids are
     /// lowercase letters, digits and dashes; nothing outside art/ is served.
     /// </summary>
@@ -195,7 +195,7 @@ public static class LauncherCore
             return null;
         }
 
-        var folder = Path.Combine(LauncherPaths.TitlesRoot, id, "art");
+        var folder = Path.Combine(GameFolders.BundleOf(id) ?? Path.Combine(LauncherPaths.TitlesRoot, id), "art");
         return GameManifest.ImageTypes.Keys.Select(ext => Path.Combine(folder, kind + ext)).FirstOrDefault(File.Exists);
     }
 

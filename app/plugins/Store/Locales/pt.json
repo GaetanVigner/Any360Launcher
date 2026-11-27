@@ -13,5 +13,17 @@
     "extracting": "Extraindo",
     "done": "{title} {version} baixado.",
     "noRelease": "{repo} não publicou nenhuma versão."
+  },
+  "folders": {
+    "pickTitle": "Escolha onde instalar os jogos",
+    "badPath": "Esta não é uma pasta válida.",
+    "notWritable": "O launcher não consegue gravar nesta pasta.",
+    "nested": "Esta pasta está dentro de outra pasta de instalação ou contém uma.",
+    "unknown": "Esta pasta não é uma das pastas de instalação.",
+    "notEmpty": "Ainda há jogos instalados nesta pasta."
+  },
+  "move": {
+    "moving": "Movendo para {folder}",
+    "taken": "{folder} já contém este jogo."
   }
 }

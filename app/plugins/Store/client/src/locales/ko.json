@@ -21,5 +21,24 @@
     "needsBuild": "다운로드 필요",
     "needsDisc": "디스크 필요",
     "installed": "설치됨"
+  },
+  "folders": {
+    "title": "{title} 설치",
+    "hint": "게임을 설치할 폴더를 선택하세요.",
+    "moveHint": "게임 폴더를 선택하세요. 이미 다운로드한 포트가 그곳으로 이동합니다.",
+    "listLabel": "설치 폴더",
+    "kind": {
+      "launcher": "런처 옆",
+      "any360": "Any360 폴더",
+      "user": "내 폴더"
+    },
+    "free": "{size} 사용 가능",
+    "games": {
+      "other": "게임 {count}개"
+    },
+    "remove": "목록에서 {path} 제거",
+    "create": "새 폴더…",
+    "confirm": "여기에 설치",
+    "confirmMove": "계속"
   }
 }

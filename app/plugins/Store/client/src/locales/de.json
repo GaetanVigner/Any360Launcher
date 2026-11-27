@@ -21,5 +21,25 @@
     "needsBuild": "Zum Herunterladen",
     "needsDisc": "Disc erforderlich",
     "installed": "Installiert"
+  },
+  "folders": {
+    "title": "{title} installieren",
+    "hint": "Wähle den Ordner, in den das Spiel installiert wird.",
+    "moveHint": "Wähle den Ordner des Spiels: der bereits heruntergeladene Port wird dorthin verschoben.",
+    "listLabel": "Installationsordner",
+    "kind": {
+      "launcher": "Neben dem Launcher",
+      "any360": "Any360-Ordner",
+      "user": "Dein Ordner"
+    },
+    "free": "{size} frei",
+    "games": {
+      "one": "{count} Spiel",
+      "other": "{count} Spiele"
+    },
+    "remove": "{path} aus der Liste entfernen",
+    "create": "Neuer Ordner…",
+    "confirm": "Hier installieren",
+    "confirmMove": "Weiter"
   }
 }

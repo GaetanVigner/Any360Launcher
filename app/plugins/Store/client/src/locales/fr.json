@@ -21,5 +21,25 @@
     "needsBuild": "À télécharger",
     "needsDisc": "Disque requis",
     "installed": "Installé"
+  },
+  "folders": {
+    "title": "Installer {title}",
+    "hint": "Choisissez le dossier où installer le jeu.",
+    "moveHint": "Choisissez le dossier du jeu : le portage déjà téléchargé y sera déplacé.",
+    "listLabel": "Dossiers d'installation",
+    "kind": {
+      "launcher": "À côté du launcher",
+      "any360": "Dossier Any360",
+      "user": "Votre dossier"
+    },
+    "free": "{size} libres",
+    "games": {
+      "one": "{count} jeu",
+      "other": "{count} jeux"
+    },
+    "remove": "Retirer {path} de la liste",
+    "create": "Nouveau dossier…",
+    "confirm": "Installer ici",
+    "confirmMove": "Continuer"
   }
 }

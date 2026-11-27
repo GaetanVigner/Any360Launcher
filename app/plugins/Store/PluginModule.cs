@@ -36,15 +36,43 @@ public sealed class PluginModule : IAppModule
     public void MapApi(IPluginApiBuilder api)
     {
         api.MapGet("catalog", async _ => (object?)await _store.CatalogAsync());
-        api.MapPost("install", request => _store.Install(request.ReadJson<StoreRequest>()?.Id));
+        api.MapPost("install", request => _store.Install(request.ReadJson<StoreRequest>()));
         api.MapPost("activate", request => _store.Activate(request.ReadJson<StoreRequest>()));
         api.MapPost("pick", async _ => (object?)new PickResult(await FilePicker.PickFileAsync("Choisir l'image du disque", "Image disque Xbox 360", "*.iso")));
         api.MapGet("jobs", _ => _store.Jobs.All());
+
+        // The install folders (GameFolders): listed with their free space and games; "add" opens the system's
+        // folder dialog. The folder of an install becomes the default.
+        api.MapGet("folders", _ => GameFolders.Describe());
+        api.MapPost("folders/add", async _ => (object?)FoldersApi.Added(await FilePicker.PickFolderAsync(StoreText.T["folders.pickTitle"])));
+        api.MapPost("folders/default", request => FoldersApi.Result(GameFolders.SetDefault(request.ReadJson<StoreRequest>()?.Path)));
+        api.MapPost("folders/remove", request => FoldersApi.Result(GameFolders.Remove(request.ReadJson<StoreRequest>()?.Path)));
         api.MapPost("cancel", request => new StoreResult(_store.Jobs.Cancel(request.ReadJson<StoreRequest>()?.Id ?? ""), null));
     }
 }
 
-public sealed record StoreRequest(string? Id, string? Path);
+public sealed record StoreRequest(string? Id, string? Path, string? Folder = null);
+
+/// <summary>An install-folder change: its error in the current language, the folder concerned, the folders now.</summary>
+public sealed record FoldersResult(bool Ok, string? Error, string? Folder, List<GameFolderView> Folders);
+
+public static class FoldersApi
+{
+    public static FoldersResult Result(string? error, string? folder = null) =>
+        new(error is null, error is null ? null : StoreText.T[$"folders.{error}"], folder, GameFolders.Describe());
+
+    /// <summary>The folder the player chose (null: dialog cancelled, nothing changes).</summary>
+    public static FoldersResult Added(string? chosen)
+    {
+        if (chosen is null)
+        {
+            return new FoldersResult(false, null, null, GameFolders.Describe());
+        }
+
+        var (folder, error) = GameFolders.Add(chosen);
+        return Result(error, folder);
+    }
+}
 
 public sealed record StoreResult(bool Ok, string? Error);
 
@@ -83,17 +111,40 @@ public sealed class StoreService(CatalogClient catalog, Installer installer, Job
             CatalogClient.Source);
     }
 
+    /// <summary>A requested install folder: one of the list (it becomes the default), or none asked.</summary>
+    private static bool Folder(string? requested, out string? folder)
+    {
+        folder = null;
+        if (string.IsNullOrWhiteSpace(requested))
+        {
+            return true;
+        }
+
+        folder = GameFolders.Listed(requested);
+        if (folder is not null)
+        {
+            GameFolders.SetDefault(folder);
+        }
+
+        return folder is not null;
+    }
+
     private CatalogTitle? Find(string? id) =>
         _last.Titles.FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase));
 
-    public StoreResult Install(string? id)
+    public StoreResult Install(StoreRequest? request)
     {
-        if (Find(id) is not { } title)
+        if (Find(request?.Id) is not { } title)
         {
             return new StoreResult(false, StoreText.T["unknownGame"]);
         }
 
-        var error = jobs.Start(title.Id, "install", (progress, cancel) => installer.DownloadBuildAsync(title, progress, cancel));
+        if (!Folder(request?.Folder, out var folder))
+        {
+            return new StoreResult(false, StoreText.T["folders.unknown"]);
+        }
+
+        var error = jobs.Start(title.Id, "install", (progress, cancel) => installer.DownloadBuildAsync(title, folder, progress, cancel));
         return new StoreResult(error is null, error);
     }
 
@@ -109,8 +160,13 @@ public sealed class StoreService(CatalogClient catalog, Installer installer, Job
             return new StoreResult(false, CoreText.T["chooseDiscImage"]);
         }
 
+        if (!Folder(request.Folder, out var folder))
+        {
+            return new StoreResult(false, StoreText.T["folders.unknown"]);
+        }
+
         var path = request.Path.Trim().Trim('"');
-        var error = jobs.Start(title.Id, "activate", (progress, cancel) => installer.ActivateDiscAsync(title, path, progress, cancel));
+        var error = jobs.Start(title.Id, "activate", (progress, cancel) => installer.ActivateDiscAsync(title, path, folder, progress, cancel));
         return new StoreResult(error is null, error);
     }
 }

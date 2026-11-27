@@ -21,5 +21,24 @@
     "needsBuild": "待下載",
     "needsDisc": "需要光碟",
     "installed": "已安裝"
+  },
+  "folders": {
+    "title": "安裝 {title}",
+    "hint": "選擇遊戲的安裝資料夾。",
+    "moveHint": "選擇遊戲所在的資料夾：已下載的移植版將移動到那裡。",
+    "listLabel": "安裝資料夾",
+    "kind": {
+      "launcher": "啟動器旁邊",
+      "any360": "Any360 資料夾",
+      "user": "你的資料夾"
+    },
+    "free": "可用 {size}",
+    "games": {
+      "other": "{count} 個遊戲"
+    },
+    "remove": "從清單中移除 {path}",
+    "create": "新增資料夾…",
+    "confirm": "安裝到此處",
+    "confirmMove": "繼續"
   }
 }

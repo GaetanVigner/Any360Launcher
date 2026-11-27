@@ -13,5 +13,17 @@
     "extracting": "Décompression",
     "done": "{title} {version} téléchargé.",
     "noRelease": "{repo} n'a publié aucune version."
+  },
+  "folders": {
+    "pickTitle": "Choisir où installer les jeux",
+    "badPath": "Ce n'est pas un dossier valide.",
+    "notWritable": "Le launcher ne peut pas écrire dans ce dossier.",
+    "nested": "Ce dossier est dans un autre dossier d'installation, ou en contient un.",
+    "unknown": "Ce dossier ne fait pas partie des dossiers d'installation.",
+    "notEmpty": "Des jeux sont encore installés dans ce dossier."
+  },
+  "move": {
+    "moving": "Déplacement vers {folder}",
+    "taken": "{folder} contient déjà ce jeu."
   }
 }

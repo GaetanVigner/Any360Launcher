@@ -21,5 +21,25 @@
     "needsBuild": "To download",
     "needsDisc": "Disc required",
     "installed": "Installed"
+  },
+  "folders": {
+    "title": "Install {title}",
+    "hint": "Choose the folder to install the game into.",
+    "moveHint": "Choose the folder for the game: the port already downloaded moves there.",
+    "listLabel": "Install folders",
+    "kind": {
+      "launcher": "Next to the launcher",
+      "any360": "Any360 folder",
+      "user": "Your folder"
+    },
+    "free": "{size} free",
+    "games": {
+      "one": "{count} game",
+      "other": "{count} games"
+    },
+    "remove": "Remove {path} from the list",
+    "create": "New folder…",
+    "confirm": "Install here",
+    "confirmMove": "Continue"
   }
 }

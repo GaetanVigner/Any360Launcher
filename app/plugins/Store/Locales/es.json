@@ -13,5 +13,17 @@
     "extracting": "Extrayendo",
     "done": "{title} {version} descargado.",
     "noRelease": "{repo} no ha publicado ninguna versión."
+  },
+  "folders": {
+    "pickTitle": "Elige dónde instalar los juegos",
+    "badPath": "No es una carpeta válida.",
+    "notWritable": "El launcher no puede escribir en esta carpeta.",
+    "nested": "Esta carpeta está dentro de otra carpeta de instalación o contiene una.",
+    "unknown": "Esta carpeta no es una de las carpetas de instalación.",
+    "notEmpty": "Todavía hay juegos instalados en esta carpeta."
+  },
+  "move": {
+    "moving": "Moviendo a {folder}",
+    "taken": "{folder} ya contiene este juego."
   }
 }

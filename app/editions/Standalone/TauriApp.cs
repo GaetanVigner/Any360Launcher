@@ -15,7 +15,12 @@ internal static class TauriApp
     internal static NetVueEngineOptions Configure() => new()
     {
         // The folder the shell passed to netvue_start (games/ for a standalone edition).
-        ConfigureServices = services => LauncherCore.AddServices(services, () => NetVueTauriHost.Engine?.Options.ContentRoot ?? AppContext.BaseDirectory),
+        ConfigureServices = services =>
+        {
+            // Games install next to the launcher by default (GameFolders), as Steam's steamapps.
+            GameFolders.UseAppFolder(() => NetVueTauriHost.Engine?.Options.ContentRoot ?? AppContext.BaseDirectory);
+            LauncherCore.AddServices(services, () => NetVueTauriHost.Engine?.Options.ContentRoot ?? AppContext.BaseDirectory);
+        },
         ConfigureRoutes = LauncherCore.MapRoutes,
     };
 }

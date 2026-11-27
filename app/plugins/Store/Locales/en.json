@@ -13,5 +13,17 @@
     "extracting": "Extracting",
     "done": "{title} {version} downloaded.",
     "noRelease": "{repo} has not published any version."
+  },
+  "folders": {
+    "pickTitle": "Choose where to install games",
+    "badPath": "This is not a valid folder.",
+    "notWritable": "The launcher cannot write in this folder.",
+    "nested": "This folder is inside another install folder, or contains one.",
+    "unknown": "This folder is not one of the install folders.",
+    "notEmpty": "Games are still installed in this folder."
+  },
+  "move": {
+    "moving": "Moving to {folder}",
+    "taken": "{folder} already holds this game."
   }
 }

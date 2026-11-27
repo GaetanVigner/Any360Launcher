@@ -22,7 +22,7 @@ namespace Store;
 ///
 /// Placeholders: {game} the disc files, {userData} the port's user data,
 /// {build} the downloaded build — all in the title's bundle
-/// (LauncherPaths.TitlesRoot/&lt;id&gt;).
+/// (&lt;install folder&gt;/&lt;id&gt;, see GameFolders).
 /// </summary>
 public sealed record CatalogFile(int Version, List<CatalogTitle> Titles);
 
@@ -161,7 +161,14 @@ public sealed record InstallPaths(string Bundle)
 
     public string Manifest => Path.Combine(Bundle, ManifestFolder.GameManifestFile);
 
-    public static InstallPaths For(string id) => new(Path.Combine(LauncherPaths.TitlesRoot, id));
+    /// <summary>
+    /// The game's bundle in whichever install folder holds it (GameFolders); a game not installed yet: its place in
+    /// Any360's titles folder, where the store caches its artwork.
+    /// </summary>
+    public static InstallPaths For(string id) => new(GameFolders.BundleOf(id) ?? Path.Combine(LauncherPaths.TitlesRoot, id));
+
+    /// <summary>The bundle a new install of the game gets in <paramref name="folder"/>.</summary>
+    public static InstallPaths In(string folder, string id) => new(Path.Combine(folder, id));
 }
 
 /// <summary>

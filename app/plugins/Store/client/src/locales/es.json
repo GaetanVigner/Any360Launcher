@@ -21,5 +21,25 @@
     "needsBuild": "Por descargar",
     "needsDisc": "Requiere el disco",
     "installed": "Instalado"
+  },
+  "folders": {
+    "title": "Instalar {title}",
+    "hint": "Elige la carpeta donde instalar el juego.",
+    "moveHint": "Elige la carpeta del juego: el port ya descargado se moverá allí.",
+    "listLabel": "Carpetas de instalación",
+    "kind": {
+      "launcher": "Junto al launcher",
+      "any360": "Carpeta de Any360",
+      "user": "Tu carpeta"
+    },
+    "free": "{size} libres",
+    "games": {
+      "one": "{count} juego",
+      "other": "{count} juegos"
+    },
+    "remove": "Quitar {path} de la lista",
+    "create": "Nueva carpeta…",
+    "confirm": "Instalar aquí",
+    "confirmMove": "Continuar"
   }
 }

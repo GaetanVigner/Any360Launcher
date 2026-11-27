@@ -4,7 +4,7 @@ public sealed record CatalogArtFile(string File, string Source);
 
 /// <summary>
 /// The catalog's covers and banners, copied into each title's bundle
-/// (TitlesRoot/&lt;id&gt;/art/cover.jpg, hero.jpg) — the Any360 bundle layout,
+/// (&lt;bundle&gt;/art/cover.jpg, hero.jpg; a game not installed: Any360's titles folder) — the Any360 bundle layout,
 /// which the store shows through the core's bundle-art route and the library
 /// uses once the game is installed. art/catalog-art.json records what came
 /// from the catalog: a file that is not in it was made by someone else (Any360's

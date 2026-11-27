@@ -13,5 +13,17 @@
     "extracting": "압축 해제 중",
     "done": "{title} {version}을(를) 다운로드했습니다.",
     "noRelease": "{repo}에서 아직 버전을 공개하지 않았습니다."
+  },
+  "folders": {
+    "pickTitle": "게임을 설치할 위치 선택",
+    "badPath": "올바른 폴더가 아닙니다.",
+    "notWritable": "런처가 이 폴더에 쓸 수 없습니다.",
+    "nested": "이 폴더는 다른 설치 폴더 안에 있거나 설치 폴더를 포함하고 있습니다.",
+    "unknown": "이 폴더는 설치 폴더가 아닙니다.",
+    "notEmpty": "이 폴더에 아직 설치된 게임이 있습니다."
+  },
+  "move": {
+    "moving": "{folder}(으)로 이동 중",
+    "taken": "{folder}에 이미 이 게임이 있습니다."
   }
 }

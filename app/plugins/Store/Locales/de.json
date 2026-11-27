@@ -13,5 +13,17 @@
     "extracting": "Wird entpackt",
     "done": "{title} {version} heruntergeladen.",
     "noRelease": "{repo} hat noch keine Version veröffentlicht."
+  },
+  "folders": {
+    "pickTitle": "Wähle, wo Spiele installiert werden",
+    "badPath": "Das ist kein gültiger Ordner.",
+    "notWritable": "Der Launcher kann in diesen Ordner nicht schreiben.",
+    "nested": "Dieser Ordner liegt in einem anderen Installationsordner oder enthält einen.",
+    "unknown": "Dieser Ordner gehört nicht zu den Installationsordnern.",
+    "notEmpty": "In diesem Ordner sind noch Spiele installiert."
+  },
+  "move": {
+    "moving": "Wird nach {folder} verschoben",
+    "taken": "{folder} enthält dieses Spiel bereits."
   }
 }

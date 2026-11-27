@@ -12,7 +12,8 @@ public sealed record GitHubRelease(string TagName, List<GitHubAsset> Assets);
 public sealed record InstalledRelease(string Tag, string Asset);
 
 /// <summary>
-/// Installs a catalog title into its bundle (LauncherPaths.TitlesRoot/&lt;id&gt;):
+/// Installs a catalog title into its bundle (&lt;install folder&gt;/&lt;id&gt;, GameFolders: the folder the
+/// player picks for a new install, else where the game already is):
 ///
 ///   1. the port: the latest GitHub release asset for this OS, unzipped into build/;
 ///   2. the game: the player's disc (an .iso or the extracted folder), checked
@@ -57,9 +58,10 @@ public sealed class Installer(HttpMessageHandler? handler = null)
 
     // ---- 1. the port --------------------------------------------------------------
 
-    public async Task<string> DownloadBuildAsync(CatalogTitle title, JobProgress progress, CancellationToken cancel)
+    /// <summary>Downloads the port into the game's bundle, or a new one in <paramref name="folder"/> (else the default folder).</summary>
+    public async Task<string> DownloadBuildAsync(CatalogTitle title, string? folder, JobProgress progress, CancellationToken cancel)
     {
-        var paths = InstallPaths.For(title.Id);
+        var paths = GameFolders.BundleOf(title.Id) is { } bundle ? new InstallPaths(bundle) : InstallPaths.In(folder ?? GameFolders.Default(), title.Id);
         var pattern = title.Assets.FirstOrDefault(a => a.Os == Catalog.CurrentOs)?.Name
             ?? throw new InvalidOperationException(StoreText.T.Format("install.noBuild", ("title", title.Title)));
 
@@ -69,6 +71,7 @@ public sealed class Installer(HttpMessageHandler? handler = null)
             ?? throw new InvalidOperationException(StoreText.T.Format("install.noAsset", ("version", release.TagName), ("pattern", pattern)));
 
         Directory.CreateDirectory(paths.Bundle);
+        CopyCachedArt(title.Id, paths);
         var zip = Path.Combine(paths.Bundle, "build.zip.download");
         progress.Restart(StoreText.T.Format("install.downloading", ("file", asset.Name)), asset.Size);
         using var download = new HttpRequestMessage(HttpMethod.Get, asset.Url);
@@ -133,13 +136,56 @@ public sealed class Installer(HttpMessageHandler? handler = null)
 
     // ---- 2. the game ----------------------------------------------------------------
 
-    public async Task<string> ActivateDiscAsync(CatalogTitle title, string source, JobProgress progress, CancellationToken cancel)
+    /// <summary>
+    /// Copies the player's disc into the game's bundle. With <paramref name="folder"/> other than the bundle's, the
+    /// bundle (the port downloaded before) moves there first.
+    /// </summary>
+    public async Task<string> ActivateDiscAsync(CatalogTitle title, string source, string? folder, JobProgress progress, CancellationToken cancel)
     {
         var paths = InstallPaths.For(title.Id);
+        if (folder is not null && !SameFolder(Path.GetDirectoryName(paths.Bundle), folder))
+        {
+            if (GameFolders.BundleOf(title.Id) is { } bundle)
+            {
+                if (GameFolders.Installed(Path.Combine(folder, title.Id)))
+                {
+                    throw new InvalidOperationException(StoreText.T.Format("move.taken", ("folder", folder)));
+                }
+
+                paths = new InstallPaths(await Task.Run(() => BundleMover.Move(bundle, folder, progress, StoreText.T.Format("move.moving", ("folder", folder)), cancel), cancel));
+            }
+            else
+            {
+                paths = InstallPaths.In(folder, title.Id);
+            }
+        }
+
         Directory.CreateDirectory(paths.Bundle);
+        CopyCachedArt(title.Id, paths);
         var done = await DiscInstaller.ActivateAsync(title.Disc, source, paths.Game, paths.Bundle, progress, cancel);
         WriteManifestIfReady(title);
         return CoreText.T.Format("activated", ("title", DiscInstaller.Name(done.Title, title.Title)), ("files", done.Files), ("achievements", done.Achievements));
+    }
+
+    private static bool SameFolder(string? a, string b) =>
+        a is not null && string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)),
+            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+    /// <summary>The catalog artwork the store cached in Any360's titles folder, into a bundle elsewhere that has none.</summary>
+    private static void CopyCachedArt(string id, InstallPaths paths)
+    {
+        var cache = Path.Combine(LauncherPaths.TitlesRoot, id, "art");
+        var art = Path.Combine(paths.Bundle, "art");
+        if (!Directory.Exists(cache) || SameFolder(cache, art) || Directory.Exists(art))
+        {
+            return;
+        }
+
+        Directory.CreateDirectory(art);
+        foreach (var file in Directory.GetFiles(cache))
+        {
+            File.Copy(file, Path.Combine(art, Path.GetFileName(file)));
+        }
     }
 
     // ---- 3. the manifest ------------------------------------------------------------

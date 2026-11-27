@@ -13,5 +13,17 @@
     "extracting": "正在解壓縮",
     "done": "{title} {version} 已下載。",
     "noRelease": "{repo} 尚未發布任何版本。"
+  },
+  "folders": {
+    "pickTitle": "選擇遊戲的安裝位置",
+    "badPath": "這不是有效的資料夾。",
+    "notWritable": "啟動器無法寫入此資料夾。",
+    "nested": "此資料夾位於另一個安裝資料夾內，或包含一個安裝資料夾。",
+    "unknown": "此資料夾不是安裝資料夾之一。",
+    "notEmpty": "此資料夾中仍安裝有遊戲。"
+  },
+  "move": {
+    "moving": "正在移動到 {folder}",
+    "taken": "{folder} 中已有此遊戲。"
   }
 }

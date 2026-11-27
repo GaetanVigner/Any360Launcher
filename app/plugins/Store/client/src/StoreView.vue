@@ -9,12 +9,15 @@ import {
   type Job, type StoreCatalog, type StoreTitle,
 } from './store'
 import { t } from './i18n'
+import InstallFolderDialog from './InstallFolderDialog.vue'
 
 /**
  * The store: every Any360 port of the catalog. A title goes through two
  * steps, both from here: download the port (its latest GitHub release),
  * then activate it with the player's own disc (.iso or extracted folder),
  * which the launcher checks and copies. Then it is in the library.
+ * A new install asks where (InstallFolderDialog: next to the launcher by
+ * default); activating a port downloaded before asks again and moves it.
  */
 const router = useRouter()
 const catalog = ref<StoreCatalog | null>(null)
@@ -64,12 +67,34 @@ async function start(action: Promise<{ ok: boolean; error?: string | null }>) {
   await load()
 }
 
-const download = (title: StoreTitle) => start(install(title.id))
+/** The title whose install folder is being chosen, and what follows the choice. */
+const choosing = ref<{ title: StoreTitle; moving: boolean; then: (folder: string) => Promise<void> } | null>(null)
+const choosingOpen = ref(false)
 
-async function useDisc(title: StoreTitle) {
+function chooseFolder(title: StoreTitle, moving: boolean, then: (folder: string) => Promise<void>) {
+  choosing.value = { title, moving, then }
+  choosingOpen.value = true
+}
+
+/** A new install asks where; a game already on disk (its port missing) downloads where it is. */
+function download(title: StoreTitle) {
+  if (title.state === 'needs-build') return start(install(title.id))
+  chooseFolder(title, false, folder => start(install(title.id, folder)))
+}
+
+async function discThenActivate(title: StoreTitle, folder?: string) {
   const path = await pickDisc()
   if (path) {
-    await start(activate(title.id, path))
+    await start(activate(title.id, path, folder))
+  }
+}
+
+/** First activation: where the game goes (the downloaded port moves there), then the disc. Changing the disc: where it is. */
+function useDisc(title: StoreTitle) {
+  if (title.state === 'needs-disc') {
+    chooseFolder(title, true, folder => discThenActivate(title, folder))
+  } else {
+    discThenActivate(title)
   }
 }
 
@@ -156,5 +181,12 @@ onBeforeUnmount(() => window.clearTimeout(timer))
         </div>
       </article>
     </div>
+
+    <InstallFolderDialog
+      v-model:open="choosingOpen"
+      :title="choosing?.title.title ?? ''"
+      :moving="choosing?.moving"
+      @choose="folder => choosing?.then(folder)"
+    />
   </main>
 </template>

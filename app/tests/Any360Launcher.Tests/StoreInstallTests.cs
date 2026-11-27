@@ -289,7 +289,7 @@ public sealed class InstallerTests
         var installer = new Installer(new FakeGitHub(BuildZip()));
         Assert.Equal("available", Installer.State(title));
 
-        var message = await installer.DownloadBuildAsync(title, new JobProgress(), CancellationToken.None);
+        var message = await installer.DownloadBuildAsync(title, null, new JobProgress(), CancellationToken.None);
         Assert.Contains("v1.0", message);
         Assert.Equal("needs-disc", Installer.State(title));
         var paths = InstallPaths.For(id);
@@ -297,7 +297,7 @@ public sealed class InstallerTests
         Assert.False(File.Exists(paths.Manifest));
 
         var progress = new JobProgress();
-        var activated = await installer.ActivateDiscAsync(title, Iso(), progress, CancellationToken.None);
+        var activated = await installer.ActivateDiscAsync(title, Iso(), null, progress, CancellationToken.None);
         Assert.Contains("2 succès", activated);
         Assert.Equal("installed", Installer.State(title));
         Assert.True(File.Exists(Path.Combine(paths.Game, "data", "level1.pak")));
@@ -328,13 +328,49 @@ public sealed class InstallerTests
     }
 
     [Fact]
+    public async Task A_port_installs_in_the_folder_chosen_and_moves_where_the_game_is_activated()
+    {
+        File.Delete(Path.Combine(LauncherPaths.DataRoot, "install-folders.json"));
+        var first = GameFolders.Add(TestEnvironment.NewFolder("lib1")).Folder!;
+        var second = GameFolders.Add(TestEnvironment.NewFolder("lib2")).Folder!;
+        try
+        {
+            var id = NewId();
+            var title = Title(id);
+            // The store's cached artwork follows the game.
+            Directory.CreateDirectory(Path.Combine(LauncherPaths.TitlesRoot, id, "art"));
+            File.WriteAllBytes(Path.Combine(LauncherPaths.TitlesRoot, id, "art", "cover.jpg"), [7]);
+
+            await new Installer(new FakeGitHub(BuildZip())).DownloadBuildAsync(title, first, new JobProgress(), CancellationToken.None);
+            Assert.Equal(Path.Combine(first, id), InstallPaths.For(id).Bundle);
+            Assert.True(File.Exists(Path.Combine(first, id, "art", "cover.jpg")));
+
+            await new Installer().ActivateDiscAsync(title, Iso(), second, new JobProgress(), CancellationToken.None);
+            var paths = InstallPaths.For(id);
+            Assert.Equal(Path.Combine(second, id), paths.Bundle);
+            Assert.False(Directory.Exists(Path.Combine(first, id)));
+            Assert.Equal("installed", Installer.State(title));
+            using var manifest = JsonDocument.Parse(File.ReadAllText(paths.Manifest));
+            Assert.Equal($"--game_data_root={paths.Game}", manifest.RootElement.GetProperty("arguments")[0].GetString());
+            Assert.Equal("art/cover.jpg", manifest.RootElement.GetProperty("cover").GetString());
+
+            // The library finds it there.
+            Assert.Equal(paths.Bundle, new LibraryFolders().Load().Single(g => g.Id == id).Folder);
+        }
+        finally
+        {
+            File.Delete(Path.Combine(LauncherPaths.DataRoot, "install-folders.json"));
+        }
+    }
+
+    [Fact]
     public async Task The_wrong_version_of_the_game_is_refused_and_nothing_is_copied()
     {
         var id = NewId();
         var title = Title(id);
         var other = StoreSpaTests.Xex(StoreSpaTests.DemoSpa(), titleId: 0x11111111);
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new Installer().ActivateDiscAsync(title, Iso(xex: other), new JobProgress(), CancellationToken.None));
+            new Installer().ActivateDiscAsync(title, Iso(xex: other), null, new JobProgress(), CancellationToken.None));
         Assert.Contains("pas la version", error.Message);
         Assert.False(Directory.Exists(InstallPaths.For(id).Game));
     }
@@ -348,7 +384,7 @@ public sealed class InstallerTests
         Directory.CreateDirectory(Path.Combine(folder, "data"));
         File.WriteAllBytes(Path.Combine(folder, "data", "a.pak"), [1]);
 
-        await new Installer().ActivateDiscAsync(Title(id), folder, new JobProgress(), CancellationToken.None);
+        await new Installer().ActivateDiscAsync(Title(id), folder, null, new JobProgress(), CancellationToken.None);
         Assert.True(File.Exists(Path.Combine(InstallPaths.For(id).Game, "data", "a.pak")));
         Assert.Equal("needs-build", Installer.State(Title(id)));
     }
@@ -358,12 +394,12 @@ public sealed class InstallerTests
     {
         var id = NewId();
         var title = Title(id);
-        await new Installer().ActivateDiscAsync(title, Iso(), new JobProgress(), CancellationToken.None);
+        await new Installer().ActivateDiscAsync(title, Iso(), null, new JobProgress(), CancellationToken.None);
         var before = Directory.GetFiles(InstallPaths.For(id).Game, "*", SearchOption.AllDirectories).Length;
 
         using var cancel = new CancellationTokenSource();
         cancel.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new Installer().ActivateDiscAsync(title, Iso(), new JobProgress(), cancel.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new Installer().ActivateDiscAsync(title, Iso(), null, new JobProgress(), cancel.Token));
         Assert.Equal(before, Directory.GetFiles(InstallPaths.For(id).Game, "*", SearchOption.AllDirectories).Length);
         Assert.False(Directory.Exists(InstallPaths.For(id).Game + ".new"));
     }
@@ -373,15 +409,15 @@ public sealed class InstallerTests
     {
         var title = Title(NewId());
         var none = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new Installer(new FakeGitHub(BuildZip(), latest: HttpStatusCode.NotFound)).DownloadBuildAsync(title, new JobProgress(), CancellationToken.None));
+            new Installer(new FakeGitHub(BuildZip(), latest: HttpStatusCode.NotFound)).DownloadBuildAsync(title, null, new JobProgress(), CancellationToken.None));
         Assert.Contains("aucune version", none.Message);
 
         var wrongAsset = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new Installer(new FakeGitHub(BuildZip(), "Other.zip")).DownloadBuildAsync(title, new JobProgress(), CancellationToken.None));
+            new Installer(new FakeGitHub(BuildZip(), "Other.zip")).DownloadBuildAsync(title, null, new JobProgress(), CancellationToken.None));
         Assert.Contains("Demo-*-x64.zip", wrongAsset.Message);
 
         var noExe = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new Installer(new FakeGitHub(BuildZip(withExe: false))).DownloadBuildAsync(title, new JobProgress(), CancellationToken.None));
+            new Installer(new FakeGitHub(BuildZip(withExe: false))).DownloadBuildAsync(title, null, new JobProgress(), CancellationToken.None));
         Assert.Contains("bin/demo.exe", noExe.Message);
     }
 

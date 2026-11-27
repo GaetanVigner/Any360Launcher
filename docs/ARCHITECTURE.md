@@ -188,6 +188,37 @@ la vue du jeu ; une image locale est servie par `GET /api/launcher/art?id=&kind=
 (uniquement dans le dossier du manifeste, uniquement png/jpg/webp/avif/gif),
 une URL distante doit être en https. Sans jaquette, l'UI dessine une couverture.
 
+## Dossiers d'installation (cœur `GameFolders`, module Store)
+
+Comme les bibliothèques de Steam : chaque dossier d'installation contient un bundle de titre Any360 par jeu
+(`<dossier>/<id>` : `build/`, `game/`, `user_data/`, `any360.game.json`).
+
+- **À côté du launcher** : `Any360Library` dans le dossier où il est installé (pour l'AppImage, à côté du fichier
+  `.AppImage`). C'est le dossier par défaut, s'il est inscriptible. Les éditions Open et Standalone le déclarent
+  (`GameFolders.UseAppFolder`). L'édition Steam ne le fait pas : la désinstallation Steam effacerait les jeux.
+- **Dossier Any360** (`LauncherPaths.TitlesRoot`, `%LOCALAPPDATA%\Any360\titles`) : toujours lu. C'est le dossier par
+  défaut quand celui du launcher est inutilisable (Program Files sans droits, `/usr` du .deb, hôte de développement,
+  `ANY360_HOME` des tests). Il sert aussi de cache aux jaquettes du Magasin pour les jeux pas encore installés.
+- **Dossiers du joueur** : ajoutés avec « Nouveau dossier… » (fenêtre système de choix de dossier,
+  `FilePicker.PickFolderAsync`), enregistrés dans `install-folders.json`. Un dossier vide est pris tel quel ; sinon un
+  `Any360Library` est créé dedans. Les dossiers imbriqués et les dossiers non inscriptibles sont refusés. Un dossier
+  qui contient encore des jeux ne peut pas être retiré.
+
+Un jeu est là où se trouve son bundle (`build/`, `game/` ou un manifeste ; les jaquettes seules ne comptent pas).
+Télécharger un nouveau jeu ouvre la fenêtre de choix du dossier, avec le dossier par défaut présélectionné. Le dossier
+choisi devient le défaut. Au premier « Activer avec le disque », la même fenêtre s'ouvre ; si le dossier choisi est
+différent, le portage déjà téléchargé y est déplacé (`BundleMover` : renommage sur le même disque, sinon copie puis
+suppression). Une copie interrompue laisse le bundle où il était. La bibliothèque lit tous ces dossiers. Le
+désinstalleur NSIS ne supprime que ses propres fichiers, donc `Any360Library` survit à une mise à jour ou à une
+désinstallation.
+
+| Route | Rôle |
+|---|---|
+| `GET /api/Store/folders` | les dossiers : type (`launcher`, `any360`, `user`), défaut, espace libre, jeux installés |
+| `POST /api/Store/folders/add` | fenêtre système de choix de dossier, puis ajout du dossier |
+| `POST /api/Store/folders/default {path}` · `POST /api/Store/folders/remove {path}` | change le dossier par défaut · retire un dossier sans jeu |
+| `POST /api/Store/install {id, folder}` · `POST /api/Store/activate {id, path, folder}` | `folder` : le dossier choisi (le défaut s'il est absent) |
+
 ## Limites connues
 
 - Les bundles de modules reçoivent `vue` par le shim de NetVue, qui (client

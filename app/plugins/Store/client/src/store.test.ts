@@ -5,25 +5,46 @@ import { connectShell, sections } from '@any360/launcher'
 import { locale } from '@any360/ui'
 import StoreView from './StoreView.vue'
 import register from './index'
-import { jobPercent, jobText, type Job, type StoreTitle } from './store'
+import { jobPercent, jobText, type InstallFolder, type Job, type StoreTitle } from './store'
 
 const title = (over: Partial<StoreTitle>): StoreTitle => ({
   id: 'crackdown', title: 'Crackdown', repo: 'GaetanVigner/CrackdownRewrite', description: 'Pacific City', state: 'available', ...over,
 })
 
-/** A fake Store API; `jobs` is what GET jobs answers. */
-function backend(titles: StoreTitle[], options: { pick?: string | null; jobs?: () => Job[]; problem?: string } = {}) {
+const folder = (path: string, over: Partial<InstallFolder> = {}): InstallFolder => ({
+  path, kind: 'user', isDefault: false, exists: true, freeBytes: 120e9, games: [], ...over,
+})
+
+/** The install folders the fake API starts with: next to the launcher (the default), and Any360's own. */
+const startFolders = () => [
+  folder('F:\\Any360 Launcher\\Any360Library', { kind: 'launcher', isDefault: true }),
+  folder('C:\\Users\\me\\AppData\\Local\\Any360\\titles', { kind: 'any360', games: ['tdu'] }),
+]
+
+/** A fake Store API; `jobs` is what GET jobs answers, `created` the folder the folder dialog adds. */
+function backend(titles: StoreTitle[], options: { pick?: string | null; jobs?: () => Job[]; problem?: string; created?: string } = {}) {
   const posted: { url: string; body: any }[] = []
+  let folders = startFolders()
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     const json = (v: unknown) => new Response(JSON.stringify(v))
     if (init?.body) {
       const body = JSON.parse(init.body as string)
       posted.push({ url, body })
       if (url.endsWith('/pick')) return json({ path: options.pick ?? null })
+      if (url.endsWith('/folders/add')) {
+        if (!options.created) return json({ ok: false, folder: null, folders })
+        folders = [...folders, folder(options.created)]
+        return json({ ok: true, folder: options.created, folders })
+      }
+      if (url.endsWith('/folders/remove')) {
+        folders = folders.filter(f => f.path !== body.path)
+        return json({ ok: true, folders })
+      }
       return json({ ok: true })
     }
     if (url === '/api/Store/catalog') return json({ titles, problem: options.problem ?? null, source: 'x' })
     if (url === '/api/Store/jobs') return json(options.jobs?.() ?? [])
+    if (url === '/api/Store/folders') return json(folders)
     return json([])
   }))
   return posted
@@ -46,6 +67,9 @@ const plain = (text: string) => text.replace(/[  ]/g, ' ')
 const button = (wrapper: any, text: string) => wrapper.findAll('button').find((b: any) => b.text().includes(text))
 
 beforeEach(() => {
+  // jsdom has no modal dialogs.
+  HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) { this.open = true })
+  HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) { this.open = false })
   sections.splice(0)
   connectShell({ openOptions: () => {}, notify: () => {} })
 })
@@ -100,27 +124,82 @@ describe('StoreView', () => {
     expect(without!.find('svg[aria-label="Bravo"]').exists()).toBe(true)
   })
 
-  it('downloads a port', async () => {
+  it('downloads a port into the folder chosen, next to the launcher by default', async () => {
     const posted = backend([title({})])
     const { wrapper } = await screen()
     await button(wrapper, 'Télécharger').trigger('click')
     await flushPromises()
-    expect(posted).toContainEqual({ url: '/api/Store/install', body: { id: 'crackdown' } })
+    expect(posted).toEqual([]) // nothing starts before the folder is chosen
+    const radios = wrapper.findAll('input[type="radio"]')
+    expect(radios.map(r => (r.element as HTMLInputElement).checked)).toEqual([true, false])
+    expect(plain(wrapper.text())).toContain('À côté du launcher · 120 Go libres')
+    expect(plain(wrapper.text())).toContain('Dossier Any360 · 120 Go libres · 1 jeu')
+
+    await button(wrapper, 'Installer ici').trigger('click')
+    await flushPromises()
+    expect(posted).toContainEqual({ url: '/api/Store/install', body: { id: 'crackdown', folder: 'F:\\Any360 Launcher\\Any360Library' } })
   })
 
-  it('activates with the disc chosen in the system dialog, and does nothing when cancelled', async () => {
+  it('creates a folder with the system dialog, selects it, and can remove it while it holds no game', async () => {
+    const posted = backend([title({})], { created: 'G:\\Jeux\\Any360Library' })
+    const { wrapper } = await screen()
+    await button(wrapper, 'Télécharger').trigger('click')
+    await flushPromises()
+    await button(wrapper, 'Nouveau dossier').trigger('click')
+    await flushPromises()
+    const radios = wrapper.findAll('input[type="radio"]')
+    expect(radios.map(r => (r.element as HTMLInputElement).checked)).toEqual([false, false, true])
+    // Only the player's own folder without games can be removed.
+    expect(wrapper.findAll('button[aria-label^="Retirer"]').map(b => b.attributes('aria-label'))).toEqual(['Retirer G:\\Jeux\\Any360Library de la liste'])
+
+    await button(wrapper, 'Installer ici').trigger('click')
+    await flushPromises()
+    expect(posted.at(-1)).toEqual({ url: '/api/Store/install', body: { id: 'crackdown', folder: 'G:\\Jeux\\Any360Library' } })
+
+    await button(wrapper, 'Télécharger').trigger('click')
+    await flushPromises()
+    await wrapper.find('button[aria-label^="Retirer"]').trigger('click')
+    await flushPromises()
+    expect(posted.at(-1)).toEqual({ url: '/api/Store/folders/remove', body: { path: 'G:\\Jeux\\Any360Library' } })
+    expect(wrapper.findAll('input[type="radio"]')).toHaveLength(2)
+  })
+
+  it('downloads a missing port where the game already is, without asking', async () => {
+    const posted = backend([title({ state: 'needs-build' })])
+    const { wrapper } = await screen()
+    await button(wrapper, 'Télécharger').trigger('click')
+    await flushPromises()
+    expect(posted).toEqual([{ url: '/api/Store/install', body: { id: 'crackdown' } }])
+  })
+
+  it('activates in the folder chosen (the port moves there), with the disc chosen in the system dialog', async () => {
     const posted = backend([title({ state: 'needs-disc' })], { pick: 'D:\\ISO\\Crackdown.iso' })
     const { wrapper } = await screen()
     await button(wrapper, 'Activer avec le disque').trigger('click')
     await flushPromises()
+    expect(wrapper.text()).toContain('le portage déjà téléchargé y sera déplacé')
+    await wrapper.findAll('input[type="radio"]')[1]!.setValue(true)
+    await button(wrapper, 'Continuer').trigger('click')
+    await flushPromises()
     expect(posted.map(p => p.url)).toEqual(['/api/Store/pick', '/api/Store/activate'])
-    expect(posted[1]!.body).toEqual({ id: 'crackdown', path: 'D:\\ISO\\Crackdown.iso' })
+    expect(posted[1]!.body).toEqual({ id: 'crackdown', path: 'D:\\ISO\\Crackdown.iso', folder: 'C:\\Users\\me\\AppData\\Local\\Any360\\titles' })
 
     const none = backend([title({ state: 'needs-disc' })], { pick: null })
     const second = await screen()
     await button(second.wrapper, 'Activer avec le disque').trigger('click')
     await flushPromises()
+    await button(second.wrapper, 'Continuer').trigger('click')
+    await flushPromises()
     expect(none.map(p => p.url)).toEqual(['/api/Store/pick'])
+  })
+
+  it('changes the disc of an installed game where it is', async () => {
+    const posted = backend([title({ state: 'installed' })], { pick: 'D:\\ISO\\Crackdown.iso' })
+    const { wrapper } = await screen()
+    await button(wrapper, 'Changer de disque').trigger('click')
+    await flushPromises()
+    expect(posted.map(p => p.url)).toEqual(['/api/Store/pick', '/api/Store/activate'])
+    expect(posted[1]!.body).toEqual({ id: 'crackdown', path: 'D:\\ISO\\Crackdown.iso' })
   })
 
   it('follows a running job, can cancel it, and reloads when it ends', async () => {

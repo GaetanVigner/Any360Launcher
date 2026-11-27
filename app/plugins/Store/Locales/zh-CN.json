@@ -13,5 +13,17 @@
     "extracting": "正在解压",
     "done": "{title} {version} 已下载。",
     "noRelease": "{repo} 尚未发布任何版本。"
+  },
+  "folders": {
+    "pickTitle": "选择游戏的安装位置",
+    "badPath": "这不是有效的文件夹。",
+    "notWritable": "启动器无法写入此文件夹。",
+    "nested": "此文件夹位于另一个安装文件夹内，或包含一个安装文件夹。",
+    "unknown": "此文件夹不是安装文件夹之一。",
+    "notEmpty": "此文件夹中仍安装有游戏。"
+  },
+  "move": {
+    "moving": "正在移动到 {folder}",
+    "taken": "{folder} 中已有此游戏。"
   }
 }
