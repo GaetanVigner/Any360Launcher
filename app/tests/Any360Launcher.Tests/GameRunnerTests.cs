@@ -116,6 +116,33 @@ public sealed class GameRunnerTests
     }
 
     [Fact]
+    public void Fsr_upscaling_is_off_by_default_and_passed_only_when_on()
+    {
+        var game = TestEnvironment.Manifest("g", "G", "g.exe", ["--base"], []);
+        var other = TestEnvironment.Manifest("o", "O", "o.exe", [], []);
+        var (runner, options) = Create(s => s.AddSingleton<IGameSource>(new ListSource(game, other)));
+
+        Assert.Equal("false", options.Effective("g")["fsr"]);
+        Assert.Equal(["--base"], runner.ArgumentsFor(game));  // off: nothing passed, Any360's linear default
+        options.Set(null, "fsrSharpness", "0.5");
+        Assert.Equal(["--base"], runner.ArgumentsFor(game));  // sharpness alone: still nothing
+
+        options.Set(null, "fsr", "true");
+        Assert.Equal(["--base", "--any360_upscale=fsr1", "--any360_fsr_sharpness=0.5"], runner.ArgumentsFor(game));
+        options.Set(null, "fsrSharpness", null);
+        Assert.Equal(["--base", "--any360_upscale=fsr1"], runner.ArgumentsFor(game));  // unset: Any360's 0.2
+
+        options.Set("g", "fsr", "false");  // one game's override
+        Assert.Equal(["--base"], runner.ArgumentsFor(game));
+        Assert.Equal(["--any360_upscale=fsr1"], runner.ArgumentsFor(other));
+        options.Set(null, "fsr", null);
+        options.Set("o", "fsr", "true");
+        Assert.Equal(["--any360_upscale=fsr1"], runner.ArgumentsFor(other));
+        options.Set("o", "fsr", null);  // back to the global value
+        Assert.Empty(runner.ArgumentsFor(other));
+    }
+
+    [Fact]
     public void Launch_refuses_unknown_games_and_missing_executables()
     {
         var missing = TestEnvironment.Manifest("gone", "Gone", Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid() + ".exe"));

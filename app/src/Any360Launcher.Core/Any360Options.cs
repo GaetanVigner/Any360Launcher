@@ -6,7 +6,8 @@ namespace Any360Launcher.Core;
 /// same for every game it runs. They are passed for every game without a
 /// manifest mapping (a manifest that maps the same key itself wins), and only
 /// when switched on, so a build older than the setting is never handed it
-/// unless the player asks for it.
+/// unless the player asks for it. (An older build that is handed one anyway
+/// ignores it: Any360's command line keeps unknown --name=value flags aside.)
 /// </summary>
 public static class Any360Options
 {
@@ -16,21 +17,44 @@ public static class Any360Options
         // Any360's frame counter, drawn over the game's picture (frame rate,
         // frame time, median and 10% / 1% lows, GPU time).
         new("fpsOverlay", "--any360_fps_overlay=true"),
+
+        // FSR 1 (AMD EASU + RCAS) when the window is larger than the game's
+        // frame, instead of the linear blit. Off by default: +0.1 ms a frame on
+        // a discrete GPU, several ms on a small integrated one.
+        new("fsr", "--any360_upscale=fsr1"),
+    ];
+
+    /// <summary>
+    /// Values passed only while their switch is on and they are set
+    /// (unset: Any360's own default), with {value} replaced.
+    /// </summary>
+    public static readonly IReadOnlyList<(string Switch, ManifestOption Option)> Values =
+    [
+        // FSR's sharpening in stops: 0 sharpest; Any360's default 0.2.
+        ("fsr", new("fsrSharpness", "--any360_fsr_sharpness={value}")),
     ];
 
     /// <summary>The arguments the switches on in <paramref name="effective"/> add for <paramref name="game"/>.</summary>
     public static IEnumerable<string> ArgumentsFor(GameManifest game, IReadOnlyDictionary<string, string> effective)
     {
+        bool Mapped(string key) => game.Options?.Any(o => o.Key == key) == true;
+        bool On(string key) => effective.TryGetValue(key, out var value) && value == "true";
+
         foreach (var option in Switches)
         {
-            if (game.Options?.Any(o => o.Key == option.Key) == true)
+            if (Mapped(option.Key) || !On(option.Key))
             {
                 continue;
             }
 
-            if (effective.TryGetValue(option.Key, out var value) && value == "true")
+            yield return option.Argument;
+
+            foreach (var (_, valued) in Values.Where(v => v.Switch == option.Key))
             {
-                yield return option.Argument;
+                if (!Mapped(valued.Key) && effective.TryGetValue(valued.Key, out var value) && value.Length > 0)
+                {
+                    yield return valued.Argument.Replace("{value}", value, StringComparison.Ordinal);
+                }
             }
         }
     }

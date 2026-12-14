@@ -3,23 +3,28 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import OptionsDialog from '../components/OptionsDialog.vue'
 
-// The options window's Vidéo rows: Any360's frame counter (fpsOverlay, passed as --any360_fps_overlay=true by the core).
+// The options window's Vidéo rows: Any360's frame counter (fpsOverlay, passed as --any360_fps_overlay=true by the core)
+// and FSR 1 upscaling (fsr / fsrSharpness, passed as --any360_upscale=fsr1 / --any360_fsr_sharpness by the core).
 let global: Record<string, string>
+let overrides: Record<string, string>
 let posted: { game: string | null; key: string; value: string | null }[]
 
 beforeEach(() => {
-  global = { fpsOverlay: 'false', vsync: 'true' }
+  global = { fpsOverlay: 'false', vsync: 'true', fsr: 'false' }
+  overrides = {}
   posted = []
   if (!HTMLDialogElement.prototype.showModal) HTMLDialogElement.prototype.showModal = function () {}
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     if (init?.method === 'POST') {
       const change = JSON.parse(String(init.body))
       posted.push(change)
-      global[change.key] = change.value
+      const target = change.game ? overrides : global
+      if (change.value === null) delete target[change.key]
+      else target[change.key] = change.value
       return new Response('{}')
     }
     expect(url).toContain('/api/launcher/options')
-    return new Response(JSON.stringify({ global, overrides: {}, arguments: [] }))
+    return new Response(JSON.stringify({ global, overrides: url.includes('?game=') ? overrides : {}, arguments: [] }))
   }))
 })
 afterEach(() => vi.unstubAllGlobals())
@@ -38,6 +43,46 @@ describe('OptionsDialog', () => {
     await toggle.setValue(false)
     await flushPromises()
     expect(posted.at(-1)).toEqual({ game: null, key: 'fpsOverlay', value: 'false' })
+  })
+
+  it('has FSR 1 upscaling off by default, its sharpness shown only when on', async () => {
+    const wrapper = mount(OptionsDialog, { props: { open: false } })
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    const toggle = wrapper.get<HTMLInputElement>('input[data-option="fsr"]')
+    expect(toggle.element.checked).toBe(false)
+    expect(wrapper.find('input[data-option="fsrSharpness"]').exists()).toBe(false)
+    await toggle.setValue(true)
+    await flushPromises()
+    expect(posted).toEqual([{ game: null, key: 'fsr', value: 'true' }])
+    const sharpness = wrapper.get<HTMLInputElement>('input[data-option="fsrSharpness"]')
+    expect(sharpness.element.value).toBe('0.2')  // Any360's default, not stored
+    await sharpness.setValue('0.5')
+    await flushPromises()
+    expect(posted.at(-1)).toEqual({ game: null, key: 'fsrSharpness', value: '0.5' })
+    await toggle.setValue(false)
+    await flushPromises()
+    expect(posted.at(-1)).toEqual({ game: null, key: 'fsr', value: 'false' })
+    expect(wrapper.find('input[data-option="fsrSharpness"]').exists()).toBe(false)
+  })
+
+  it('lets one game override FSR 1 and go back to the global value', async () => {
+    const game = { id: 'crackdown', title: 'Crackdown' } as never
+    const wrapper = mount(OptionsDialog, { props: { open: false, game } })
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    const toggle = wrapper.get<HTMLInputElement>('input[data-option="fsr"]')
+    expect(toggle.element.checked).toBe(false)  // follows the global value
+    await toggle.setValue(true)
+    await flushPromises()
+    expect(posted).toEqual([{ game: 'crackdown', key: 'fsr', value: 'true' }])
+    expect(global.fsr).toBe('false')
+    expect(toggle.element.checked).toBe(true)
+    expect(wrapper.text()).toContain('Personnalisé')
+    await wrapper.get('button[title]').trigger('click')  // the only override's "back to global"
+    await flushPromises()
+    expect(posted.at(-1)).toEqual({ game: 'crackdown', key: 'fsr', value: null })
+    expect(toggle.element.checked).toBe(false)
   })
 
   it('takes the whole screen in Big Picture, with its bar of what each button does', async () => {

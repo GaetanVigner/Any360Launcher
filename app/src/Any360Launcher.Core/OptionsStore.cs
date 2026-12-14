@@ -28,6 +28,7 @@ public sealed class OptionsStore(Func<IReadOnlyDictionary<string, string>>? edit
         ["msaa"] = "4",
         ["vsync"] = "true",
         ["fpsOverlay"] = "false",
+        ["fsr"] = "false",
     };
 
     private readonly Lock _gate = new();
