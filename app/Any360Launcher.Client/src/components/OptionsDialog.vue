@@ -155,6 +155,24 @@ async function set(key: string, next: string | null) {
                 :checked="value('fpsOverlay') === 'true'" @change="set('fpsOverlay', String(($event.target as HTMLInputElement).checked))"
               />
             </OptionRow>
+            <OptionRow :label="t('launcher.options.fsr')" :description="t('launcher.options.fsrHelp')" :scope="scope" :overridden="overridden('fsr')" @reset="set('fsr', null)">
+              <input
+                type="checkbox" class="toggle toggle-primary" data-nav data-option="fsr" :aria-label="t('launcher.options.fsr')"
+                :checked="value('fsr') === 'true'" @change="set('fsr', String(($event.target as HTMLInputElement).checked))"
+              />
+            </OptionRow>
+            <OptionRow
+              v-if="value('fsr') === 'true'"
+              :label="t('launcher.options.fsrSharpness')" :description="t('launcher.options.fsrSharpnessHelp')"
+              :scope="scope" :overridden="overridden('fsrSharpness')" @reset="set('fsrSharpness', null)"
+            >
+              <input
+                type="range" min="0" max="2" step="0.1" class="range range-primary range-sm w-40" data-nav data-option="fsrSharpness"
+                :aria-label="t('launcher.options.fsrSharpness')"
+                :value="value('fsrSharpness') || '0.2'" @change="set('fsrSharpness', ($event.target as HTMLInputElement).value)"
+              />
+              <span class="w-8 text-right text-sm tabular-nums">{{ Number(value('fsrSharpness') || '0.2').toFixed(1) }}</span>
+            </OptionRow>
           </template>
 
           <template v-else-if="category === 'controls'">
