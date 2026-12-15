@@ -269,7 +269,7 @@ gestionnaire de contenu du runtime le cherche, et le jeu ne fait que l'énumére
 - **Acceptation** : seulement le contenu du Marketplace de **ce** jeu (ID de titre du manifeste). Une mise à jour de
   titre (`0x000B0000`), une sauvegarde ou le paquet d'un autre jeu sont refusés avant toute copie, avec la raison.
 - **Emplacement** : la disposition de la console et du runtime de référence, que le XAM d'Any360 suit
-  (`marketplace_root`, Any360 0.x « Marketplace content under the zero XUID ») :
+  (`marketplace_root`, Any360 0.1.855 et suivantes) :
 
   ```
   <données du titre>/0000000000000000/<ID DE TITRE>/00000002/<ID DE CONTENU>/…                 fichiers du paquet
