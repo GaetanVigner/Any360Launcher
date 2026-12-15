@@ -51,5 +51,11 @@
   },
   "time": {
     "justNow": "gerade eben"
+  },
+  "release": {
+    "alpha": "Alpha",
+    "beta": "Beta",
+    "release": "Vollversion",
+    "hint": "Stand der Portierung"
   }
 }

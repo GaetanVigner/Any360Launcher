@@ -115,6 +115,22 @@ describe('StoreView', () => {
     expect(cards[2]!.text()).toContain('v1.0')
   })
 
+  it('badges each port with its release state, and none when an older catalog has no state', async () => {
+    backend([
+      title({ id: 'a', releaseState: 'alpha' }),
+      title({ id: 'b', releaseState: 'beta' }),
+      title({ id: 'c', releaseState: 'release' }),
+      title({ id: 'd' }),
+    ])
+    const { wrapper } = await screen()
+    const badges = wrapper.findAll('article').map(card => card.find('[data-release-state]'))
+    expect(badges.slice(0, 3).map(b => [b.attributes('data-release-state'), b.text()])).toEqual([
+      ['alpha', 'Alpha'], ['beta', 'Bêta'], ['release', 'Version finale'],
+    ])
+    expect(badges[0]!.classes()).toEqual(expect.arrayContaining(['badge', 'badge-outline', 'badge-warning']))
+    expect(badges[3]!.exists()).toBe(false)
+  })
+
   it('shows the banner and the cover when the catalog has them, a drawn cover otherwise', async () => {
     backend([title({ id: 'a', heroUrl: '/hero-a.jpg', coverUrl: '/cover-a.jpg' }), title({ id: 'b', title: 'Bravo' })])
     const { wrapper } = await screen()

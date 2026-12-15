@@ -51,5 +51,11 @@
   },
   "time": {
     "justNow": "방금"
+  },
+  "release": {
+    "alpha": "알파",
+    "beta": "베타",
+    "release": "정식 버전",
+    "hint": "이식 진행 상태"
   }
 }

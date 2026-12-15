@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Disc3, Download, ExternalLink, Play, X } from 'lucide-vue-next'
-import { GameCover } from '@any360/ui'
+import { GameCover, ReleaseBadge } from '@any360/ui'
 import { notify, refresh } from '@any360/launcher'
 import {
   activate, cancel, getCatalog, getJobs, install, jobPercent, jobText, pickDisc, stateLabel,
@@ -139,6 +139,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2">
                 <h2 class="card-title min-w-0 flex-1 truncate text-base" :title="title.title">{{ title.title }}</h2>
+                <ReleaseBadge :state="title.releaseState" />
                 <span class="badge badge-sm shrink-0" :class="stateLabel(title.state).kind">{{ stateLabel(title.state).badge }}</span>
               </div>
               <a :href="`https://github.com/${title.repo}`" target="_blank" rel="noreferrer" class="link link-hover flex items-center gap-1 text-xs text-base-content/60">

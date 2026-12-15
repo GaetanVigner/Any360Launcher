@@ -90,6 +90,21 @@ public sealed class GameRunnerTests
         Assert.Equal(missing.ResolveExecutable() ?? "", runner.View(missing)["missingExecutable"]);
     }
 
+    [Theory]
+    [InlineData("alpha", "alpha")]
+    [InlineData("beta", "beta")]
+    [InlineData("release", "release")]
+    [InlineData("gold", null)]
+    [InlineData(null, null)]
+    public void A_view_has_the_release_state_of_a_catalog_port_only_when_it_is_a_known_one(string? state, string? shown)
+    {
+        var game = QuickGame("rel") with { ReleaseState = state };
+        var (runner, _) = Create(s => s.AddSingleton<IGameSource>(new ListSource(game)));
+        var view = runner.View(game);
+        Assert.Equal(shown, view.GetValueOrDefault("releaseState"));
+        Assert.Equal(shown is not null, view.ContainsKey("releaseState"));
+    }
+
     [Fact]
     public void Command_line_is_manifest_arguments_then_mapped_options_then_free_arguments()
     {

@@ -51,5 +51,11 @@
   },
   "time": {
     "justNow": "just now"
+  },
+  "release": {
+    "alpha": "Alpha",
+    "beta": "Beta",
+    "release": "Release",
+    "hint": "How far the port is"
   }
 }

@@ -9,6 +9,7 @@ import GameHero from '../components/GameHero.vue'
 import GameShelf from '../components/GameShelf.vue'
 import LibrarySidebar from '../components/LibrarySidebar.vue'
 import OptionRow from '../components/OptionRow.vue'
+import ReleaseBadge from '../components/ReleaseBadge.vue'
 import UpdateTimeline from '../components/UpdateTimeline.vue'
 import type { Game } from '../types'
 
@@ -49,6 +50,32 @@ describe('GameCapsule', () => {
     ['not-installed', 'Non installé'],
   ] as const)('labels the %s state', (state, label) => {
     expect(mount(GameCapsule, { props: { game: game({ state }) } }).text()).toContain(label)
+  })
+
+  it('badges a catalog port with its release state, a game without one with nothing', () => {
+    const beta = mount(GameCapsule, { props: { game: game({ releaseState: 'beta' }) } }).get('[data-release-state]')
+    expect(beta.text()).toBe('Bêta')
+    expect(beta.classes()).toEqual(expect.arrayContaining(['badge-outline', 'badge-info', 'badge-xs']))
+    expect(mount(GameCapsule, { props: { game: game() } }).find('[data-release-state]').exists()).toBe(false)
+  })
+})
+
+describe('ReleaseBadge', () => {
+  it.each([
+    ['alpha', 'Alpha', 'badge-warning'],
+    ['beta', 'Bêta', 'badge-info'],
+    ['release', 'Version finale', 'badge-success'],
+  ] as const)('shows %s as an outlined badge', (state, label, kind) => {
+    const badge = mount(ReleaseBadge, { props: { state } }).get('span')
+    expect(badge.text()).toBe(label)
+    expect(badge.classes()).toEqual(expect.arrayContaining(['badge', 'badge-outline', 'badge-sm', kind]))
+    expect(badge.attributes('title')).toBe('Avancement du portage')
+  })
+
+  it('shows nothing without a state or with one it does not know', () => {
+    for (const state of [undefined, null, '', 'gold']) {
+      expect(mount(ReleaseBadge, { props: { state } }).find('span').exists()).toBe(false)
+    }
   })
 })
 

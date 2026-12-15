@@ -16,13 +16,18 @@ namespace Store;
 ///     "arguments": ["--game_data_root={game}", "--user_data_root={userData}"],
 ///     "options": [ { "key": "fpsLimit", "argument": "--crackdown_frame_rate={value}" } ],
 ///     "saves": "{userData}",
-///     "cover": "art/crackdown/cover.jpg", "hero": "art/crackdown/hero.jpg"
+///     "cover": "art/crackdown/cover.jpg", "hero": "art/crackdown/hero.jpg",
+///     "glyphs": true, "state": "beta"
 /// } ] }
 /// </code>
 ///
 /// Placeholders: {game} the disc files, {userData} the port's user data,
 /// {build} the downloaded build — all in the title's bundle
 /// (&lt;install folder&gt;/&lt;id&gt;, see GameFolders).
+///
+/// "glyphs" (the port draws its prompts with Any360's input glyphs) and "state"
+/// (alpha, beta or release: how far the port is) are optional, so a catalog
+/// written before them still loads.
 /// </summary>
 public sealed record CatalogFile(int Version, List<CatalogTitle> Titles);
 
@@ -39,7 +44,9 @@ public sealed record CatalogTitle(
     List<ManifestOption>? Options,
     string? Saves,
     string? Cover = null,
-    string? Hero = null);
+    string? Hero = null,
+    bool? Glyphs = null,
+    string? State = null);
 
 
 public sealed record CatalogAsset(string Os, string Name);
@@ -50,6 +57,9 @@ public static partial class Catalog
 {
     public const string DefaultUrl = "https://raw.githubusercontent.com/GaetanVigner/Any360Catalog/main/catalog.json";
     public static readonly string[] Placeholders = ["{game}", "{userData}", "{build}"];
+
+    /// <summary>A port's "state", least to most finished.</summary>
+    public static readonly string[] ReleaseStates = ["alpha", "beta", "release"];
 
     public static string CurrentOs =>
         OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux";
@@ -114,6 +124,11 @@ public static partial class Catalog
                 {
                     errors.Add($"{at}: no executable for {asset.Os}");
                 }
+            }
+
+            if (t.State is not null && !ReleaseStates.Contains(t.State))
+            {
+                errors.Add($"{at}: state must be alpha, beta or release, not '{t.State}'");
             }
 
             foreach (var (kind, value) in new[] { ("cover", t.Cover), ("hero", t.Hero) })

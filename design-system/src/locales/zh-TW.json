@@ -51,5 +51,11 @@
   },
   "time": {
     "justNow": "剛剛"
+  },
+  "release": {
+    "alpha": "Alpha",
+    "beta": "Beta",
+    "release": "正式版",
+    "hint": "移植進度"
   }
 }

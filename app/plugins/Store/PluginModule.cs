@@ -78,7 +78,8 @@ public sealed record StoreResult(bool Ok, string? Error);
 
 public sealed record PickResult(string? Path);
 
-public sealed record StoreTitleView(string Id, string Title, string? TitleId, string Repo, string? Description, string State, string? Version, JobView? Job, string? CoverUrl, string? HeroUrl);
+/// <summary>A catalog title for the client. State: its install state; ReleaseState: the catalog's alpha, beta or release.</summary>
+public sealed record StoreTitleView(string Id, string Title, string? TitleId, string Repo, string? Description, string State, string? Version, JobView? Job, string? CoverUrl, string? HeroUrl, string? ReleaseState = null);
 
 public sealed record StoreCatalogView(List<StoreTitleView> Titles, string? Problem, string Source);
 
@@ -96,8 +97,8 @@ public sealed class StoreService(CatalogClient catalog, Installer installer, Job
         // Covers and banners into the bundles: a few small files, in parallel, at most a few seconds.
         var art = Task.WhenAll(file.Titles.Select(async t =>
         {
-            // New artwork for a game already installed: its manifest points to it.
-            if (await StoreArt.SyncAsync(t, catalog) > 0)
+            // New artwork, or a new release state, for a game already installed: its manifest follows.
+            if (await StoreArt.SyncAsync(t, catalog) > 0 || Installer.ManifestIsBehind(t))
             {
                 Installer.WriteManifestIfReady(t);
             }
@@ -106,7 +107,7 @@ public sealed class StoreService(CatalogClient catalog, Installer installer, Job
 
         return new StoreCatalogView(
             [.. file.Titles.Select(t => new StoreTitleView(t.Id, t.Title, t.TitleId, t.Repo, t.Description, Installer.State(t),
-                Installer.ReadRelease(InstallPaths.For(t.Id))?.Tag, jobs.Get(t.Id), StoreArt.Url(t.Id, "cover"), StoreArt.Url(t.Id, "hero")))],
+                Installer.ReadRelease(InstallPaths.For(t.Id))?.Tag, jobs.Get(t.Id), StoreArt.Url(t.Id, "cover"), StoreArt.Url(t.Id, "hero"), t.State))],
             problem,
             CatalogClient.Source);
     }

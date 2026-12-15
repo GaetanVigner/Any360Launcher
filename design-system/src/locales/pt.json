@@ -51,5 +51,11 @@
   },
   "time": {
     "justNow": "agora mesmo"
+  },
+  "release": {
+    "alpha": "Alfa",
+    "beta": "Beta",
+    "release": "Versão final",
+    "hint": "Estado do port"
   }
 }
