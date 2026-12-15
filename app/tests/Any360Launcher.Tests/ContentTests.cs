@@ -326,25 +326,40 @@ public sealed class ContentTests
     public void Saves_never_archive_or_restore_over_installed_packs_or_screenshots()
     {
         var userData = TestEnvironment.NewFolder("ud");
-        var pack = Path.Combine(userData, "0000000000000000", "4D5307DC", "00000002", new string('E', 40), "pack.bin");
+        var shared = Path.Combine(userData, "0000000000000000", "4D5307DC");
+        var pack = Path.Combine(shared, "00000002", new string('E', 40), "pack.bin");
+        var header = Path.Combine(shared, "Headers", "00000002", new string('E', 40) + ".header");
+        var work = Path.Combine(shared, ".install-" + new string('F', 40), "partial.bin");
         var shot = Path.Combine(userData, "screenshots", "any360_1.png");
         var save = Path.Combine(userData, "B13EBABEBABEBABE", "4D5307DC", "00000001", "s", "data");
-        foreach (var file in new[] { pack, shot, save })
+        // A saved game of a zero-XUID profile (content made with no signed-in user) stays a save.
+        var zeroSave = Path.Combine(shared, "00000001", "z", "data");
+        foreach (var file in new[] { pack, header, work, shot, save, zeroSave })
         {
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             File.WriteAllText(file, "v1");
         }
 
-        Assert.Equal(["B13EBABEBABEBABE/4D5307DC/00000001/s/data"], SaveArchive.Files(userData).Select(f => f.Relative).ToArray());
+        Assert.Equal(["0000000000000000/4D5307DC/00000001/z/data", "B13EBABEBABEBABE/4D5307DC/00000001/s/data"],
+            SaveArchive.Files(userData).Select(f => f.Relative).ToArray());
         var archive = SaveArchive.Pack(userData);
         var hash = SaveArchive.Hash(userData);
         File.WriteAllText(pack, "v2");
         Assert.Equal(hash, SaveArchive.Hash(userData));
 
+        // A restore puts the saves back, removes a save made since, and leaves packs and screenshots as they are.
         File.WriteAllText(save, "v2");
+        File.WriteAllText(zeroSave, "v2");
+        var later = Path.Combine(userData, "B13EBABEBABEBABE", "4D5307DC", "00000001", "later", "data");
+        Directory.CreateDirectory(Path.GetDirectoryName(later)!);
+        File.WriteAllText(later, "new");
         SaveArchive.Unpack(archive, userData);
         Assert.Equal("v1", File.ReadAllText(save));
+        Assert.Equal("v1", File.ReadAllText(zeroSave));
+        Assert.False(Directory.Exists(Path.GetDirectoryName(later)));
         Assert.Equal("v2", File.ReadAllText(pack));
+        Assert.Equal("v1", File.ReadAllText(header));
+        Assert.Equal("v1", File.ReadAllText(work));
         Assert.Equal("v1", File.ReadAllText(shot));
     }
 

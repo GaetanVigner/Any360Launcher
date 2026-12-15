@@ -426,6 +426,34 @@ public sealed class InstallerTests
     }
 
     [Fact]
+    public async Task The_manifest_carries_the_catalog_s_add_on_packs_and_follows_its_changes()
+    {
+        // A port installed before the catalog listed its packs: its manifest has no "dlc".
+        var id = NewId();
+        var before = Title(id);
+        var installer = new Installer(new FakeGitHub(BuildZip()));
+        await installer.DownloadBuildAsync(before, null, new JobProgress(), CancellationToken.None);
+        await installer.ActivateDiscAsync(before, Iso(), null, new JobProgress(), CancellationToken.None);
+        var library = () => new LibraryFolders().Load().Single(g => g.Id == id);
+        Assert.Null(library().Dlc);
+        Assert.False(Installer.ManifestIsBehind(before));
+
+        // The catalog now lists them: the manifest is behind until it is written again, then carries them.
+        var packs = before with { Dlc = [new DlcSpec(new string('E', 40), "Pack"), new DlcSpec(new string('A', 40), "Needs TU", true)] };
+        Assert.True(Installer.ManifestIsBehind(packs));
+        Assert.True(Installer.WriteManifestIfReady(packs));
+        Assert.False(Installer.ManifestIsBehind(packs));
+        Assert.Equal(packs.Dlc, library().Dlc);
+
+        // A changed pack (now usable) is followed too; a catalog without packs removes them.
+        var usable = packs with { Dlc = [new DlcSpec(new string('E', 40), "Pack"), new DlcSpec(new string('A', 40), "Needs TU")] };
+        Assert.True(Installer.ManifestIsBehind(usable));
+        Assert.True(Installer.ManifestIsBehind(before));
+        Assert.True(Installer.WriteManifestIfReady(before));
+        Assert.Null(library().Dlc);
+    }
+
+    [Fact]
     public async Task A_port_installs_in_the_folder_chosen_and_moves_where_the_game_is_activated()
     {
         File.Delete(Path.Combine(LauncherPaths.DataRoot, "install-folders.json"));

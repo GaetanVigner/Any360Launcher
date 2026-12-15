@@ -10,23 +10,23 @@ namespace Saves;
 /// files' relative paths and contents — not on dates — so the same saves give
 /// the same hash and the same zip on every device.
 /// </summary>
-public static class SaveArchive
+public static partial class SaveArchive
 {
     private static readonly DateTimeOffset FixedTime = new(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     /// <summary>
-    /// Top-level folders of a title's user data that are not saves, when the save folder is the user data folder
-    /// itself: the console's add-on content (the zero XUID's folder, the Content module's packs, hundreds of MB that the
-    /// player installs once) and the screenshots (the Screenshots module's). They are never archived, hashed, synced,
-    /// or removed or replaced by a restore.
+    /// What, in a title's user data, is not saves, when the save folder is the user data folder itself: the console's
+    /// add-on packs (Marketplace content under the zero XUID, which the Content module installs: hundreds of MB the
+    /// player adds once, never a save; saves of a zero-XUID profile beside them stay saves) and the screenshots. They
+    /// are never archived, hashed, synced, or removed or replaced by a restore.
     /// </summary>
-    public static readonly string[] NotSaves = ["0000000000000000", "screenshots"];
+    [System.Text.RegularExpressions.GeneratedRegex(
+        @"^(0000000000000000/[0-9A-Fa-f]{8}/(00000002|Headers/00000002|\.install-[^/]+|\.previous-[^/]+|\.remove-[^/]+)|screenshots)(/|$)",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
+    private static partial System.Text.RegularExpressions.Regex NotSaves();
 
-    private static bool IsSave(string relative)
-    {
-        var top = relative.Split('/')[0];
-        return !NotSaves.Contains(top, StringComparer.OrdinalIgnoreCase);
-    }
+    /// <summary>True for a path (relative, '/') that belongs to the saves.</summary>
+    public static bool IsSave(string relative) => !NotSaves().IsMatch(relative);
 
     /// <summary>The folder's save files, relative paths with '/', in a stable order (<see cref="NotSaves"/> left out).</summary>
     public static List<(string Relative, string Full)> Files(string folder)
@@ -114,13 +114,7 @@ public static class SaveArchive
                 File.Delete(full);
             }
 
-            foreach (var dir in Directory.EnumerateDirectories(folder))
-            {
-                if (IsSave(Path.GetFileName(dir)))
-                {
-                    Directory.Delete(dir, recursive: true);
-                }
-            }
+            RemoveEmptySaveFolders(folder, folder);
         }
 
         Directory.CreateDirectory(folder);
@@ -134,6 +128,25 @@ public static class SaveArchive
 
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             entry.ExtractToFile(target, overwrite: true);
+        }
+    }
+
+    // The save folders left empty once their files are gone, deepest first; folders that hold or lead to what is not
+    // saves stay.
+    private static void RemoveEmptySaveFolders(string root, string folder)
+    {
+        foreach (var dir in Directory.EnumerateDirectories(folder))
+        {
+            if (!IsSave(Path.GetRelativePath(root, dir).Replace('\\', '/')))
+            {
+                continue;
+            }
+
+            RemoveEmptySaveFolders(root, dir);
+            if (!Directory.EnumerateFileSystemEntries(dir).Any())
+            {
+                Directory.Delete(dir);
+            }
         }
     }
 }
