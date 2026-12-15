@@ -3,6 +3,9 @@
 /** needs-disc: the port is there, the game files must come from the player's disc first (Activer avec le disque). */
 export type InstallState = 'installed' | 'update-available' | 'not-installed' | 'needs-disc' | 'running'
 
+/** How far a port is, from the Any360 catalog's "state". */
+export type ReleaseState = 'alpha' | 'beta' | 'release'
+
 export interface Game {
   id: string
   title: string
@@ -25,6 +28,8 @@ export interface Game {
   repo?: string
   version?: string
   favorite?: boolean
+  /** A port installed from the Any360 catalog: how far it is (its badge). */
+  releaseState?: ReleaseState
 }
 
 export interface Achievement {

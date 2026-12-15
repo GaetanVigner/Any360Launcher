@@ -51,5 +51,11 @@
   },
   "time": {
     "justNow": "à l’instant"
+  },
+  "release": {
+    "alpha": "Alpha",
+    "beta": "Bêta",
+    "release": "Version finale",
+    "hint": "Avancement du portage"
   }
 }

@@ -4,10 +4,12 @@ import { Download, Play, Star } from 'lucide-vue-next'
 import type { Game } from '../types'
 import { formatPlaytime } from '../format'
 import GameCover from './GameCover.vue'
+import ReleaseBadge from './ReleaseBadge.vue'
 
 /**
  * A library tile, Steam's "capsule": portrait cover, status on top, title and
- * playtime under it. One button, so it is a single focus stop for keyboard
+ * playtime under it; a catalog port's release state (alpha, beta, release)
+ * as an outlined badge at the cover's bottom. One button, so it is a single focus stop for keyboard
  * and gamepad; the focus ring is the theme's accent.
  *
  * With the mouse (desktop), the cover tilts toward the pointer with a sheen —
@@ -53,6 +55,7 @@ defineEmits<{ open: [game: Game] }>()
           <span v-else />
           <Star v-if="game.favorite" class="size-4 fill-warning text-warning" :aria-label="t('ui.game.favorite')" />
         </div>
+        <ReleaseBadge :state="game.releaseState" size="xs" class="absolute bottom-2 left-2 bg-base-100/80 backdrop-blur-sm" />
       </div>
       <template v-if="hover3d">
         <div v-for="zone in 8" :key="zone" />

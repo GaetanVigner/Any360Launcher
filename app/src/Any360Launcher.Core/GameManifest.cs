@@ -37,7 +37,10 @@ namespace Any360Launcher.Core;
 ///
 /// "disc" says the game files come from the player's disc: until its folder
 /// holds default.xex the game is "needs-disc" and the launcher offers to
-/// activate it (DiscInstaller) instead of starting it. Arguments and option
+/// activate it (DiscInstaller) instead of starting it.
+///
+/// "releaseState" (alpha, beta or release) is how far the port is, from the
+/// Any360 catalog the Store installed it from; the library shows it as a badge. Arguments and option
 /// arguments may use {game} (that folder), {userData} and {folder} (the
 /// manifest's folder), resolved at launch, so an unpacked game can move.
 /// </summary>
@@ -56,7 +59,8 @@ public sealed record GameManifest(
     string? Saves = null,
     string? TitleId = null,
     string? UserData = null,
-    DiscSpec? Disc = null)
+    DiscSpec? Disc = null,
+    string? ReleaseState = null)
 {
     /// <summary>Image types the launcher serves as artwork.</summary>
     public static readonly IReadOnlyDictionary<string, string> ImageTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)

@@ -183,6 +183,74 @@ public sealed class CatalogTests
         Assert.Contains(errors, e => e.Contains("listed twice"));
     }
 
+    [Fact]
+    public void A_release_state_other_than_alpha_beta_or_release_is_an_error()
+    {
+        foreach (var state in Catalog.ReleaseStates)
+        {
+            Assert.Empty(Catalog.Validate(new CatalogFile(1, [Title() with { State = state, Glyphs = true }])));
+        }
+
+        foreach (var state in new[] { "gold", "Beta", "" })
+        {
+            var errors = Catalog.Validate(new CatalogFile(1, [Title() with { State = state }]));
+            Assert.Equal($"'demo': state must be alpha, beta or release, not '{state}'", Assert.Single(errors));
+        }
+    }
+
+    /// <summary>A catalog.json as Any360Catalog wrote it before "glyphs" and "state", and the same title with them.</summary>
+    private static string CatalogJson(string extra = "") => $$"""
+        { "version": 1, "titles": [ {
+          "id": "demo", "title": "Demo", "titleId": "4D5307DC", "repo": "owner/demo", "description": "A demo",
+          "disc": { "xexSha256": "{{new string('A', 64)}}", "xexSize": 3, "excluded": ["$SystemUpdate/"] },
+          "assets": [ { "os": "windows", "name": "Demo-*-windows-x64.zip" } ],
+          "executable": [ { "os": "windows", "path": "demo.exe" } ],
+          "arguments": ["--game_data_root={game}"], "options": null, "saves": null,
+          "cover": "art/demo/cover.jpg", "hero": "art/demo/hero.jpg"{{extra}}
+        } ] }
+        """;
+
+    [Theory]
+    [InlineData("", null, null)]
+    [InlineData(""", "glyphs": true, "state": "beta" """, true, "beta")]
+    [InlineData(""", "glyphs": false, "state": "alpha" """, false, "alpha")]
+    public async Task A_catalog_loads_with_or_without_glyphs_and_state(string extra, bool? glyphs, string? state)
+    {
+        var file = Path.Combine(TestEnvironment.NewFolder("catalog"), "catalog.json");
+        File.WriteAllText(file, CatalogJson(extra));
+        Environment.SetEnvironmentVariable("ANY360_CATALOG", file);
+        try
+        {
+            var (catalog, problem) = await new CatalogClient().LoadAsync();
+            Assert.Null(problem);
+            var title = Assert.Single(catalog.Titles);
+            Assert.Equal("demo", title.Id);
+            Assert.Equal(glyphs, title.Glyphs);
+            Assert.Equal(state, title.State);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("ANY360_CATALOG", null);
+        }
+    }
+
+    [Fact]
+    public async Task A_catalog_with_an_unknown_state_is_refused()
+    {
+        var file = Path.Combine(TestEnvironment.NewFolder("catalog"), "catalog.json");
+        File.WriteAllText(file, CatalogJson(""", "state": "gold" """));
+        Environment.SetEnvironmentVariable("ANY360_CATALOG", file);
+        try
+        {
+            var (_, problem) = await new CatalogClient().LoadAsync();
+            Assert.Contains("state must be alpha, beta or release", problem);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("ANY360_CATALOG", null);
+        }
+    }
+
     [Theory]
     [InlineData("Demo-*-x64.zip", "Demo-v1.2-x64.zip", true)]
     [InlineData("Demo-*-x64.zip", "demo-v1.2-X64.ZIP", true)]
@@ -325,6 +393,36 @@ public sealed class InstallerTests
         // The library finds it without any folder added.
         var game = new LibraryFolders().Load().Single(g => g.Id == id);
         Assert.Equal(Path.Combine(paths.Build, "bin", "demo.exe"), game.ResolveExecutable());
+    }
+
+    [Fact]
+    public async Task The_manifest_carries_the_catalog_s_release_state_and_follows_its_changes()
+    {
+        var id = NewId();
+        var alpha = Title(id) with { State = "alpha", Glyphs = true };
+        var installer = new Installer(new FakeGitHub(BuildZip()));
+        await installer.DownloadBuildAsync(alpha, null, new JobProgress(), CancellationToken.None);
+        await installer.ActivateDiscAsync(alpha, Iso(), null, new JobProgress(), CancellationToken.None);
+
+        var library = () => new LibraryFolders().Load().Single(g => g.Id == id);
+        Assert.Equal("alpha", library().ReleaseState);
+        Assert.False(Installer.ManifestIsBehind(alpha));
+
+        // The catalog moves the port to beta: the manifest is behind until it is written again.
+        var beta = alpha with { State = "beta" };
+        Assert.True(Installer.ManifestIsBehind(beta));
+        Assert.True(Installer.WriteManifestIfReady(beta));
+        Assert.False(Installer.ManifestIsBehind(beta));
+        Assert.Equal("beta", library().ReleaseState);
+
+        // A catalog without a state (an older one) leaves none.
+        var none = alpha with { State = null };
+        Assert.True(Installer.ManifestIsBehind(none));
+        Assert.True(Installer.WriteManifestIfReady(none));
+        Assert.Null(library().ReleaseState);
+
+        // Not installed: nothing to follow.
+        Assert.False(Installer.ManifestIsBehind(Title(NewId()) with { State = "beta" }));
     }
 
     [Fact]
