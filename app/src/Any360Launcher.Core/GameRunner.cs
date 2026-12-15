@@ -65,6 +65,12 @@ public sealed class GameRunner(IServiceProvider services, OptionsStore options)
             ["heroUrl"] = ArtUrl(game, "hero"),
         };
 
+        // How far the port is (alpha, beta, release), when its catalog says so.
+        if (game.ReleaseState is "alpha" or "beta" or "release")
+        {
+            view["releaseState"] = game.ReleaseState;
+        }
+
         // Why a game cannot start: the executable it names for this system, missing (or "" when it names none).
         if (view["state"] is "not-installed")
         {

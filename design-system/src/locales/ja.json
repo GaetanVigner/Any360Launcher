@@ -51,5 +51,11 @@
   },
   "time": {
     "justNow": "たった今"
+  },
+  "release": {
+    "alpha": "アルファ",
+    "beta": "ベータ",
+    "release": "正式版",
+    "hint": "移植の進捗"
   }
 }

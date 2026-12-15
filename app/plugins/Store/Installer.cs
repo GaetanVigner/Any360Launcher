@@ -214,6 +214,7 @@ public sealed class Installer(HttpMessageHandler? handler = null)
             ["disc"] = title.Disc,
             ["saves"] = title.Saves is { Length: > 0 } saves ? Catalog.Resolve(saves, paths) : null,
             ["achievementsTotal"] = 0,
+            ["releaseState"] = title.State,
         };
 
         // What the metadata step read from the disc wins over the catalog.
@@ -242,6 +243,24 @@ public sealed class Installer(HttpMessageHandler? handler = null)
         File.Move(paths.Manifest + ".tmp", paths.Manifest, overwrite: true);
         return true;
     }
+
+    /// <summary>True when the game's manifest is there but does not carry the catalog's release state yet.</summary>
+    public static bool ManifestIsBehind(CatalogTitle title)
+    {
+        var file = InstallPaths.For(title.Id).Manifest;
+        try
+        {
+            return File.Exists(file)
+                && NetVueJson.Deserialize<ManifestReleaseState>(File.ReadAllText(file)) is { } written
+                && written.ReleaseState != title.State;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    internal sealed record ManifestReleaseState(string? ReleaseState = null);
 
     public static InstalledRelease? ReadRelease(InstallPaths paths)
     {

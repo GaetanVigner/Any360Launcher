@@ -1,4 +1,5 @@
 import type { Job } from '@any360/launcher'
+import type { ReleaseState } from '@any360/ui'
 import { t } from './i18n'
 
 /** The Store module's API (/api/Store/…). */
@@ -19,6 +20,8 @@ export interface StoreTitle {
   job?: Job | null
   coverUrl?: string | null
   heroUrl?: string | null
+  /** The catalog's "state": how far the port is (absent in an older catalog). */
+  releaseState?: ReleaseState | null
 }
 
 export interface StoreCatalog {
