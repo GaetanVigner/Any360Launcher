@@ -29,6 +29,7 @@ public sealed class OptionsStore(Func<IReadOnlyDictionary<string, string>>? edit
         ["vsync"] = "true",
         ["fpsOverlay"] = "false",
         ["fsr"] = "false",
+        ["gameLanguage"] = Any360Options.EnglishGameLanguage,
     };
 
     private readonly Lock _gate = new();

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Gamepad2, LayoutDashboard, Monitor, Rocket, X } from 'lucide-vue-next'
+import { Gamepad2, Languages, LayoutDashboard, Monitor, Rocket, X } from 'lucide-vue-next'
 import { getExtensions } from '@GaetanVigner/client'
 import { ButtonHints, LOCALES, OptionRow, type Game } from '@any360/ui'
 import { t } from '../i18n'
@@ -31,9 +31,10 @@ watch(open, value => (value ? dialog.value?.showModal() : dialog.value?.close())
 const interfaceRows = getExtensions('launcher.options.interface')
 const controlsRows = getExtensions('launcher.options.controls')
 
-type CategoryId = 'video' | 'controls' | 'launch' | 'interface'
+type CategoryId = 'video' | 'game' | 'controls' | 'launch' | 'interface'
 const categories = computed(() => [
   { id: 'video' as const, label: t('launcher.options.video'), icon: Monitor, show: true },
+  { id: 'game' as const, label: t('launcher.options.game'), icon: Languages, show: true },
   { id: 'controls' as const, label: t('launcher.options.controls'), icon: Gamepad2, show: controlsRows.length > 0 },
   { id: 'launch' as const, label: t('launcher.options.launch'), icon: Rocket, show: !!props.game },
   { id: 'interface' as const, label: t('launcher.options.interface'), icon: LayoutDashboard, show: !props.game },
@@ -62,6 +63,12 @@ watch([open, () => props.game], ([isOpen]) => {
 function value(key: string): string {
   return (props.game ? overrides.value[key] : undefined) ?? global.value[key] ?? ''
 }
+
+/** The console's languages a game can be given (Any360's --any360_language ids), by their own names; English is the default. */
+const GAME_LANGUAGES = [
+  ['1', 'English'], ['4', 'Français'], ['5', 'Español'], ['3', 'Deutsch'], ['6', 'Italiano'], ['9', 'Português'],
+  ['11', 'Polski'], ['12', 'Русский'], ['2', '日本語'], ['7', '한국어'], ['10', '简体中文'], ['8', '繁體中文'],
+] as const
 
 const overridden = (key: string) => !!props.game && key in overrides.value
 const overriddenCount = computed(() => Object.keys(overrides.value).filter(k => k !== 'launchArguments').length)
@@ -172,6 +179,17 @@ async function set(key: string, next: string | null) {
                 :value="value('fsrSharpness') || '0.2'" @change="set('fsrSharpness', ($event.target as HTMLInputElement).value)"
               />
               <span class="w-8 text-right text-sm tabular-nums">{{ Number(value('fsrSharpness') || '0.2').toFixed(1) }}</span>
+            </OptionRow>
+          </template>
+
+          <template v-else-if="category === 'game'">
+            <OptionRow :label="t('launcher.options.gameLanguage')" :description="t('launcher.options.gameLanguageHelp')" :scope="scope" :overridden="overridden('gameLanguage')" @reset="set('gameLanguage', null)">
+              <select
+                class="select select-sm w-48" data-nav data-option="gameLanguage" :aria-label="t('launcher.options.gameLanguage')"
+                :value="value('gameLanguage') || '1'" @change="set('gameLanguage', ($event.target as HTMLSelectElement).value)"
+              >
+                <option v-for="[id, name] in GAME_LANGUAGES" :key="id" :value="id">{{ name }}</option>
+              </select>
             </OptionRow>
           </template>
 

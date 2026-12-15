@@ -44,7 +44,10 @@
     "commandLineHelp": "O que o launcher passa ao jogo: os argumentos do manifesto, as opções que ele declara entender e, por fim, os seus.",
     "language": "Idioma",
     "languageHelp": "O idioma do launcher. Se nenhum for escolhido, o do sistema; inglês se o do sistema não estiver disponível.",
-    "languageSystem": "Sistema ({language})"
+    "languageSystem": "Sistema ({language})",
+    "game": "Jogo",
+    "gameLanguage": "Idioma do jogo",
+    "gameLanguageHelp": "O idioma do console que o jogo vê. Um jogo sem esse idioma usa o inglês. Requer um port compilado com Any360 0.1.854 ou mais recente."
   },
   "hints": {
     "change": "Alterar",

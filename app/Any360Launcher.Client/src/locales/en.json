@@ -44,7 +44,10 @@
     "commandLineHelp": "What the launcher passes to the game: its manifest's arguments, the options it declares it understands, then yours.",
     "language": "Language",
     "languageHelp": "The launcher's language. The system's when not chosen, English when the system's is not available.",
-    "languageSystem": "System ({language})"
+    "languageSystem": "System ({language})",
+    "game": "Game",
+    "gameLanguage": "Game language",
+    "gameLanguageHelp": "The console's language the game sees. A game without this language uses English. Needs a port built with Any360 0.1.854 or later."
   },
   "hints": {
     "change": "Change",

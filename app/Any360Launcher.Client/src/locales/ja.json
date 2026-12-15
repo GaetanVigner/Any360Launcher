@@ -43,7 +43,10 @@
     "commandLineHelp": "ランチャーがゲームに渡す内容：マニフェストの引数、ゲームが対応を宣言しているオプション、その後にユーザー指定の引数。",
     "language": "言語",
     "languageHelp": "ランチャーの表示言語です。未選択の場合はシステムの言語、利用できない場合は英語になります。",
-    "languageSystem": "システム（{language}）"
+    "languageSystem": "システム（{language}）",
+    "game": "ゲーム",
+    "gameLanguage": "ゲームの言語",
+    "gameLanguageHelp": "ゲームから見える本体の言語。この言語がないゲームは英語になります。Any360 0.1.854 以降でビルドした移植版が必要です。"
   },
   "hints": {
     "change": "変更",

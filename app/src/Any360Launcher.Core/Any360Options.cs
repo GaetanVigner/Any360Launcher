@@ -34,11 +34,31 @@ public static class Any360Options
         ("fsr", new("fsrSharpness", "--any360_fsr_sharpness={value}")),
     ];
 
+    /// <summary>
+    /// The console's languages a game can be given (gameLanguage: Any360's
+    /// --any360_language, XC_LANGUAGE ids), by their own names. English, 1, is
+    /// Any360's default: it is never passed, so an older build is never handed it.
+    /// </summary>
+    public static readonly IReadOnlyList<(string Id, string Name)> GameLanguages =
+    [
+        ("1", "English"), ("4", "Français"), ("5", "Español"), ("3", "Deutsch"), ("6", "Italiano"),
+        ("9", "Português"), ("11", "Polski"), ("12", "Русский"), ("2", "日本語"), ("7", "한국어"),
+        ("10", "简体中文"), ("8", "繁體中文"),
+    ];
+
+    public const string EnglishGameLanguage = "1";
+
     /// <summary>The arguments the switches on in <paramref name="effective"/> add for <paramref name="game"/>.</summary>
     public static IEnumerable<string> ArgumentsFor(GameManifest game, IReadOnlyDictionary<string, string> effective)
     {
         bool Mapped(string key) => game.Options?.Any(o => o.Key == key) == true;
         bool On(string key) => effective.TryGetValue(key, out var value) && value == "true";
+
+        if (!Mapped("gameLanguage") && effective.TryGetValue("gameLanguage", out var language) &&
+            language != EnglishGameLanguage && GameLanguages.Any(l => l.Id == language))
+        {
+            yield return "--any360_language=" + language;
+        }
 
         foreach (var option in Switches)
         {

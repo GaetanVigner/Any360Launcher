@@ -43,7 +43,10 @@
     "commandLineHelp": "启动器传给游戏的内容：游戏清单中的参数、游戏声明支持的选项，然后是您的参数。",
     "language": "语言",
     "languageHelp": "启动器的语言。未选择时使用系统语言；系统语言不可用时使用英语。",
-    "languageSystem": "系统（{language}）"
+    "languageSystem": "系统（{language}）",
+    "game": "游戏",
+    "gameLanguage": "游戏语言",
+    "gameLanguageHelp": "游戏看到的主机语言。没有该语言的游戏使用英语。需要使用 Any360 0.1.854 或更高版本构建的移植版。"
   },
   "hints": {
     "change": "更改",

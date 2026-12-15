@@ -85,6 +85,24 @@ describe('OptionsDialog', () => {
     expect(toggle.element.checked).toBe(false)
   })
 
+  it('chooses the game language, English by default, globally or for one game', async () => {
+    global.gameLanguage = '1'
+    const game = { id: 'crackdown', title: 'Crackdown' } as never
+    const wrapper = mount(OptionsDialog, { props: { open: false, game } })
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    await wrapper.findAll('aside button').find(b => b.text() === 'Jeu')!.trigger('click')
+    const select = wrapper.get<HTMLSelectElement>('select[data-option="gameLanguage"]')
+    expect(select.element.value).toBe('1')
+    expect(select.findAll('option').map(o => o.text())).toContain('Français')
+    expect(wrapper.text()).toContain('Langue du jeu')
+    await select.setValue('4')
+    await flushPromises()
+    expect(posted).toEqual([{ game: 'crackdown', key: 'gameLanguage', value: '4' }])
+    expect(global.gameLanguage).toBe('1')
+    expect(wrapper.text()).toContain('Personnalisé')
+  })
+
   it('takes the whole screen in Big Picture, with its bar of what each button does', async () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:any(.*)', component: { render: () => null } }] })
     await router.push('/bigpicture')

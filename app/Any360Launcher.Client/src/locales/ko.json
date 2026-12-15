@@ -43,7 +43,10 @@
     "commandLineHelp": "런처가 게임에 전달하는 내용: 매니페스트의 인수, 게임이 지원한다고 선언한 옵션, 그다음 사용자가 입력한 인수.",
     "language": "언어",
     "languageHelp": "런처의 언어입니다. 선택하지 않으면 시스템 언어를, 시스템 언어를 사용할 수 없으면 영어를 사용합니다.",
-    "languageSystem": "시스템({language})"
+    "languageSystem": "시스템({language})",
+    "game": "게임",
+    "gameLanguage": "게임 언어",
+    "gameLanguageHelp": "게임이 보는 콘솔 언어입니다. 이 언어가 없는 게임은 영어를 사용합니다. Any360 0.1.854 이상으로 빌드한 포트가 필요합니다."
   },
   "hints": {
     "change": "변경",

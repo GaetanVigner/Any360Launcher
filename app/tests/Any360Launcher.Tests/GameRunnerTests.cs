@@ -116,6 +116,33 @@ public sealed class GameRunnerTests
     }
 
     [Fact]
+    public void The_games_language_is_English_by_default_and_passed_only_when_another()
+    {
+        var game = TestEnvironment.Manifest("g", "G", "g.exe", ["--base"], []);
+        var other = TestEnvironment.Manifest("o", "O", "o.exe", [], []);
+        var mapped = TestEnvironment.Manifest("m", "M", "m.exe", [], [new ManifestOption("gameLanguage", "--lang={value}")]);
+        var (runner, options) = Create(s => s.AddSingleton<IGameSource>(new ListSource(game, other, mapped)));
+
+        Assert.Equal("1", options.Effective("g")["gameLanguage"]);
+        Assert.Equal(["--base"], runner.ArgumentsFor(game));  // English: Any360's default, nothing passed
+
+        options.Set(null, "gameLanguage", "4");
+        Assert.Equal(["--base", "--any360_language=4"], runner.ArgumentsFor(game));
+        Assert.Equal(["--lang=4"], runner.ArgumentsFor(mapped));  // a manifest's own mapping wins
+        options.Set("o", "gameLanguage", "2");  // one game in Japanese
+        Assert.Equal(["--any360_language=2"], runner.ArgumentsFor(other));
+        options.Set("g", "gameLanguage", "1");  // one game back in English
+        Assert.Equal(["--base"], runner.ArgumentsFor(game));
+        options.Set("g", "gameLanguage", "99");  // not a console language: nothing
+        Assert.Equal(["--base"], runner.ArgumentsFor(game));
+
+        options.Set(null, "gameLanguage", null);
+        options.Set("g", "gameLanguage", null);
+        options.Set("o", "gameLanguage", null);
+        Assert.Empty(runner.ArgumentsFor(other));
+    }
+
+    [Fact]
     public void Fsr_upscaling_is_off_by_default_and_passed_only_when_on()
     {
         var game = TestEnvironment.Manifest("g", "G", "g.exe", ["--base"], []);

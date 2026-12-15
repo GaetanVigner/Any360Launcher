@@ -43,7 +43,10 @@
     "commandLineHelp": "啟動器傳給遊戲的內容：遊戲資訊清單中的參數、遊戲宣告支援的選項，接著是您的參數。",
     "language": "語言",
     "languageHelp": "啟動器的語言。未選擇時使用系統語言；系統語言無法使用時則使用英文。",
-    "languageSystem": "系統（{language}）"
+    "languageSystem": "系統（{language}）",
+    "game": "遊戲",
+    "gameLanguage": "遊戲語言",
+    "gameLanguageHelp": "遊戲看到的主機語言。沒有該語言的遊戲使用英文。需要使用 Any360 0.1.854 或更新版本建置的移植版。"
   },
   "hints": {
     "change": "變更",

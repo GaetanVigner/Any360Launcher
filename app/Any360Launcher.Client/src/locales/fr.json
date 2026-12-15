@@ -44,7 +44,10 @@
     "commandLineHelp": "Ce que le launcher passe au jeu : les arguments de son manifeste, les options qu’il déclare comprendre, puis les vôtres.",
     "language": "Langue",
     "languageHelp": "La langue du launcher. Celle du système si vous n’en choisissez pas, l’anglais si celle du système n’est pas disponible.",
-    "languageSystem": "Système ({language})"
+    "languageSystem": "Système ({language})",
+    "game": "Jeu",
+    "gameLanguage": "Langue du jeu",
+    "gameLanguageHelp": "La langue de la console que voit le jeu. Un jeu qui n'a pas cette langue utilise l'anglais. Demande un portage construit avec Any360 0.1.854 ou plus récent."
   },
   "hints": {
     "change": "Changer",
