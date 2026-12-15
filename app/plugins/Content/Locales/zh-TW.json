@@ -1,0 +1,26 @@
+{
+  "unknownGame": "未知的遊戲。",
+  "noUserData": "此遊戲沒有資料資料夾。",
+  "noTitleId": "此移植版未註明對應的 Xbox 360 遊戲：無法安裝追加內容。",
+  "running": "請先關閉遊戲：遊戲執行時無法變更其內容。",
+  "noFile": "找不到檔案。",
+  "unreadable": "無法讀取檔案：{error}",
+  "notPackage": "這不是 Xbox 360 內容套件（STFS：LIVE、PIRS 或 CON）。",
+  "unsupportedPackage": "啟動器無法讀取此套件的結構（這是存檔，不是追加內容）。",
+  "damagedPackage": "此套件已損毀或不完整：內容與雜湊值不符。",
+  "wrongTitle": "此套件屬於另一款遊戲（遊戲 ID {titleId}），不是 {title}。",
+  "titleUpdate": "這是遊戲更新，不是追加內容。啟動器暫不支援安裝遊戲更新。",
+  "notDlc": "此套件不是追加內容（Marketplace 內容）。",
+  "requiresTitleUpdate": "{name} 需要此移植版尚未支援的遊戲更新。",
+  "installed": "已安裝 {name}。",
+  "phase": {
+    "checking": "正在檢查套件",
+    "copying": "正在安裝"
+  },
+  "noSpace": "可用空間不足：需要 {needed}，可用 {free}。",
+  "linkedFolder": "{folder} 是連結：啟動器不會透過連結安裝內容。",
+  "notInstalled": "此內容包未安裝。",
+  "removeFailed": "無法移除內容包：{error}",
+  "pickTitle": "選擇追加內容套件",
+  "pickFilter": "Xbox 360 內容套件"
+}

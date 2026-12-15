@@ -1,0 +1,26 @@
+{
+  "unknownGame": "Unknown game.",
+  "noUserData": "This game has no data folder.",
+  "noTitleId": "This port does not say which Xbox 360 title it is: add-on content cannot be installed.",
+  "running": "Close the game first: its content cannot change while it runs.",
+  "noFile": "File not found.",
+  "unreadable": "Cannot read the file: {error}",
+  "notPackage": "This is not an Xbox 360 content package (STFS: LIVE, PIRS or CON).",
+  "unsupportedPackage": "This package uses a layout the launcher cannot read (a saved game, not add-on content).",
+  "damagedPackage": "This package is damaged or incomplete: its contents do not match its hashes.",
+  "wrongTitle": "This package is for another game (title ID {titleId}), not {title}.",
+  "titleUpdate": "This is a title update, not add-on content. The launcher does not install title updates yet.",
+  "notDlc": "This package is not add-on content (Marketplace content).",
+  "requiresTitleUpdate": "{name} needs a title update that this port does not run yet.",
+  "installed": "{name} installed.",
+  "phase": {
+    "checking": "Checking the package",
+    "copying": "Installing"
+  },
+  "noSpace": "Not enough free space: {needed} needed, {free} free.",
+  "linkedFolder": "{folder} is a link: the launcher does not install content through links.",
+  "notInstalled": "This pack is not installed.",
+  "removeFailed": "Could not remove the pack: {error}",
+  "pickTitle": "Choose an add-on content package",
+  "pickFilter": "Xbox 360 content package"
+}

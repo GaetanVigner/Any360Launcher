@@ -20,7 +20,9 @@ namespace Any360Launcher.Core;
 ///   "cover": "art/cover.png", "hero": "art/hero.jpg",
 ///   "saves": "user_data/saves",
 ///   "titleId": "4D5307DC", "userData": "user_data",
-///   "disc": { "xexSha256": "7AAA…", "xexSize": 14270464, "folder": "game" }
+///   "disc": { "xexSha256": "7AAA…", "xexSize": 14270464, "folder": "game" },
+///   "dlc": [ { "contentId": "E4DDBC10…", "name": "Four-Play Pack" },
+///            { "contentId": "AA10729E…", "name": "Free-For-All Pack", "requiresTitleUpdate": true } ]
 /// }
 /// </code>
 ///
@@ -43,6 +45,9 @@ namespace Any360Launcher.Core;
 /// Any360 catalog the Store installed it from; the library shows it as a badge. Arguments and option
 /// arguments may use {game} (that folder), {userData} and {folder} (the
 /// manifest's folder), resolved at launch, so an unpacked game can move.
+///
+/// "dlc" lists the title's known add-on packs (Marketplace content) for the Content module: their names, and the
+/// packs this port cannot use. Optional: any Marketplace package of the title can be added without it.
 /// </summary>
 public sealed record GameManifest(
     string Id,
@@ -60,7 +65,8 @@ public sealed record GameManifest(
     string? TitleId = null,
     string? UserData = null,
     DiscSpec? Disc = null,
-    string? ReleaseState = null)
+    string? ReleaseState = null,
+    List<DlcSpec>? Dlc = null)
 {
     /// <summary>Image types the launcher serves as artwork.</summary>
     public static readonly IReadOnlyDictionary<string, string> ImageTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -278,3 +284,11 @@ public sealed record GameManifest(
 
 /// <summary>A launcher option this game accepts, and the argument that carries it ({value} is substituted).</summary>
 public sealed record ManifestOption(string Key, string Argument);
+
+/// <summary>
+/// A known add-on pack (Marketplace content) of a title, in a game manifest and in the store's catalog ("dlc").
+/// <paramref name="ContentId"/> is the package's content ID: the SHA-1 of its signed header, which holds the top hash
+/// of the package's hash tree, so it names one exact package. <paramref name="RequiresTitleUpdate"/>: the pack only
+/// works on a title update (its code is in the update) and this port does not run one, so it is refused.
+/// </summary>
+public sealed record DlcSpec(string ContentId, string Name, bool RequiresTitleUpdate = false);

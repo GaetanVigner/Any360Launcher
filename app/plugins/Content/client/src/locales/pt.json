@@ -1,0 +1,17 @@
+{
+  "title": "Conteúdo para download",
+  "add": "Adicionar de um arquivo…",
+  "empty": "Nenhum conteúdo adicional instalado. Adicione um pacote que você possui: o arquivo do pacote, como o console o guarda (um arquivo com nome de 40 dígitos hexadecimais).",
+  "installed": "Instalado · {size}",
+  "notInstalled": "Não instalado",
+  "needsTitleUpdate": "Precisa de uma atualização de título que este port ainda não executa",
+  "remove": "Remover",
+  "removeNamed": "Remover {name}",
+  "confirmRemove": "Remover este pacote? Seus saves são mantidos.",
+  "keep": "Manter",
+  "cancel": "Cancelar",
+  "running": "O jogo está aberto: o conteúdo adicional poderá mudar quando ele for fechado.",
+  "removed": "{name} removido.",
+  "done": "Conteúdo instalado.",
+  "failed": "Não foi possível instalar o conteúdo."
+}

@@ -15,8 +15,8 @@ app/
 │   ├─ GitHubUpdates/  historique des releases du dépôt du jeu
 │   └─ BigPicture/     mode manette / TV (client uniquement)
 ├─ editions/
-│   ├─ Open/           cœur + Library, Playtime, GitHubUpdates, BigPicture, Saves, Achievements, Store, Screenshots, Controls
-│   ├─ Standalone/     cœur + Achievements, Playtime, Screenshots, Controls + games/<id>/ (un seul jeu)
+│   ├─ Open/           cœur + Library, Playtime, GitHubUpdates, BigPicture, Saves, Achievements, Store, Screenshots, Controls, Content
+│   ├─ Standalone/     cœur + Achievements, Playtime, Screenshots, Controls, Content + games/<id>/ (un seul jeu)
 │   └─ <Edition>/shell coquille Tauri (3 lignes de Rust + tauri.conf.json)
 └─ Any360Launcher.App/           hôte de développement (Photino, modules chargés à chaud)
 ```
@@ -58,7 +58,7 @@ appelés à l'identique par chaque édition et par l'hôte de dev :
 |---|---|
 | `IGameSource` | Library (dossiers de l'utilisateur) ; le cœur fournit `games/` à côté de l'app |
 | `ISessionObserver` | Playtime ; demain : synchro des saves, Steam rich presence |
-| `IGameDetails` | Playtime ajoute `playtimeMinutes`, `lastPlayed` ; Achievements `achievements` ; Screenshots `screenshots` |
+| `IGameDetails` | Playtime ajoute `playtimeMinutes`, `lastPlayed` ; Achievements `achievements` ; Screenshots `screenshots` ; Content `dlc` |
 | `ILaunchArguments` | Controls (`--any360_input_bindings=<fichier>`), ajoutés après les options d'Any360 et avant `launchArguments` |
 
 **Client (`@any360/launcher`)** — partagé avec les bundles des modules par la
@@ -74,7 +74,7 @@ même technique que `vue` dans NetVue (global + shim d'import map, voir
 |---|---|---|
 | `LauncherHome` | remplacement de composant (`/`) | Library (la grille) — sinon le cœur ouvre le seul jeu ou liste les jeux |
 | `GameSidebar` | remplacement de composant | Library (la liste à gauche d'une page de jeu) |
-| `launcher.game-sections` | extension (prop `game`) | GitHubUpdates (Mises à jour) |
+| `launcher.game-sections` | extension (prop `game`) | Achievements (5), Screenshots (6), Content (7), GitHubUpdates (10), Saves (20) |
 | `launcher.navbar-actions` | extension | BigPicture (son bouton) |
 | `launcher.options.interface` | extension | BigPicture (« Big Picture avec une manette ») |
 | `launcher.options.controls` | extension (prop `game`) ; l'onglet n'apparaît que rempli | Controls (la page de remap) |
@@ -88,8 +88,8 @@ elles existent : sans Playtime, le hero n'a simplement pas de statistique.
 
 | Édition | Modules | Distribution |
 |---|---|---|
-| **Standalone** | Achievements, Playtime, Screenshots, Controls (cœur + le jeu dans `games/<id>/`) | dans la release de chaque portage : `<Repo>-<tag>-windows-x64-standalone.zip`, fait par Any360Catalog `tools/package_standalone.py` |
-| **Open** | Library, Playtime, GitHubUpdates, BigPicture, Saves, Achievements, Store, Screenshots, Controls | open source ; sauvegardes locales, synchro vers un dossier au choix |
+| **Standalone** | Achievements, Playtime, Screenshots, Controls, Content (cœur + le jeu dans `games/<id>/`) | dans la release de chaque portage : `<Repo>-<tag>-windows-x64-standalone.zip`, fait par Any360Catalog `tools/package_standalone.py` |
+| **Open** | Library, Playtime, GitHubUpdates, BigPicture, Saves, Achievements, Store, Screenshots, Controls, Content | open source ; sauvegardes locales, synchro vers un dossier au choix |
 | **Steam** | Open + `edition.json` (synchro vers `{data}/steam-cloud`, Big Picture sur Steam Deck) | uniquement sur Steam : [`tools/steam/README.md`](../tools/steam/README.md) |
 | **Cloud** *(à venir)* | Open + modules d'un dépôt séparé, éventuellement privé/payant | — |
 
@@ -252,6 +252,75 @@ passent par la route du cœur `user-image`, limitée aux images du dossier de do
 section « Captures d'écran » : les 8 dernières en vignettes puis « Tout voir », une visionneuse (flèches, Échap,
 boutons utilisables à la manette) et, sans capture, l'indication F5. Relue quand l'état du jeu change (après une
 session). Tests : `ScreenshotsTests` (.NET), `screenshots.test.ts`.
+
+## Contenu additionnel (module Content)
+
+Les DLC d'un jeu Xbox 360 sont des **paquets STFS** du Marketplace (type de contenu `0x00000002`), pas des disques. Le
+module les gère pour tous les portages, sans code propre à un jeu : le joueur ajoute le fichier de paquet qu'il possède
+(tel que la console le range : un fichier nommé par 40 chiffres hexadécimaux), le launcher l'installe là où le
+gestionnaire de contenu du runtime le cherche, et le jeu ne fait que l'énumérer.
+
+- **Lecture** (`StfsPackage`, cœur, `src/…/Content/Stfs.cs`) : en-tête LIVE / PIRS / CON (ID de titre, type, ID de
+  contenu, nom affiché, masque de licence). L'ID de contenu est le SHA-1 de l'en-tête signé, qui contient le hachage
+  de tête de l'arbre de hachage : il désigne un paquet exact, et le launcher vérifie l'en-tête, chaque table de hachage
+  (jusqu'à trois niveaux, donc toutes les tailles) et chaque bloc avant de l'écrire. Fichiers contigus ou chaînés,
+  noms dangereux refusés (`..`, `:`, noms de périphériques Windows). Les paquets lecture-écriture (sauvegardes) sont
+  refusés. La signature Microsoft n'est pas vérifiée.
+- **Acceptation** : seulement le contenu du Marketplace de **ce** jeu (ID de titre du manifeste). Une mise à jour de
+  titre (`0x000B0000`), une sauvegarde ou le paquet d'un autre jeu sont refusés avant toute copie, avec la raison.
+- **Emplacement** : la disposition de la console et du runtime de référence, que le XAM d'Any360 suit
+  (`marketplace_root`, Any360 0.x « Marketplace content under the zero XUID ») :
+
+  ```
+  <données du titre>/0000000000000000/<ID DE TITRE>/00000002/<ID DE CONTENU>/…                 fichiers du paquet
+  <données du titre>/0000000000000000/<ID DE TITRE>/Headers/00000002/<ID DE CONTENU>.header    fiche du contenu
+  ```
+
+  Le contenu du Marketplace appartient à la console, pas à un profil : le dossier du XUID nul, à côté des dossiers des
+  profils (les sauvegardes) et jamais dedans. Le `.header` est le `XCONTENT_AGGREGATE_DATA` que le gestionnaire
+  énumère (périphérique, type, nom affiché, nom de fichier, ID de titre), suivi du masque de licence du paquet
+  (4 octets, petit-boutiste) que le jeu reçoit en ouvrant le paquet. `<données du titre>` est le dossier que
+  `GameManifest.ResolveTitleUserData` trouve (comme pour les captures d'écran).
+- **Installation** (tâche de fond, `JobRegistry`, annulable) : extraction dans `.install-<id>` à côté du dossier du
+  type, puis déplacement en bloc, l'en-tête en dernier. Le pack est absent, l'ancienne copie ou complet ; un échec ou
+  une annulation laisse la copie installée telle quelle. Espace libre vérifié avant (taille + 64 Mo). Aucun lien
+  (jonction) n'est suivi entre le dossier de données et les packs.
+- **Retrait** : seulement un pack installé (dossier nommé par l'ID de contenu et en-tête qui nomme ce titre), sorti du
+  dossier du type d'un seul renommage puis supprimé ; rien d'autre n'est touché. Ni l'installation ni le retrait
+  pendant que le jeu tourne.
+- **Sauvegardes** : le module Saves n'archive, ne hache, ne synchronise ni ne restaure jamais le dossier
+  `0000000000000000` (ni `screenshots`) quand le dossier de sauvegarde est celui des données du titre
+  (`SaveArchive.NotSaves`) ; une restauration ne remplace que les sauvegardes.
+- **Catalogue** (`dlc`, optionnel, copié dans le manifeste par le Store ; un manifeste déjà installé est réécrit quand
+  la liste change ; `package_standalone.py` le copie aussi) :
+
+  ```json
+  "dlc": [ { "contentId": "E4DDBC100F97B6954B84E82ED807E79B5A4314C0", "name": "Four-Play Pack" },
+           { "contentId": "AA10729E62721B4EAF674486684E31CD9B94AC4F", "name": "Free-For-All Pack", "requiresTitleUpdate": true } ]
+  ```
+
+  Il donne le nom des packs connus (la page les liste même non installés) et ceux que le portage ne peut pas utiliser :
+  `requiresTitleUpdate` = le pack ne marche qu'avec une mise à jour du titre (son code est dans la mise à jour) que ce
+  portage n'exécute pas ; il est refusé. Un paquet du Marketplace absent de la liste s'installe quand même, avec son
+  nom affiché.
+- **Mises à jour de titre** : pas encore. Une mise à jour (`Default.xexp`) remplace du code du jeu ; un portage doit
+  être recompilé avec ce code et choisir au démarrage quel code exécuter. Aucun portage publié ne le fait, donc le
+  launcher refuse les paquets de mise à jour au lieu de les installer pour rien. Quand un portage en aura une, le
+  catalogue la décrira (hachage du `.xexp`, build séparé ou non) et ce module l'installera de la même façon.
+
+| Route | Rôle |
+|---|---|
+| `GET /api/Content/list?id=` | packs installés et connus, raison quand le jeu ne peut pas en recevoir, jeu lancé ? |
+| `POST /api/Content/pick` | fenêtre système de choix de fichier |
+| `POST /api/Content/install {id, path}` | vérifie l'en-tête, puis installe en tâche de fond |
+| `GET /api/Content/job?id=` · `POST /api/Content/cancel {id}` | progression · annulation |
+| `POST /api/Content/remove {id, contentId}` | retire un pack |
+
+Sur la page du jeu, la section « Contenu téléchargeable » (après les captures d'écran) : les packs, leur taille, « Non
+installé » ou « Demande une mise à jour du titre… » pour les packs connus, « Ajouter depuis un fichier… », la
+progression, et Retirer après confirmation. Cachée pour un jeu sans dossier de données ni ID de titre (sauf s'il a des
+packs connus : elle dit alors pourquoi). Tests : `ContentTests` (.NET : lecteur STFS, installation, refus, retrait,
+sauvegardes, catalogue), `content.test.ts` ; côté Any360, `sys_adapter_tests` (`MarketplaceContentAdapters`).
 
 ## Contrôles (module Controls)
 

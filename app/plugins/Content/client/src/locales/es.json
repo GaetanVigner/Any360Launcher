@@ -1,0 +1,17 @@
+{
+  "title": "Contenido descargable",
+  "add": "Añadir desde un archivo…",
+  "empty": "No hay contenido adicional instalado. Añade un pack que poseas: su archivo de paquete, tal como lo guarda la consola (un archivo con un nombre de 40 dígitos hexadecimales).",
+  "installed": "Instalado · {size}",
+  "notInstalled": "No instalado",
+  "needsTitleUpdate": "Necesita una actualización del título que este port aún no ejecuta",
+  "remove": "Quitar",
+  "removeNamed": "Quitar {name}",
+  "confirmRemove": "¿Quitar este pack? Tus partidas guardadas se conservan.",
+  "keep": "Conservar",
+  "cancel": "Cancelar",
+  "running": "El juego está en marcha: el contenido adicional podrá cambiar cuando se cierre.",
+  "removed": "{name} quitado.",
+  "done": "Contenido instalado.",
+  "failed": "No se pudo instalar el contenido."
+}

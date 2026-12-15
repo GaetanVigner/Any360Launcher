@@ -1,0 +1,17 @@
+{
+  "title": "Contenu téléchargeable",
+  "add": "Ajouter depuis un fichier…",
+  "empty": "Aucun contenu additionnel installé. Ajoutez un pack que vous possédez : son fichier de paquet, tel que la console le range (un fichier nommé par 40 chiffres hexadécimaux).",
+  "installed": "Installé · {size}",
+  "notInstalled": "Non installé",
+  "needsTitleUpdate": "Demande une mise à jour du titre que ce portage n’exécute pas encore",
+  "remove": "Retirer",
+  "removeNamed": "Retirer {name}",
+  "confirmRemove": "Retirer ce pack ? Vos sauvegardes sont conservées.",
+  "keep": "Garder",
+  "cancel": "Annuler",
+  "running": "Le jeu est lancé : le contenu additionnel pourra changer une fois le jeu fermé.",
+  "removed": "{name} retiré.",
+  "done": "Contenu installé.",
+  "failed": "Le contenu n’a pas pu être installé."
+}

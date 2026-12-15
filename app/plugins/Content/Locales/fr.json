@@ -1,0 +1,26 @@
+{
+  "unknownGame": "Jeu inconnu.",
+  "noUserData": "Ce jeu n’a pas de dossier de données.",
+  "noTitleId": "Ce portage n’indique pas de quel titre Xbox 360 il s’agit : impossible d’installer du contenu additionnel.",
+  "running": "Fermez d’abord le jeu : son contenu ne peut pas changer pendant qu’il tourne.",
+  "noFile": "Fichier introuvable.",
+  "unreadable": "Impossible de lire le fichier : {error}",
+  "notPackage": "Ce n’est pas un paquet de contenu Xbox 360 (STFS : LIVE, PIRS ou CON).",
+  "unsupportedPackage": "Ce paquet utilise une organisation que le launcher ne sait pas lire (une sauvegarde, pas du contenu additionnel).",
+  "damagedPackage": "Ce paquet est endommagé ou incomplet : son contenu ne correspond pas à ses empreintes.",
+  "wrongTitle": "Ce paquet est pour un autre jeu (ID de titre {titleId}), pas pour {title}.",
+  "titleUpdate": "C’est une mise à jour du titre, pas du contenu additionnel. Le launcher n’installe pas encore les mises à jour de titre.",
+  "notDlc": "Ce paquet n’est pas du contenu additionnel (contenu du Marketplace).",
+  "requiresTitleUpdate": "{name} demande une mise à jour du titre que ce portage n’exécute pas encore.",
+  "installed": "{name} installé.",
+  "phase": {
+    "checking": "Vérification du paquet",
+    "copying": "Installation"
+  },
+  "noSpace": "Pas assez d’espace libre : {needed} nécessaires, {free} libres.",
+  "linkedFolder": "{folder} est un lien : le launcher n’installe pas de contenu à travers des liens.",
+  "notInstalled": "Ce pack n’est pas installé.",
+  "removeFailed": "Impossible de retirer le pack : {error}",
+  "pickTitle": "Choisir un paquet de contenu additionnel",
+  "pickFilter": "Paquet de contenu Xbox 360"
+}

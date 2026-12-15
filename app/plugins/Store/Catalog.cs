@@ -17,7 +17,9 @@ namespace Store;
 ///     "options": [ { "key": "fpsLimit", "argument": "--crackdown_frame_rate={value}" } ],
 ///     "saves": "{userData}",
 ///     "cover": "art/crackdown/cover.jpg", "hero": "art/crackdown/hero.jpg",
-///     "glyphs": true, "state": "beta"
+///     "glyphs": true, "state": "beta",
+///     "dlc": [ { "contentId": "E4DDBC10…", "name": "Four-Play Pack" },
+///              { "contentId": "AA10729E…", "name": "Free-For-All Pack", "requiresTitleUpdate": true } ]
 /// } ] }
 /// </code>
 ///
@@ -27,7 +29,9 @@ namespace Store;
 ///
 /// "glyphs" (the port draws its prompts with Any360's input glyphs) and "state"
 /// (alpha, beta or release: how far the port is) are optional, so a catalog
-/// written before them still loads.
+/// written before them still loads. So is "dlc": the title's known add-on
+/// packs (content ID, name, and whether the pack needs a title update the port
+/// does not run), copied into the game's manifest for the Content module.
 /// </summary>
 public sealed record CatalogFile(int Version, List<CatalogTitle> Titles);
 
@@ -46,7 +50,8 @@ public sealed record CatalogTitle(
     string? Cover = null,
     string? Hero = null,
     bool? Glyphs = null,
-    string? State = null);
+    string? State = null,
+    List<DlcSpec>? Dlc = null);
 
 
 public sealed record CatalogAsset(string Os, string Name);
@@ -69,6 +74,9 @@ public static partial class Catalog
 
     [GeneratedRegex("^[0-9A-Fa-f]{64}$")]
     private static partial Regex Sha256Pattern();
+
+    [GeneratedRegex("^[0-9A-F]{40}$")]
+    private static partial Regex ContentIdPattern();
 
     [GeneratedRegex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")]
     private static partial Regex RepoPattern();
@@ -123,6 +131,24 @@ public static partial class Catalog
                 if ((t.Executable ?? []).All(e => e.Os != asset.Os))
                 {
                     errors.Add($"{at}: no executable for {asset.Os}");
+                }
+            }
+
+            var contentIds = new HashSet<string>();
+            foreach (var dlc in t.Dlc ?? [])
+            {
+                if (dlc?.ContentId is null || !ContentIdPattern().IsMatch(dlc.ContentId))
+                {
+                    errors.Add($"{at}: dlc contentId must be 40 upper-case hex digits");
+                }
+                else if (!contentIds.Add(dlc.ContentId))
+                {
+                    errors.Add($"{at}: dlc {dlc.ContentId} listed twice");
+                }
+
+                if (string.IsNullOrWhiteSpace(dlc?.Name))
+                {
+                    errors.Add($"{at}: dlc {dlc?.ContentId} has no name");
                 }
             }
 

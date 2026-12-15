@@ -1,0 +1,17 @@
+{
+  "title": "下載內容",
+  "add": "從檔案新增…",
+  "empty": "尚未安裝追加內容。請新增你擁有的內容包：主機儲存的套件檔案（檔名為 40 位十六進位數字）。",
+  "installed": "已安裝 · {size}",
+  "notInstalled": "未安裝",
+  "needsTitleUpdate": "需要此移植版尚未支援的遊戲更新",
+  "remove": "移除",
+  "removeNamed": "移除 {name}",
+  "confirmRemove": "移除此內容包？你的存檔會保留。",
+  "keep": "保留",
+  "cancel": "取消",
+  "running": "遊戲正在執行：關閉後才能變更追加內容。",
+  "removed": "已移除 {name}。",
+  "done": "內容已安裝。",
+  "failed": "無法安裝內容。"
+}

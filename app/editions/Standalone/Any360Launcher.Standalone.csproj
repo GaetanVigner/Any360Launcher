@@ -32,10 +32,12 @@
 		<!-- Only what concerns the one game: no library, store, updates or Big Picture. -->
 		<TrimmerRootAssembly Include="Achievements" />
 		<TrimmerRootAssembly Include="Screenshots" />
+		<TrimmerRootAssembly Include="Content" />
 		<TrimmerRootAssembly Include="Controls" />
 		<TrimmerRootAssembly Include="Playtime" />
 		<NetVuePlugin Include="..\..\plugins\Achievements\Achievements.csproj" />
 		<NetVuePlugin Include="..\..\plugins\Screenshots\Screenshots.csproj" />
+		<NetVuePlugin Include="..\..\plugins\Content\Content.csproj" />
 		<NetVuePlugin Include="..\..\plugins\Controls\Controls.csproj" />
 		<NetVuePlugin Include="..\..\plugins\Playtime\Playtime.csproj" />
 	</ItemGroup>

@@ -1,0 +1,26 @@
+{
+  "unknownGame": "Jogo desconhecido.",
+  "noUserData": "Este jogo não tem pasta de dados.",
+  "noTitleId": "Este port não indica qual título de Xbox 360 é: não é possível instalar conteúdo adicional.",
+  "running": "Feche o jogo primeiro: o conteúdo não pode mudar enquanto ele está aberto.",
+  "noFile": "Arquivo não encontrado.",
+  "unreadable": "Não foi possível ler o arquivo: {error}",
+  "notPackage": "Não é um pacote de conteúdo de Xbox 360 (STFS: LIVE, PIRS ou CON).",
+  "unsupportedPackage": "Este pacote usa uma estrutura que o launcher não consegue ler (um save, não conteúdo adicional).",
+  "damagedPackage": "Este pacote está danificado ou incompleto: o conteúdo não corresponde aos hashes.",
+  "wrongTitle": "Este pacote é de outro jogo (ID de título {titleId}), não de {title}.",
+  "titleUpdate": "É uma atualização de título, não conteúdo adicional. O launcher ainda não instala atualizações de título.",
+  "notDlc": "Este pacote não é conteúdo adicional (conteúdo do Marketplace).",
+  "requiresTitleUpdate": "{name} precisa de uma atualização de título que este port ainda não executa.",
+  "installed": "{name} instalado.",
+  "phase": {
+    "checking": "Verificando o pacote",
+    "copying": "Instalando"
+  },
+  "noSpace": "Espaço livre insuficiente: {needed} necessários, {free} livres.",
+  "linkedFolder": "{folder} é um link: o launcher não instala conteúdo através de links.",
+  "notInstalled": "Este pacote não está instalado.",
+  "removeFailed": "Não foi possível remover o pacote: {error}",
+  "pickTitle": "Escolher um pacote de conteúdo adicional",
+  "pickFilter": "Pacote de conteúdo de Xbox 360"
+}

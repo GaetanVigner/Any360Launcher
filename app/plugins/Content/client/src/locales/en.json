@@ -1,0 +1,17 @@
+{
+  "title": "Downloadable content",
+  "add": "Add from a file…",
+  "empty": "No add-on content installed. Add a pack you own: its package file, as the console stores it (a file named by 40 hex digits).",
+  "installed": "Installed · {size}",
+  "notInstalled": "Not installed",
+  "needsTitleUpdate": "Needs a title update this port does not run yet",
+  "remove": "Remove",
+  "removeNamed": "Remove {name}",
+  "confirmRemove": "Remove this pack? Your saves are kept.",
+  "keep": "Keep",
+  "cancel": "Cancel",
+  "running": "The game is running: add-on content can change once it is closed.",
+  "removed": "{name} removed.",
+  "done": "Content installed.",
+  "failed": "The content could not be installed."
+}

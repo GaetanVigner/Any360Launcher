@@ -215,6 +215,7 @@ public sealed class Installer(HttpMessageHandler? handler = null)
             ["saves"] = title.Saves is { Length: > 0 } saves ? Catalog.Resolve(saves, paths) : null,
             ["achievementsTotal"] = 0,
             ["releaseState"] = title.State,
+            ["dlc"] = title.Dlc is { Count: > 0 } dlc ? dlc : null,
         };
 
         // What the metadata step read from the disc wins over the catalog.
@@ -244,15 +245,15 @@ public sealed class Installer(HttpMessageHandler? handler = null)
         return true;
     }
 
-    /// <summary>True when the game's manifest is there but does not carry the catalog's release state yet.</summary>
+    /// <summary>True when the game's manifest is there but does not carry the catalog's release state or add-on packs yet.</summary>
     public static bool ManifestIsBehind(CatalogTitle title)
     {
         var file = InstallPaths.For(title.Id).Manifest;
         try
         {
             return File.Exists(file)
-                && NetVueJson.Deserialize<ManifestReleaseState>(File.ReadAllText(file)) is { } written
-                && written.ReleaseState != title.State;
+                && NetVueJson.Deserialize<ManifestCatalogFields>(File.ReadAllText(file)) is { } written
+                && (written.ReleaseState != title.State || !SameDlc(written.Dlc, title.Dlc));
         }
         catch
         {
@@ -260,7 +261,10 @@ public sealed class Installer(HttpMessageHandler? handler = null)
         }
     }
 
-    internal sealed record ManifestReleaseState(string? ReleaseState = null);
+    private static bool SameDlc(List<DlcSpec>? written, List<DlcSpec>? catalog) =>
+        (written ?? []).SequenceEqual(catalog ?? []);
+
+    internal sealed record ManifestCatalogFields(string? ReleaseState = null, List<DlcSpec>? Dlc = null);
 
     public static InstalledRelease? ReadRelease(InstallPaths paths)
     {

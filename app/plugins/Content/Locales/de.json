@@ -1,0 +1,26 @@
+{
+  "unknownGame": "Unbekanntes Spiel.",
+  "noUserData": "Dieses Spiel hat keinen Datenordner.",
+  "noTitleId": "Diese Portierung gibt ihren Xbox-360-Titel nicht an: Zusatzinhalte können nicht installiert werden.",
+  "running": "Beende zuerst das Spiel: Seine Inhalte können sich nicht ändern, während es läuft.",
+  "noFile": "Datei nicht gefunden.",
+  "unreadable": "Die Datei kann nicht gelesen werden: {error}",
+  "notPackage": "Das ist kein Xbox-360-Inhaltspaket (STFS: LIVE, PIRS oder CON).",
+  "unsupportedPackage": "Dieses Paket hat ein Format, das der Launcher nicht lesen kann (ein Spielstand, kein Zusatzinhalt).",
+  "damagedPackage": "Dieses Paket ist beschädigt oder unvollständig: Sein Inhalt passt nicht zu seinen Prüfsummen.",
+  "wrongTitle": "Dieses Paket gehört zu einem anderen Spiel (Titel-ID {titleId}), nicht zu {title}.",
+  "titleUpdate": "Das ist ein Titel-Update, kein Zusatzinhalt. Der Launcher installiert noch keine Titel-Updates.",
+  "notDlc": "Dieses Paket ist kein Zusatzinhalt (Marktplatz-Inhalt).",
+  "requiresTitleUpdate": "{name} braucht ein Titel-Update, das diese Portierung noch nicht ausführt.",
+  "installed": "{name} installiert.",
+  "phase": {
+    "checking": "Paket wird geprüft",
+    "copying": "Wird installiert"
+  },
+  "noSpace": "Nicht genug freier Speicher: {needed} nötig, {free} frei.",
+  "linkedFolder": "{folder} ist eine Verknüpfung: Der Launcher installiert keine Inhalte über Verknüpfungen.",
+  "notInstalled": "Dieses Paket ist nicht installiert.",
+  "removeFailed": "Das Paket konnte nicht entfernt werden: {error}",
+  "pickTitle": "Zusatzinhalt-Paket auswählen",
+  "pickFilter": "Xbox-360-Inhaltspaket"
+}

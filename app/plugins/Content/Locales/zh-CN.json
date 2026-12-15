@@ -1,0 +1,26 @@
+{
+  "unknownGame": "未知游戏。",
+  "noUserData": "此游戏没有数据文件夹。",
+  "noTitleId": "此移植版未注明对应的 Xbox 360 游戏：无法安装追加内容。",
+  "running": "请先关闭游戏：游戏运行时无法更改其内容。",
+  "noFile": "找不到文件。",
+  "unreadable": "无法读取文件：{error}",
+  "notPackage": "这不是 Xbox 360 内容包（STFS：LIVE、PIRS 或 CON）。",
+  "unsupportedPackage": "启动器无法读取此包的结构（这是存档，不是追加内容）。",
+  "damagedPackage": "此包已损坏或不完整：内容与校验值不符。",
+  "wrongTitle": "此包属于另一款游戏（游戏 ID {titleId}），不是 {title}。",
+  "titleUpdate": "这是游戏更新，不是追加内容。启动器暂不支持安装游戏更新。",
+  "notDlc": "此包不是追加内容（Marketplace 内容）。",
+  "requiresTitleUpdate": "{name} 需要此移植版尚不支持的游戏更新。",
+  "installed": "已安装 {name}。",
+  "phase": {
+    "checking": "正在检查包",
+    "copying": "正在安装"
+  },
+  "noSpace": "可用空间不足：需要 {needed}，可用 {free}。",
+  "linkedFolder": "{folder} 是链接：启动器不会通过链接安装内容。",
+  "notInstalled": "此内容包未安装。",
+  "removeFailed": "无法移除内容包：{error}",
+  "pickTitle": "选择追加内容包",
+  "pickFilter": "Xbox 360 内容包"
+}

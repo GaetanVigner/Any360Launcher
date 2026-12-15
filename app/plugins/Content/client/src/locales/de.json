@@ -1,0 +1,17 @@
+{
+  "title": "Zusatzinhalte",
+  "add": "Aus Datei hinzufügen…",
+  "empty": "Keine Zusatzinhalte installiert. Füge ein Paket hinzu, das du besitzt: die Paketdatei, wie die Konsole sie speichert (eine Datei mit 40 Hexziffern als Namen).",
+  "installed": "Installiert · {size}",
+  "notInstalled": "Nicht installiert",
+  "needsTitleUpdate": "Braucht ein Titel-Update, das diese Portierung noch nicht ausführt",
+  "remove": "Entfernen",
+  "removeNamed": "{name} entfernen",
+  "confirmRemove": "Dieses Paket entfernen? Deine Spielstände bleiben erhalten.",
+  "keep": "Behalten",
+  "cancel": "Abbrechen",
+  "running": "Das Spiel läuft: Zusatzinhalte können geändert werden, sobald es beendet ist.",
+  "removed": "{name} entfernt.",
+  "done": "Inhalt installiert.",
+  "failed": "Der Inhalt konnte nicht installiert werden."
+}

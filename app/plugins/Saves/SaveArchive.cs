@@ -14,7 +14,21 @@ public static class SaveArchive
 {
     private static readonly DateTimeOffset FixedTime = new(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
-    /// <summary>The folder's files, relative paths with '/', in a stable order.</summary>
+    /// <summary>
+    /// Top-level folders of a title's user data that are not saves, when the save folder is the user data folder
+    /// itself: the console's add-on content (the zero XUID's folder, the Content module's packs, hundreds of MB that the
+    /// player installs once) and the screenshots (the Screenshots module's). They are never archived, hashed, synced,
+    /// or removed or replaced by a restore.
+    /// </summary>
+    public static readonly string[] NotSaves = ["0000000000000000", "screenshots"];
+
+    private static bool IsSave(string relative)
+    {
+        var top = relative.Split('/')[0];
+        return !NotSaves.Contains(top, StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The folder's save files, relative paths with '/', in a stable order (<see cref="NotSaves"/> left out).</summary>
     public static List<(string Relative, string Full)> Files(string folder)
     {
         if (!Directory.Exists(folder))
@@ -24,6 +38,7 @@ public static class SaveArchive
 
         return [.. Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
             .Select(full => (Relative: Path.GetRelativePath(folder, full).Replace('\\', '/'), Full: full))
+            .Where(f => IsSave(f.Relative))
             .OrderBy(f => f.Relative, StringComparer.Ordinal)];
     }
 
@@ -67,8 +82,10 @@ public static class SaveArchive
     }
 
     /// <summary>
-    /// Replaces the folder's content with the archive's. Entries that would
+    /// Replaces the folder's saves with the archive's. Entries that would
     /// land outside the folder ("../") are refused before anything is touched.
+    /// What is not a save (<see cref="NotSaves"/>) stays as it is, and an
+    /// older archive's copy of it is not restored.
     /// </summary>
     public static void Unpack(byte[] archive, string folder)
     {
@@ -84,12 +101,26 @@ public static class SaveArchive
                 throw new InvalidDataException($"Archive entry outside the save folder: {entry.FullName}");
             }
 
-            entries.Add((entry, target));
+            if (IsSave(entry.FullName.Replace('\\', '/')))
+            {
+                entries.Add((entry, target));
+            }
         }
 
         if (Directory.Exists(folder))
         {
-            Directory.Delete(folder, recursive: true);
+            foreach (var (_, full) in Files(folder))
+            {
+                File.Delete(full);
+            }
+
+            foreach (var dir in Directory.EnumerateDirectories(folder))
+            {
+                if (IsSave(Path.GetFileName(dir)))
+                {
+                    Directory.Delete(dir, recursive: true);
+                }
+            }
         }
 
         Directory.CreateDirectory(folder);
