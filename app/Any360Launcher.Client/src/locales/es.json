@@ -47,7 +47,8 @@
     "languageSystem": "Sistema ({language})",
     "game": "Juego",
     "gameLanguage": "Idioma del juego",
-    "gameLanguageHelp": "El idioma de la consola que ve el juego. Un juego sin este idioma usa el inglés. Requiere un port compilado con Any360 0.1.854 o posterior."
+    "gameLanguageHelp": "El idioma de la consola que ve el juego. Un juego sin este idioma usa el inglés. Requiere un port compilado con Any360 0.1.854 o posterior.",
+    "notSupported": "Aún no disponible para este juego: su versión actual no lo admite."
   },
   "hints": {
     "change": "Cambiar",

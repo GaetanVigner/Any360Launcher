@@ -36,6 +36,8 @@ export interface GameOptions {
   global: Record<string, string>
   overrides: Record<string, string>
   arguments: string[]
+  /** The game's supported features (fpsOverlay, fsr, gameLanguage, content); absent or null: every one. */
+  features?: string[] | null
 }
 
 export const games = ref<Game[]>([])

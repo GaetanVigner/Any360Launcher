@@ -158,6 +158,30 @@ public sealed class GameRunnerTests
     }
 
     [Fact]
+    public void Any360_options_reach_only_the_games_whose_build_supports_them()
+    {
+        // The catalog says what each release supports: FSR here, not the language nor the frame counter.
+        var listed = TestEnvironment.Manifest("l", "L", "l.exe", [], []) with { Features = ["fsr", "someFutureFeature"] };
+        var unlisted = TestEnvironment.Manifest("u", "U", "u.exe", [], []);  // added by hand: every feature
+        var (runner, options) = Create(s => s.AddSingleton<IGameSource>(new ListSource(listed, unlisted)));
+        options.Set(null, "fsr", "true");
+        options.Set(null, "fpsOverlay", "true");
+        options.Set(null, "gameLanguage", "4");
+        try
+        {
+            Assert.Equal(["--any360_upscale=fsr1"], runner.ArgumentsFor(listed));
+            Assert.Equal(["--any360_language=4", "--any360_fps_overlay=true", "--any360_upscale=fsr1"], runner.ArgumentsFor(unlisted));
+            Assert.True(listed.Supports("FSR") && !listed.Supports(GameFeatures.GameLanguage) && unlisted.Supports(GameFeatures.Content));
+        }
+        finally
+        {
+            options.Set(null, "fsr", null);
+            options.Set(null, "fpsOverlay", null);
+            options.Set(null, "gameLanguage", null);
+        }
+    }
+
+    [Fact]
     public void Fsr_upscaling_is_off_by_default_and_passed_only_when_on()
     {
         var game = TestEnvironment.Manifest("g", "G", "g.exe", ["--base"], []);

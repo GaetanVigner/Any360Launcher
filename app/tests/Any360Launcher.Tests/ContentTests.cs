@@ -36,10 +36,10 @@ public sealed class ContentTests
             .Add("Digest.txt", "pack");
 
     /// <summary>A game whose user data is folder/user_data, served by a fresh store.</summary>
-    private static (ContentStore Store, GameManifest Game, string UserData) Setup(List<DlcSpec>? dlc = null, string? titleId = "4D5307DC", Func<string, long>? space = null)
+    private static (ContentStore Store, GameManifest Game, string UserData) Setup(List<DlcSpec>? dlc = null, string? titleId = "4D5307DC", Func<string, long>? space = null, List<string>? features = null)
     {
         var folder = TestEnvironment.NewFolder("content");
-        var game = TestEnvironment.Manifest("crackdown", "Crackdown", folder: folder) with { UserData = "user_data", TitleId = titleId, Dlc = dlc };
+        var game = TestEnvironment.Manifest("crackdown", "Crackdown", folder: folder) with { UserData = "user_data", TitleId = titleId, Dlc = dlc, Features = features };
         File.Delete(LauncherPaths.OptionsFile);
         var services = new ServiceCollection();
         var options = new OptionsStore();
@@ -289,6 +289,15 @@ public sealed class ContentTests
         Assert.Equal(T["noTitleId"], list.Reason);
         Assert.Equal(["Free-For-All Pack"], list.Packs.Select(p => p.Name).ToArray()); // the known packs, to say why
         Assert.Equal(T["noTitleId"], noId.Install("crackdown", knownPath).Error);
+
+        // A build the catalog does not list "content" for does not read packs yet: nothing is installed for it.
+        var (older, _, olderData) = Setup([new DlcSpec(knownId, "Free-For-All Pack", true)], features: ["fsr"]);
+        Assert.False(older.List("crackdown").Supported);
+        Assert.Equal(T["notSupported"], older.List("crackdown").Reason);
+        Assert.Equal(T["notSupported"], older.Install("crackdown", knownPath).Error);
+        Assert.False(Directory.Exists(Path.Combine(olderData, "0000000000000000")));
+        var (newer, _, _) = Setup(features: ["fsr", "content"]);
+        Assert.True(newer.List("crackdown").Supported);
         await Task.CompletedTask;
     }
 

@@ -8,11 +8,13 @@ import OptionsDialog from '../components/OptionsDialog.vue'
 let global: Record<string, string>
 let overrides: Record<string, string>
 let posted: { game: string | null; key: string; value: string | null }[]
+let features: string[] | null
 
 beforeEach(() => {
   global = { fpsOverlay: 'false', vsync: 'true', fsr: 'false' }
   overrides = {}
   posted = []
+  features = null
   if (!HTMLDialogElement.prototype.showModal) HTMLDialogElement.prototype.showModal = function () {}
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     if (init?.method === 'POST') {
@@ -24,7 +26,8 @@ beforeEach(() => {
       return new Response('{}')
     }
     expect(url).toContain('/api/launcher/options')
-    return new Response(JSON.stringify({ global, overrides: url.includes('?game=') ? overrides : {}, arguments: [] }))
+    const game = url.includes('?game=')
+    return new Response(JSON.stringify({ global, overrides: game ? overrides : {}, arguments: [], features: game ? features : null }))
   }))
 })
 afterEach(() => vi.unstubAllGlobals())
@@ -101,6 +104,26 @@ describe('OptionsDialog', () => {
     expect(posted).toEqual([{ game: 'crackdown', key: 'gameLanguage', value: '4' }])
     expect(global.gameLanguage).toBe('1')
     expect(wrapper.text()).toContain('Personnalisé')
+  })
+
+  it('greys out, for a game, the options its version does not support', async () => {
+    features = ['fsr']
+    const game = { id: 'splitsecond', title: 'Split/Second' } as never
+    const wrapper = mount(OptionsDialog, { props: { open: false, game } })
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    expect(wrapper.get<HTMLInputElement>('input[data-option="fsr"]').element.disabled).toBe(false)
+    expect(wrapper.get<HTMLInputElement>('input[data-option="fpsOverlay"]').element.disabled).toBe(true)
+    expect(wrapper.text()).toContain('Pas encore disponible pour ce jeu')
+    await wrapper.findAll('aside button').find(b => b.text() === 'Jeu')!.trigger('click')
+    expect(wrapper.get<HTMLSelectElement>('select[data-option="gameLanguage"]').element.disabled).toBe(true)
+
+    // The global options stay open: they reach the games that support them.
+    features = ['fsr']
+    const global = mount(OptionsDialog, { props: { open: false } })
+    await global.setProps({ open: true })
+    await flushPromises()
+    expect(global.get<HTMLInputElement>('input[data-option="fpsOverlay"]').element.disabled).toBe(false)
   })
 
   it('takes the whole screen in Big Picture, with its bar of what each button does', async () => {

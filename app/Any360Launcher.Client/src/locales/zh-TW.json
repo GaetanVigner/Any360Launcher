@@ -46,7 +46,8 @@
     "languageSystem": "系統（{language}）",
     "game": "遊戲",
     "gameLanguage": "遊戲語言",
-    "gameLanguageHelp": "遊戲看到的主機語言。沒有該語言的遊戲使用英文。需要使用 Any360 0.1.854 或更新版本建置的移植版。"
+    "gameLanguageHelp": "遊戲看到的主機語言。沒有該語言的遊戲使用英文。需要使用 Any360 0.1.854 或更新版本建置的移植版。",
+    "notSupported": "此遊戲暫不可用：其目前版本不支援。"
   },
   "hints": {
     "change": "變更",

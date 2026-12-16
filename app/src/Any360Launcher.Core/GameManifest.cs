@@ -48,6 +48,10 @@ namespace Any360Launcher.Core;
 ///
 /// "dlc" lists the title's known add-on packs (Marketplace content) for the Content module: their names, and the
 /// packs this port cannot use. Optional: any Marketplace package of the title can be added without it.
+///
+/// "features" lists the launcher features this build of the port supports (GameFeatures: fpsOverlay, fsr,
+/// gameLanguage, content), from the catalog: the launcher offers and passes only those. Absent (a game added by
+/// hand, a manifest written before it): every feature, as before.
 /// </summary>
 public sealed record GameManifest(
     string Id,
@@ -66,8 +70,13 @@ public sealed record GameManifest(
     string? UserData = null,
     DiscSpec? Disc = null,
     string? ReleaseState = null,
-    List<DlcSpec>? Dlc = null)
+    List<DlcSpec>? Dlc = null,
+    List<string>? Features = null)
 {
+    /// <summary>True when this build supports <paramref name="feature"/> (GameFeatures); every feature without a "features" list.</summary>
+    public bool Supports(string feature) =>
+        Features is null || Features.Contains(feature, StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Image types the launcher serves as artwork.</summary>
     public static readonly IReadOnlyDictionary<string, string> ImageTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {

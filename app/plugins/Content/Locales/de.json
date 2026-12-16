@@ -22,5 +22,6 @@
   "notInstalled": "Dieses Paket ist nicht installiert.",
   "removeFailed": "Das Paket konnte nicht entfernt werden: {error}",
   "pickTitle": "Zusatzinhalt-Paket auswählen",
-  "pickFilter": "Xbox-360-Inhaltspaket"
+  "pickFilter": "Xbox-360-Inhaltspaket",
+  "notSupported": "Diese Version des Ports liest noch keine Zusatzinhalte: Sie kommen mit einer späteren Version des Spiels."
 }

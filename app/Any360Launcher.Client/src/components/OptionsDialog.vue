@@ -45,12 +45,15 @@ const scope = computed(() => (props.game ? 'game' : 'global'))
 const global = ref<Record<string, string>>({})
 const overrides = ref<Record<string, string>>({})
 const commandLine = ref<string[]>([])
+/** The features the game's build supports (from the catalog); null: every one, as for the global options. */
+const features = ref<string[] | null>(null)
 
 async function load() {
   const options = await getOptions(props.game?.id)
   global.value = options.global
   overrides.value = options.overrides
   commandLine.value = options.arguments
+  features.value = props.game ? options.features ?? null : null
 }
 
 watch([open, () => props.game], ([isOpen]) => {
@@ -69,6 +72,10 @@ const GAME_LANGUAGES = [
   ['1', 'English'], ['4', 'Français'], ['5', 'Español'], ['3', 'Deutsch'], ['6', 'Italiano'], ['9', 'Português'],
   ['11', 'Polski'], ['12', 'Русский'], ['2', '日本語'], ['7', '한국어'], ['10', '简体中文'], ['8', '繁體中文'],
 ] as const
+
+/** False when this game's build does not support the feature: its row is shown greyed out, saying so. */
+const supported = (feature: string) => !features.value || features.value.some(f => f.toLowerCase() === feature.toLowerCase())
+const help = (feature: string, text: string) => (supported(feature) ? text : t('launcher.options.notSupported'))
 
 const overridden = (key: string) => !!props.game && key in overrides.value
 const overriddenCount = computed(() => Object.keys(overrides.value).filter(k => k !== 'launchArguments').length)
@@ -156,20 +163,22 @@ async function set(key: string, next: string | null) {
                 :checked="value('vsync') === 'true'" @change="set('vsync', String(($event.target as HTMLInputElement).checked))"
               />
             </OptionRow>
-            <OptionRow :label="t('launcher.options.fpsOverlay')" :description="t('launcher.options.fpsOverlayHelp')" :scope="scope" :overridden="overridden('fpsOverlay')" @reset="set('fpsOverlay', null)">
+            <OptionRow :label="t('launcher.options.fpsOverlay')" :description="help('fpsOverlay', t('launcher.options.fpsOverlayHelp'))" :scope="scope" :overridden="overridden('fpsOverlay')" @reset="set('fpsOverlay', null)">
               <input
-                type="checkbox" class="toggle toggle-primary" data-nav :aria-label="t('launcher.options.fpsOverlay')"
+                type="checkbox" class="toggle toggle-primary" data-nav data-option="fpsOverlay" :aria-label="t('launcher.options.fpsOverlay')"
+                :disabled="!supported('fpsOverlay')"
                 :checked="value('fpsOverlay') === 'true'" @change="set('fpsOverlay', String(($event.target as HTMLInputElement).checked))"
               />
             </OptionRow>
-            <OptionRow :label="t('launcher.options.fsr')" :description="t('launcher.options.fsrHelp')" :scope="scope" :overridden="overridden('fsr')" @reset="set('fsr', null)">
+            <OptionRow :label="t('launcher.options.fsr')" :description="help('fsr', t('launcher.options.fsrHelp'))" :scope="scope" :overridden="overridden('fsr')" @reset="set('fsr', null)">
               <input
                 type="checkbox" class="toggle toggle-primary" data-nav data-option="fsr" :aria-label="t('launcher.options.fsr')"
+                :disabled="!supported('fsr')"
                 :checked="value('fsr') === 'true'" @change="set('fsr', String(($event.target as HTMLInputElement).checked))"
               />
             </OptionRow>
             <OptionRow
-              v-if="value('fsr') === 'true'"
+              v-if="value('fsr') === 'true' && supported('fsr')"
               :label="t('launcher.options.fsrSharpness')" :description="t('launcher.options.fsrSharpnessHelp')"
               :scope="scope" :overridden="overridden('fsrSharpness')" @reset="set('fsrSharpness', null)"
             >
@@ -183,9 +192,10 @@ async function set(key: string, next: string | null) {
           </template>
 
           <template v-else-if="category === 'game'">
-            <OptionRow :label="t('launcher.options.gameLanguage')" :description="t('launcher.options.gameLanguageHelp')" :scope="scope" :overridden="overridden('gameLanguage')" @reset="set('gameLanguage', null)">
+            <OptionRow :label="t('launcher.options.gameLanguage')" :description="help('gameLanguage', t('launcher.options.gameLanguageHelp'))" :scope="scope" :overridden="overridden('gameLanguage')" @reset="set('gameLanguage', null)">
               <select
                 class="select select-sm w-48" data-nav data-option="gameLanguage" :aria-label="t('launcher.options.gameLanguage')"
+                :disabled="!supported('gameLanguage')"
                 :value="value('gameLanguage') || '1'" @change="set('gameLanguage', ($event.target as HTMLSelectElement).value)"
               >
                 <option v-for="[id, name] in GAME_LANGUAGES" :key="id" :value="id">{{ name }}</option>

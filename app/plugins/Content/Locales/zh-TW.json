@@ -22,5 +22,6 @@
   "notInstalled": "此內容包未安裝。",
   "removeFailed": "無法移除內容包：{error}",
   "pickTitle": "選擇追加內容套件",
-  "pickFilter": "Xbox 360 內容套件"
+  "pickFilter": "Xbox 360 內容套件",
+  "notSupported": "此版本的移植版尚未讀取追加內容：將在遊戲的後續版本中提供。"
 }

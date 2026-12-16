@@ -22,5 +22,6 @@
   "notInstalled": "このパックはインストールされていません。",
   "removeFailed": "パックを削除できません：{error}",
   "pickTitle": "追加コンテンツのパッケージを選択",
-  "pickFilter": "Xbox 360 コンテンツパッケージ"
+  "pickFilter": "Xbox 360 コンテンツパッケージ",
+  "notSupported": "このバージョンの移植版はまだ追加コンテンツを読み込みません。今後のゲームのリリースで対応します。"
 }

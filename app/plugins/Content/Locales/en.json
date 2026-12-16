@@ -22,5 +22,6 @@
   "notInstalled": "This pack is not installed.",
   "removeFailed": "Could not remove the pack: {error}",
   "pickTitle": "Choose an add-on content package",
-  "pickFilter": "Xbox 360 content package"
+  "pickFilter": "Xbox 360 content package",
+  "notSupported": "This version of the port does not read add-on content yet: it comes with a later release of the game."
 }

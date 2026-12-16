@@ -22,5 +22,6 @@
   "notInstalled": "이 팩은 설치되어 있지 않습니다.",
   "removeFailed": "팩을 제거할 수 없습니다: {error}",
   "pickTitle": "추가 콘텐츠 패키지 선택",
-  "pickFilter": "Xbox 360 콘텐츠 패키지"
+  "pickFilter": "Xbox 360 콘텐츠 패키지",
+  "notSupported": "이 버전의 포트는 아직 추가 콘텐츠를 읽지 않습니다. 게임의 다음 릴리스에서 지원됩니다."
 }

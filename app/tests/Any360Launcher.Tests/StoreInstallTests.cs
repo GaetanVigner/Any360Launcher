@@ -451,6 +451,17 @@ public sealed class InstallerTests
         Assert.True(Installer.ManifestIsBehind(before));
         Assert.True(Installer.WriteManifestIfReady(before));
         Assert.Null(library().Dlc);
+
+        // The features the catalog says the release supports follow the same way; none listed: every feature.
+        Assert.Null(library().Features);
+        var features = before with { Features = ["fpsOverlay", "fsr"] };
+        Assert.True(Installer.ManifestIsBehind(features));
+        Assert.True(Installer.WriteManifestIfReady(features));
+        Assert.False(Installer.ManifestIsBehind(features));
+        Assert.Equal(["fpsOverlay", "fsr"], library().Features!);
+        Assert.False(library().Supports(GameFeatures.GameLanguage));
+        Assert.True(Installer.ManifestIsBehind(features with { Features = ["fpsOverlay", "fsr", "gameLanguage"] }));
+        Assert.True(Installer.ManifestIsBehind(before));
     }
 
     [Fact]

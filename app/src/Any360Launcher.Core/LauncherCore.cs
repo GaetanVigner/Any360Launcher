@@ -13,7 +13,9 @@ public sealed record ActivateBody(string? Id, string? Path);
 
 public sealed record PickedFile(string? Path);
 
-public sealed record GameOptions(Dictionary<string, string> Global, Dictionary<string, string> Overrides, List<string> Arguments);
+/// <summary>Options for the client. Features: the game's supported features (GameFeatures), null for every one (no game, or no list).</summary>
+public sealed record GameOptions(Dictionary<string, string> Global, Dictionary<string, string> Overrides, List<string> Arguments,
+    List<string>? Features = null);
 
 /// <summary>
 /// Wires the core into a NetVue app — the same two calls for every edition and
@@ -167,7 +169,8 @@ public static class LauncherCore
             return new GameOptions(
                 snapshot.Global,
                 gameId is not null && snapshot.Games.TryGetValue(gameId, out var overrides) ? overrides : [],
-                game is null ? [] : [.. Runner().ArgumentsFor(game)]);
+                game is null ? [] : [.. Runner().ArgumentsFor(game)],
+                game?.Features);
         });
 
         routes.MapPost("/api/launcher/options", request =>

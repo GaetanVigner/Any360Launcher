@@ -19,7 +19,8 @@ namespace Store;
 ///     "cover": "art/crackdown/cover.jpg", "hero": "art/crackdown/hero.jpg",
 ///     "glyphs": true, "state": "beta",
 ///     "dlc": [ { "contentId": "E4DDBC10…", "name": "Four-Play Pack" },
-///              { "contentId": "AA10729E…", "name": "Free-For-All Pack", "requiresTitleUpdate": true } ]
+///              { "contentId": "AA10729E…", "name": "Free-For-All Pack", "requiresTitleUpdate": true } ],
+///     "features": ["fpsOverlay", "fsr"]
 /// } ] }
 /// </code>
 ///
@@ -32,6 +33,9 @@ namespace Store;
 /// written before them still loads. So is "dlc": the title's known add-on
 /// packs (content ID, name, and whether the pack needs a title update the port
 /// does not run), copied into the game's manifest for the Content module.
+/// So is "features": the launcher features the title's current release
+/// supports (GameFeatures), copied into its manifest; names this launcher does
+/// not know are kept and ignored, absent means every feature.
 /// </summary>
 public sealed record CatalogFile(int Version, List<CatalogTitle> Titles);
 
@@ -51,7 +55,8 @@ public sealed record CatalogTitle(
     string? Hero = null,
     bool? Glyphs = null,
     string? State = null,
-    List<DlcSpec>? Dlc = null);
+    List<DlcSpec>? Dlc = null,
+    List<string>? Features = null);
 
 
 public sealed record CatalogAsset(string Os, string Name);

@@ -47,7 +47,8 @@
     "languageSystem": "Système ({language})",
     "game": "Jeu",
     "gameLanguage": "Langue du jeu",
-    "gameLanguageHelp": "La langue de la console que voit le jeu. Un jeu qui n'a pas cette langue utilise l'anglais. Demande un portage construit avec Any360 0.1.854 ou plus récent."
+    "gameLanguageHelp": "La langue de la console que voit le jeu. Un jeu qui n'a pas cette langue utilise l'anglais. Demande un portage construit avec Any360 0.1.854 ou plus récent.",
+    "notSupported": "Pas encore disponible pour ce jeu : sa version actuelle ne le prend pas en charge."
   },
   "hints": {
     "change": "Changer",

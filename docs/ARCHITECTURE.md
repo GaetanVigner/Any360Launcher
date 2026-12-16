@@ -50,6 +50,16 @@ appelés à l'identique par chaque édition et par l'hôte de dev :
   `{folder}`, résolus au lancement : un jeu décompressé peut être déplacé.
 - **Options** : un jeu global + des surcharges par jeu (`options.json` dans les
   données du launcher), valeur effective = `surcharge ?? global`.
+- **Fonctionnalités par jeu** (`GameFeatures`) : ce qu'une option d'Any360
+  demande dépend de la version d'Any360 avec laquelle le portage a été construit
+  (`fpsOverlay` 0.1.568, `fsr` 0.1.797, `gameLanguage` 0.1.854, `content`
+  0.1.855). Le catalogue liste, titre par titre, ce que sa publication actuelle
+  prend en charge (`"features"`) ; le Store le copie dans le manifeste. Le
+  launcher ne passe une option qu'aux jeux qui la prennent en charge
+  (`GameManifest.Supports`), et la fenêtre d'options d'un jeu grise les autres
+  (« Pas encore disponible pour ce jeu »). Sans liste (jeu ajouté à la main,
+  manifeste plus ancien) : tout est proposé. Toute nouvelle fonctionnalité qui
+  dépend du jeu ou de sa version passe par cette liste.
 
 **Contrats** que les modules implémentent (enregistrés dans leur
 `ConfigureServices`, résolus par le cœur au moment où il en a besoin) :

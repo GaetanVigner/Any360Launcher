@@ -68,13 +68,14 @@ public sealed partial class ContentStore(Func<string>? userFolder = null) : IGam
 
     /// <summary>&lt;user data&gt;/0000000000000000/&lt;TITLE ID&gt;, or null when the game has no user data folder or title ID.</summary>
     public string? SharedRoot(GameManifest game) =>
-        game.TitleId is { } titleId && TitleIdPattern().IsMatch(titleId) && game.ResolveTitleUserData(userFolder) is { } root
+        game.Supports(GameFeatures.Content) && game.TitleId is { } titleId && TitleIdPattern().IsMatch(titleId) && game.ResolveTitleUserData(userFolder) is { } root
             ? Path.Combine(root, SharedXuid, titleId.ToUpperInvariant())
             : null;
 
-    /// <summary>Why the game cannot receive packs: no valid title ID, else no user data folder.</summary>
+    /// <summary>Why the game cannot receive packs: its build does not read them, no valid title ID, else no user data folder.</summary>
     private static string Unsupported(GameManifest game) =>
-        ContentText.T[game.TitleId is { } titleId && TitleIdPattern().IsMatch(titleId) ? "noUserData" : "noTitleId"];
+        ContentText.T[!game.Supports(GameFeatures.Content) ? "notSupported"
+            : game.TitleId is { } titleId && TitleIdPattern().IsMatch(titleId) ? "noUserData" : "noTitleId"];
 
     private static string PackFolder(string shared, string contentId) => Path.Combine(shared, MarketplaceFolder, contentId);
 

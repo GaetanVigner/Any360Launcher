@@ -46,7 +46,8 @@
     "languageSystem": "系统（{language}）",
     "game": "游戏",
     "gameLanguage": "游戏语言",
-    "gameLanguageHelp": "游戏看到的主机语言。没有该语言的游戏使用英语。需要使用 Any360 0.1.854 或更高版本构建的移植版。"
+    "gameLanguageHelp": "游戏看到的主机语言。没有该语言的游戏使用英语。需要使用 Any360 0.1.854 或更高版本构建的移植版。",
+    "notSupported": "此游戏暂不可用：其当前版本不支持。"
   },
   "hints": {
     "change": "更改",

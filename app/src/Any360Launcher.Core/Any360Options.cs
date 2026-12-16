@@ -54,7 +54,8 @@ public static class Any360Options
         bool Mapped(string key) => game.Options?.Any(o => o.Key == key) == true;
         bool On(string key) => effective.TryGetValue(key, out var value) && value == "true";
 
-        if (!Mapped("gameLanguage") && effective.TryGetValue("gameLanguage", out var language) &&
+        if (!Mapped("gameLanguage") && game.Supports(GameFeatures.GameLanguage) &&
+            effective.TryGetValue("gameLanguage", out var language) &&
             language != EnglishGameLanguage && GameLanguages.Any(l => l.Id == language))
         {
             yield return "--any360_language=" + language;
@@ -62,7 +63,7 @@ public static class Any360Options
 
         foreach (var option in Switches)
         {
-            if (Mapped(option.Key) || !On(option.Key))
+            if (Mapped(option.Key) || !On(option.Key) || !game.Supports(option.Key))
             {
                 continue;
             }

@@ -47,7 +47,8 @@
     "languageSystem": "System ({language})",
     "game": "Game",
     "gameLanguage": "Game language",
-    "gameLanguageHelp": "The console's language the game sees. A game without this language uses English. Needs a port built with Any360 0.1.854 or later."
+    "gameLanguageHelp": "The console's language the game sees. A game without this language uses English. Needs a port built with Any360 0.1.854 or later.",
+    "notSupported": "Not available for this game yet: its current version does not support it."
   },
   "hints": {
     "change": "Change",

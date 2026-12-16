@@ -22,5 +22,6 @@
   "notInstalled": "Ce pack n’est pas installé.",
   "removeFailed": "Impossible de retirer le pack : {error}",
   "pickTitle": "Choisir un paquet de contenu additionnel",
-  "pickFilter": "Paquet de contenu Xbox 360"
+  "pickFilter": "Paquet de contenu Xbox 360",
+  "notSupported": "Cette version du portage ne lit pas encore le contenu additionnel : il arrivera avec une prochaine version du jeu."
 }
