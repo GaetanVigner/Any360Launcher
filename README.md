@@ -62,3 +62,7 @@ Built with [NetVue](https://github.com/GaetanVigner/NetVue) (.NET + Vue, shipped
 | [`design-system/`](design-system/README.md) | `@any360/ui`: daisyUI `any360` theme, Vue components, showcase |
 | [`brand/`](brand/) | Any360 and Any360 Launcher logos (in progress) |
 | [`tools/ci/`](tools/ci/) | builds and signs the releases (`build-local.ps1`, `sign-release.sh`) |
+
+## License
+
+License: [GNU Affero General Public License v3.0](LICENSE) for this project's own code. Third-party components keep their own licences; game data and assets belong to their owners and are not included.
