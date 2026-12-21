@@ -2,6 +2,8 @@
 # Built by tools/ci/build-linux.sh (--flatpak) from the edition it has just built: the Tauri shell and the NativeAOT
 # library are copied in as they are (stage/), nothing is compiled here but zenity, the file dialog the launcher calls.
 # Titles started by the launcher run inside this sandbox, on this runtime (docs/FLATPAK.md).
+# share/app-info holds the AppStream catalog build-linux.sh writes from the metainfo (appstream-compose is off):
+# flatpak build-bundle puts it in the bundle, where Discover finds the desktop entry to launch.
 id: io.github.gaetanvigner.any360launcher
 runtime: org.gnome.Platform
 runtime-version: '51'
@@ -44,6 +46,8 @@ modules:
       - install -Dm644 icons/32x32.png /app/share/icons/hicolor/32x32/apps/io.github.gaetanvigner.any360launcher.png
       - install -Dm644 icons/128x128.png /app/share/icons/hicolor/128x128/apps/io.github.gaetanvigner.any360launcher.png
       - install -Dm644 icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/io.github.gaetanvigner.any360launcher.png
+      - install -Dm644 io.github.gaetanvigner.any360launcher.xml.gz -t /app/share/app-info/xmls
+      - install -Dm644 icons/128x128.png /app/share/app-info/icons/flatpak/128x128/io.github.gaetanvigner.any360launcher.png
     sources:
       - type: dir
         path: stage

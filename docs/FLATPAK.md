@@ -23,7 +23,10 @@ The build user needs flatpak-builder and `org.gnome.Sdk//51` from Flathub (`tool
   `zenity --version` runs in the sandbox). Inside a Flatpak, GTK 4 hands its file dialogs to the desktop portal
   (to check on a Deck, Any360's `docs/STEAMDECK.md`).
 - `appstream-compose: false`: Ubuntu 22.04's flatpak-builder (1.2) runs `appstream-compose`, which current SDKs no
-  longer have. The metainfo is installed; no AppStream catalog is generated for it.
+  longer have. `build-linux.sh` writes the AppStream catalog itself from the metainfo
+  (`/app/share/app-info/xmls/<app id>.xml.gz`, with the 128x128 icon cached beside it), and `flatpak build-bundle`
+  puts it in the bundle. Discover's Launch button starts the app through that catalog's launchable (the desktop
+  entry): launcher 0.3.3's bundle had no catalog, and Discover installed it but its Launch did nothing.
 - `no-debuginfo`, `strip: false`: the binaries are shipped as built (the release build is already stripped).
 - Every Linux package is started once at build time (`start_check` in `build-linux.sh`: NetVue's
   `NETVUE_CHECK_LOAD=1` loads and starts the library and exits before any window): the AppImage, the extracted

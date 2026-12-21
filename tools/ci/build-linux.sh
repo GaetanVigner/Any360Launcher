@@ -120,6 +120,10 @@ for edition in $EDITIONS; do
     cp packaging/flatpak/$app.yml "$fp/"
     cp packaging/flatpak/$app.desktop "$fp/stage/"
     sed -e "s/@VERSION@/$version/" -e "s/@DATE@/$(date +%F)/" packaging/flatpak/$app.metainfo.xml > "$fp/stage/$app.metainfo.xml"
+    { echo '<?xml version="1.0" encoding="UTF-8"?>'; echo "<components version=\"0.14\" origin=\"$app\">"
+      sed -e '1d' -e "s|^</component>|  <bundle type=\"flatpak\">app/$app/x86_64/master</bundle>\n  <icon type=\"cached\" width=\"128\" height=\"128\">$app.png</icon>\n</component>|" \
+        "$fp/stage/$app.metainfo.xml"
+      echo '</components>'; } | gzip -9n > "$fp/stage/$app.xml.gz"
     cp -R "app/publish/$edition/." "$fp/stage/launcher/"
     cp "$CARGO_TARGET_DIR/release/any360launcher-$lower" "$fp/stage/launcher/"
     cp "app/editions/$edition/shell/icons/"{32x32,128x128,128x128@2x}.png "$fp/stage/icons/"
