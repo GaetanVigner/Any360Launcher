@@ -25,6 +25,11 @@ The build user needs flatpak-builder and `org.gnome.Sdk//51` from Flathub (`tool
 - `appstream-compose: false`: Ubuntu 22.04's flatpak-builder (1.2) runs `appstream-compose`, which current SDKs no
   longer have. The metainfo is installed; no AppStream catalog is generated for it.
 - `no-debuginfo`, `strip: false`: the binaries are shipped as built (the release build is already stripped).
+- Every Linux package is started once at build time (`start_check` in `build-linux.sh`: NetVue's
+  `NETVUE_CHECK_LOAD=1` loads and starts the library and exits before any window): the AppImage, the extracted
+  `.deb`, the Steam depot and this Flatpak (`flatpak-builder --run`). Launcher 0.3.2's AppImage and `.deb` did not
+  start (the shell looked for the library beside `usr/bin`; NetVue's shell now also looks in Tauri's resource
+  folder, `usr/lib/<product>`).
 
 ## Permissions
 

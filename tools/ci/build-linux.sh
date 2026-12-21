@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The launcher's Linux CI job, run on an Ubuntu 22.04 machine or WSL distro (prepared by tools/ci/setup-linux.sh):
 # tests, then for each edition the NativeAOT library (dotnet publish linux-x64) and the Tauri shell with its bundles
-# (AppImage and .deb; Steam: the unpacked depot content), as .github/workflows/ci.yml does on GitHub.
+# (AppImage and .deb; Steam: the unpacked depot content), as .github/workflows/ci.yml does on GitHub; then each
+# package is started once to check that it loads its library (start_check, no window).
 #
 #   tools/ci/build-linux.sh --source <repo.tar | repo folder> --out <folder> [--netvue <NetVue checkout>]
 #                           [--editions "Open Standalone Steam"] [--skip-tests] [--work <folder>] [--flatpak]
@@ -33,6 +34,15 @@ done
 SRC="$WORK/src"; LOGS="$OUT/logs"
 mkdir -p "$OUT" "$LOGS" "$WORK"
 step() { echo "== $* ($(date +%T))"; }
+# start_check <label> <command...>: the package loads and starts the app library without opening a window
+# (NetVue's NETVUE_CHECK_LOAD), in a scratch data folder.
+start_check() {
+  local label="$1" log="$LOGS/start-$1.log"; shift
+  NETVUE_CHECK_LOAD=1 ANY360_LAUNCHER_DATA="$WORK/check-data" ANY360_HOME="$WORK/check-data" \
+    timeout 120 "$@" > "$log" 2>&1 || true
+  grep -q '^\[netvue\] loaded ' "$log" || { echo "FAILED: $label does not load its library (log: $log)"; tail -20 "$log"; exit 1; }
+  echo "   $label: $(grep '^\[netvue\] loaded ' "$log")"
+}
 run() {  # run <log name> <command...>: the output goes to the log, its end to the console on failure
   local log="$LOGS/$1.log"; shift
   "$@" > "$log" 2>&1 || { echo "FAILED: $* (log: $log)"; tail -40 "$log"; exit 1; }
@@ -93,9 +103,14 @@ for edition in $EDITIONS; do
     (cd "app/editions/$edition/shell" && run "tauri-$lower" npx --yes @tauri-apps/cli@2 build --config tauri.bundle.conf.json --no-bundle)
     cp -R "app/publish/$edition/." "$dest/"
     cp "$CARGO_TARGET_DIR/release/any360launcher-$lower" "$dest/"
+    start_check "$lower-depot" "$dest/any360launcher-$lower"
   else
     (cd "app/editions/$edition/shell" && run "tauri-$lower" npx --yes @tauri-apps/cli@2 build --config tauri.bundle.conf.json --bundles appimage,deb)
     cp "$CARGO_TARGET_DIR"/release/bundle/appimage/*.AppImage "$CARGO_TARGET_DIR"/release/bundle/deb/*.deb "$dest/"
+    step "$edition: start checks"
+    start_check "$lower-appimage" "$(ls "$dest"/*.AppImage)"
+    rm -rf "$WORK/deb-check"; dpkg-deb -x "$(ls "$dest"/*.deb)" "$WORK/deb-check"
+    start_check "$lower-deb" "$WORK/deb-check/usr/bin/any360launcher-$lower"
   fi
   if [ "$FLATPAK" = 1 ] && [ "$edition" = Open ]; then
     step "$edition: Flatpak"
@@ -110,6 +125,8 @@ for edition in $EDITIONS; do
     cp "app/editions/$edition/shell/icons/"{32x32,128x128,128x128@2x}.png "$fp/stage/icons/"
     (cd "$fp" && run "flatpak-$lower" flatpak-builder --user --force-clean --disable-rofiles-fuse \
        --install-deps-from=flathub --state-dir="$fp/.flatpak-builder" --repo="$fp/repo" "$fp/build" "$app.yml")
+    (cd "$fp" && start_check "$lower-flatpak" flatpak-builder --run \
+       "$fp/build" "$app.yml" env -u ANY360_LAUNCHER_DATA -u ANY360_HOME NETVUE_CHECK_LOAD=1 any360launcher)
     run "flatpak-bundle-$lower" flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
       "$fp/repo" "$dest/Any360Launcher_${version}_x86_64.flatpak" "$app"
   fi
