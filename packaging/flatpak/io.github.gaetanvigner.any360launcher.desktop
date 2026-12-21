@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Any360 Launcher
+Comment=Install and play recompiled Xbox 360 games running on Any360
+Exec=any360launcher
+Icon=io.github.gaetanvigner.any360launcher
+Terminal=false
+Categories=Game;

@@ -46,7 +46,8 @@ The screenshots show version 0.3.0 in French.
 The latest build is in [Releases](https://github.com/GaetanVigner/Any360Launcher/releases/latest):
 
 - a Windows 10/11 installer;
-- a Linux AppImage and a .deb (WebKitGTK 4.1: Ubuntu 22.04+, SteamOS 3).
+- for Linux and the Steam Deck, a Flatpak ([docs/FLATPAK.md](docs/FLATPAK.md)); an AppImage and a .deb
+  (WebKitGTK 4.1: Ubuntu 22.04+) as well.
 
 Every file is GPG-signed. The release notes say how to check the signatures.
 

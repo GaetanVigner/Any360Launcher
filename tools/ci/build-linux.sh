@@ -4,16 +4,18 @@
 # (AppImage and .deb; Steam: the unpacked depot content), as .github/workflows/ci.yml does on GitHub.
 #
 #   tools/ci/build-linux.sh --source <repo.tar | repo folder> --out <folder> [--netvue <NetVue checkout>]
-#                           [--editions "Open Standalone Steam"] [--skip-tests] [--work <folder>]
+#                           [--editions "Open Standalone Steam"] [--skip-tests] [--work <folder>] [--flatpak]
 #
 # --source: a tarball (git archive, what tools/ci/build-local.ps1 passes) or a folder, copied into the work folder.
 # NetVue's packages: with --netvue, from that checkout's local feeds as in development (artifacts/nuget, the npm
 # registry storage served by a local Verdaccio, packages/tauri/netvue-shell for Cargo); without it, from GitHub
 # Packages as in CI (tools/ci/use-github-packages.mjs, NETVUE_TOKEN with read:packages).
+# --flatpak: the Open edition also as a Flatpak bundle (packaging/flatpak, docs/FLATPAK.md), with flatpak-builder and
+# the GNOME 51 SDK installed for the build user (tools/ci/setup-linux.sh).
 # Output: <out>/<Edition>-linux-x64/ with the bundles (or the depot), and <out>/logs/.
 set -euo pipefail
-export PATH="$HOME/.cargo/bin:$PATH"
-SOURCE= OUT= NETVUE= EDITIONS="Open Standalone Steam" TESTS=1 WORK="$HOME/any360launcher-ci"
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+SOURCE= OUT= NETVUE= EDITIONS="Open Standalone Steam" TESTS=1 WORK="$HOME/any360launcher-ci" FLATPAK=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --source) SOURCE="$2"; shift ;;
@@ -22,6 +24,7 @@ while [ $# -gt 0 ]; do
     --editions) EDITIONS="$2"; shift ;;
     --skip-tests) TESTS=0 ;;
     --work) WORK="$2"; shift ;;
+    --flatpak) FLATPAK=1 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -93,6 +96,22 @@ for edition in $EDITIONS; do
   else
     (cd "app/editions/$edition/shell" && run "tauri-$lower" npx --yes @tauri-apps/cli@2 build --config tauri.bundle.conf.json --bundles appimage,deb)
     cp "$CARGO_TARGET_DIR"/release/bundle/appimage/*.AppImage "$CARGO_TARGET_DIR"/release/bundle/deb/*.deb "$dest/"
+  fi
+  if [ "$FLATPAK" = 1 ] && [ "$edition" = Open ]; then
+    step "$edition: Flatpak"
+    app=io.github.gaetanvigner.any360launcher
+    version="$(sed -n 's/^version *= *"\(.*\)"/\1/p' "app/editions/$edition/shell/Cargo.toml" | head -1)"
+    fp="$WORK/flatpak"; rm -rf "$fp/stage"; mkdir -p "$fp/stage/launcher" "$fp/stage/icons"
+    cp packaging/flatpak/$app.yml "$fp/"
+    cp packaging/flatpak/$app.desktop "$fp/stage/"
+    sed -e "s/@VERSION@/$version/" -e "s/@DATE@/$(date +%F)/" packaging/flatpak/$app.metainfo.xml > "$fp/stage/$app.metainfo.xml"
+    cp -R "app/publish/$edition/." "$fp/stage/launcher/"
+    cp "$CARGO_TARGET_DIR/release/any360launcher-$lower" "$fp/stage/launcher/"
+    cp "app/editions/$edition/shell/icons/"{32x32,128x128,128x128@2x}.png "$fp/stage/icons/"
+    (cd "$fp" && run "flatpak-$lower" flatpak-builder --user --force-clean --disable-rofiles-fuse \
+       --install-deps-from=flathub --state-dir="$fp/.flatpak-builder" --repo="$fp/repo" "$fp/build" "$app.yml")
+    run "flatpak-bundle-$lower" flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+      "$fp/repo" "$dest/Any360Launcher_${version}_x86_64.flatpak" "$app"
   fi
   ls -la "$dest" | tail -n +2
 done

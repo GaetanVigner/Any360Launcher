@@ -8,7 +8,8 @@
     1. the last commit (git archive HEAD), not the working files: what CI would build;
     2. tests (JS and .NET), unless -SkipTests;
     3. per edition: the NativeAOT library (dotnet publish), the Tauri shell and its bundles
-       (Windows: NSIS installer; Linux: AppImage and .deb; Steam: the unpacked depot content).
+       (Windows: NSIS installer; Linux: AppImage and .deb, and with -Flatpak the Open edition's Flatpak; Steam: the
+       unpacked depot content).
   NetVue's packages come from the local NetVue checkout (-NetVue) as in development: its NuGet feed, its npm
   registry (started here if it is not running, stopped after) and, for Linux, its Tauri shell crate.
   The Linux half runs tools/ci/build-linux.sh in the distro; prepare it once with tools/ci/setup-linux.sh.
@@ -30,6 +31,8 @@ param(
     [string]$Distro = 'Ubuntu-22.04',
     [string]$SignThumbprint,
     [string]$TimestampUrl = 'http://timestamp.digicert.com',
+    # Linux: the Open edition also as a Flatpak bundle (build-linux.sh --flatpak).
+    [switch]$Flatpak,
     # Kept between runs (Tauri's Cargo target folder). Not under AppData: npm's workspace junctions are not
     # followed there on every machine (a junction to the design system read as missing).
     [string]$Work
@@ -164,6 +167,7 @@ if ($Platforms -contains 'linux') {
     $arguments = @('--source', (& $toLinux $tar), '--out', (& $toLinux $Out), '--netvue', (& $toLinux $NetVue),
                    '--editions', ($Editions -join ' '))
     if ($SkipTests) { $arguments += '--skip-tests' }
+    if ($Flatpak) { $arguments += '--flatpak' }
     # --exec: no shell between, so nothing is expanded on the way (and no quoting: Windows PowerShell 5.1 drops the
     # double quotes inside a native command's arguments). The script is LF in every checkout (.gitattributes).
     wsl -d $Distro --exec bash $script @arguments
@@ -172,7 +176,7 @@ if ($Platforms -contains 'linux') {
 
 Step "done: $Out"
 Get-ChildItem $Out -Directory | Where-Object Name -ne 'logs' | ForEach-Object {
-    Get-ChildItem $_.FullName -File | Where-Object Extension -in '.exe', '.AppImage', '.deb' | ForEach-Object {
+    Get-ChildItem $_.FullName -File | Where-Object Extension -in '.exe', '.AppImage', '.deb', '.flatpak' | ForEach-Object {
         '{0,-60} {1,10:N1} MB' -f (Join-Path $_.Directory.Name $_.Name), ($_.Length / 1MB)
     }
 }
