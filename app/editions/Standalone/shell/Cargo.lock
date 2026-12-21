@@ -1893,7 +1893,7 @@ dependencies = [
 [[package]]
 name = "netvue-shell"
 version = "0.1.0"
-source = "git+https://github.com/GaetanVigner/NetVue?branch=main#dbd97a41e0ac0de789dad6eab543581aae47197b"
+source = "git+https://github.com/GaetanVigner/NetVue?branch=main#6b7dbe1802429483d508c07143af5d140c509b0d"
 dependencies = [
  "libloading 0.8.9",
  "serde",
