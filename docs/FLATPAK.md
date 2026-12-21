@@ -29,7 +29,8 @@ The build user needs flatpak-builder and `org.gnome.Sdk//51` from Flathub (`tool
   `NETVUE_CHECK_LOAD=1` loads and starts the library and exits before any window): the AppImage, the extracted
   `.deb`, the Steam depot and this Flatpak (`flatpak-builder --run`). Launcher 0.3.2's AppImage and `.deb` did not
   start (the shell looked for the library beside `usr/bin`; NetVue's shell now also looks in Tauri's resource
-  folder, `usr/lib/<product>`).
+  folder, `usr/lib/<product>`). A local build (`build-local.ps1 -NetVue <checkout>`) needs a NetVue checkout that
+  has commit 6b7dbe1 (main) or c4b484d (`release/launcher-packages`); without it these checks fail.
 
 ## Permissions
 

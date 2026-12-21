@@ -178,7 +178,9 @@ fichiers en cours), les tests, puis chaque édition (NSIS ; AppImage et `.deb` ;
 `tools/ci/build-linux.sh` (utilisable aussi seul sur une vraie machine Ubuntu 22.04) ; la préparer une fois avec
 `tools/ci/setup-linux.sh` (en root : `wsl -d Ubuntu-22.04 -u root -- bash tools/ci/setup-linux.sh <utilisateur>`).
 Les paquets NetVue viennent du checkout NetVue local (`-NetVue`, `F:\NetVue` par défaut) : son flux NuGet, son
-registre npm (démarré au besoin puis arrêté) et, pour Linux, sa caisse `netvue-shell`. macOS demande un Mac.
+registre npm (démarré au besoin puis arrêté) et, pour Linux, sa caisse `netvue-shell`, qui doit contenir le commit
+NetVue 6b7dbe1 (bibliothèque cherchée aussi dans le dossier de ressources de Tauri ; sur `release/launcher-packages` :
+c4b484d) : sans lui, les contrôles de démarrage de l'AppImage et du `.deb` échouent. macOS demande un Mac.
 
 ```powershell
 .\tools\ci\build-local.ps1                                   # Windows + Linux, les trois éditions, avec les tests
