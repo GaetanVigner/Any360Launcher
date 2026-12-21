@@ -39,12 +39,12 @@ onMounted(async () => {
 
 <template>
   <div ref="root" class="flex h-screen flex-col bg-base-100" data-store-tv>
-    <header class="flex items-center gap-4 px-10 pt-4">
+    <header class="flex items-center gap-4 px-3 pt-3">
       <button type="button" data-nav class="btn btn-ghost gap-2" @click="close">
         <ArrowLeft class="size-5" aria-hidden="true" /> {{ t('store.tv.back') }}
       </button>
     </header>
-    <StoreView tv class="min-h-0 flex-1 px-4" />
+    <StoreView tv class="min-h-0 flex-1" />
     <ButtonHints :hints="[
       { button: 'A', label: t('store.tv.select') },
       { button: 'B', label: t('store.tv.back') },
