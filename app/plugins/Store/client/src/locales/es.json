@@ -41,5 +41,9 @@
     "create": "Nueva carpeta…",
     "confirm": "Instalar aquí",
     "confirmMove": "Continuar"
+  },
+  "tv": {
+    "back": "Volver",
+    "select": "Seleccionar"
   }
 }

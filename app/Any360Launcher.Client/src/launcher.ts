@@ -29,6 +29,8 @@ export interface LauncherSection {
   label: string
   /** Router path the tab opens. */
   to: string
+  /** Its Big Picture screen (a full-screen route under /bigpicture), shown as a button in Big Picture's header. */
+  tv?: string
   order?: number
 }
 

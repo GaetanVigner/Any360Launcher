@@ -19,7 +19,11 @@ import InstallFolderDialog from './InstallFolderDialog.vue'
  * A new install asks where (InstallFolderDialog: next to the launcher by
  * default); activating a port downloaded before asks again and moves it.
  */
+/** tv: inside Big Picture's store screen (StoreScreen): Play goes back to Big Picture with that game. */
+const props = defineProps<{ tv?: boolean }>()
 const router = useRouter()
+const play = (title: StoreTitle) =>
+  props.tv ? router.push({ path: '/bigpicture', query: { game: title.id } }) : router.push({ name: 'game', params: { id: title.id } })
 const catalog = ref<StoreCatalog | null>(null)
 const loading = ref(true)
 const jobs = ref<Record<string, Job>>({})
@@ -173,7 +177,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
               ><Disc3 class="size-4" aria-hidden="true" /> {{ t('store.actions.activate') }}</button>
               <template v-if="title.state === 'installed'">
                 <button type="button" class="btn btn-ghost btn-sm" data-nav @click="useDisc(title)">{{ t('store.actions.changeDisc') }}</button>
-                <button type="button" class="btn btn-primary btn-sm gap-2" data-nav @click="router.push({ name: 'game', params: { id: title.id } })">
+                <button type="button" class="btn btn-primary btn-sm gap-2" data-nav @click="play(title)">
                   <Play class="size-4" aria-hidden="true" /> {{ t('store.actions.play') }}
                 </button>
               </template>

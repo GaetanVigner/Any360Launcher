@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { connectShell, sections } from '@any360/launcher'
 import { locale } from '@any360/ui'
 import StoreView from './StoreView.vue'
+import StoreScreen from './StoreScreen.vue'
 import register from './index'
 import { jobPercent, jobText, type InstallFolder, type Job, type StoreTitle } from './store'
 
@@ -83,7 +84,36 @@ describe('Store module', () => {
     const host = { addRoute: vi.fn() }
     register(host as any)
     expect(host.addRoute).toHaveBeenCalledWith(expect.objectContaining({ path: '/store' }))
+    expect(host.addRoute).toHaveBeenCalledWith(expect.objectContaining({ path: '/bigpicture/store', meta: { fullscreen: true } }))
     expect(sections.map(s => s.id)).toEqual(['store'])
+    expect(sections[0]!.tv).toBe('/bigpicture/store')
+  })
+
+  it('in Big Picture: full screen, focus on the first action, Play back to Big Picture with the game, B back', async () => {
+    backend([title({ id: 'tdu', title: 'TDU', state: 'installed', version: 'v1' }), title({})])
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/bigpicture', component: { template: '<div/>' } }, { path: '/bigpicture/store', component: StoreScreen }],
+    })
+    await router.push('/bigpicture/store')
+    const wrapper = mount(StoreScreen, { global: { plugins: [router] }, attachTo: document.body })
+    await flushPromises()
+    await new Promise(r => setTimeout(r, 150))
+    expect(document.documentElement.classList).toContain('any360-tv')
+    expect((document.activeElement as HTMLElement).closest('article')).not.toBeNull()
+    expect(wrapper.text()).toContain('Retour')
+
+    const play = wrapper.findAll('button').find(b => b.text().includes('Jouer'))!
+    await play.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/bigpicture?game=tdu')
+
+    await router.push('/bigpicture/store')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/bigpicture')
+    wrapper.unmount()
+    expect(document.documentElement.classList).not.toContain('any360-tv')
   })
 })
 

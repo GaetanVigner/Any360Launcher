@@ -77,6 +77,15 @@
 }
 
 /*
+ * TV mode (Big Picture, html.any360-tv): the whole UI scales with the screen
+ * through the root font size (every daisyUI/Tailwind size is in rem): 16px on
+ * a Steam Deck (1280x800), about 21px at 1080p, 24px from 1440p up.
+ */
+html.any360-tv {
+  font-size: clamp(14px, min(2vh, 1.25vw), 24px);
+}
+
+/*
  * TV mode (Big Picture, html.any360-tv): focus is moved by a controller, i.e.
  * programmatically, which browsers may not mark :focus-visible. Every focus
  * stop then shows plain :focus, in the accent colour, including inside the

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import { Clock, LogOut, Play, Settings, SlidersHorizontal, Trophy } from 'lucide-vue-next'
+import { useRoute, useRouter } from 'vue-router'
+import { Clock, LogOut, Play, Settings, SlidersHorizontal, Store, Trophy } from 'lucide-vue-next'
 import {
-  ButtonHints, GameCover, GameShelf, formatPlaytime, locale, useGamepad, useSpatialNav, type Game,
+  ButtonHints, GameCover, GameShelf, formatPlaytime, locale, useGamepad, useSpatialNav, useTvScreen, type Game,
 } from '@any360/ui'
-import { games, launch, openOptions } from '@any360/launcher'
+import { games, launch, openOptions, sections } from '@any360/launcher'
 import { t } from './i18n'
 
 /**
@@ -17,15 +17,18 @@ import { t } from './i18n'
  * card brings focus to its Play button, X opens that game's settings, Start
  * the launcher's settings, B goes back (closing a window first).
  *
- * The whole UI scales up through the root font size while this screen is
- * shown (every daisyUI/Tailwind size is in rem).
+ * A TV screen (useTvScreen): full screen, the whole UI scaled to the screen.
  */
 const router = useRouter()
+const route = useRoute()
 const root = ref<HTMLElement | null>(null)
 const playButton = ref<HTMLButtonElement | null>(null)
 const exit = () => router.push('/')
 
-const selectedId = ref<string | undefined>()
+// A screen may send a game back (the store's Play: /bigpicture?game=<id>).
+const selectedId = ref<string | undefined>(typeof route.query.game === 'string' ? route.query.game : undefined)
+/** The modules' Big Picture screens (the store…), as header buttons. */
+const tvSections = computed(() => sections.filter(s => s.tv))
 // Its title is read at render time (title below), in the current language.
 const placeholder: Game = { id: 'none', title: '', state: 'not-installed' }
 const recent = computed(() => games.value.filter(g => g.lastPlayed))
@@ -53,9 +56,11 @@ async function choose(game: Game) {
   playButton.value?.focus()
 }
 
-/** The card focus starts on: the selected game in the first shelf. */
+/** The card focus starts on: the selected game in the first shelf, else in the library (a game sent back by the store). */
 function startCard(): HTMLElement | null | undefined {
-  return root.value?.querySelector<HTMLElement>(`[data-shelf] [data-game-id="${CSS.escape(selected.value.id)}"]`)
+  const id = CSS.escape(selected.value.id)
+  return root.value?.querySelector<HTMLElement>(`[data-shelf] [data-game-id="${id}"]`)
+    ?? root.value?.querySelector<HTMLElement>(`[data-game-id="${id}"]`)
     ?? root.value?.querySelector<HTMLElement>('[data-shelf] [data-game-id]')
 }
 
@@ -76,8 +81,8 @@ const now = ref(new Date())
 const clock = computed(() => new Intl.DateTimeFormat(locale.value, { hour: '2-digit', minute: '2-digit' }).format(now.value))
 const tick = window.setInterval(() => (now.value = new Date()), 15000)
 
+useTvScreen()
 onMounted(async () => {
-  document.documentElement.classList.add('text-[20px]', 'any360-tv')
   await nextTick()
   focusStart()
 })
@@ -87,7 +92,6 @@ watch(() => games.value.length, async () => {
   focusStartIfIdle()
 })
 onBeforeUnmount(() => {
-  document.documentElement.classList.remove('text-[20px]', 'any360-tv')
   window.clearInterval(tick)
 })
 
@@ -103,6 +107,9 @@ defineExpose({ selected, focusStart })
       </span>
       <div class="ml-auto flex items-center gap-2">
         <span class="mr-4 text-sm text-base-content/70">{{ clock }}</span>
+        <button v-for="section in tvSections" :key="section.id" type="button" data-nav class="btn btn-ghost gap-2" :data-section="section.id" @click="router.push(section.tv!)">
+          <Store v-if="section.id === 'store'" class="size-5" aria-hidden="true" /> {{ section.label }}
+        </button>
         <button type="button" data-nav class="btn btn-ghost gap-2" @click="openOptions()">
           <Settings class="size-5" aria-hidden="true" /> {{ t('bigpicture.settings') }}
         </button>

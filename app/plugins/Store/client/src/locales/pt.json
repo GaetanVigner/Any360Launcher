@@ -41,5 +41,9 @@
     "create": "Nova pasta…",
     "confirm": "Instalar aqui",
     "confirmMove": "Continuar"
+  },
+  "tv": {
+    "back": "Voltar",
+    "select": "Selecionar"
   }
 }

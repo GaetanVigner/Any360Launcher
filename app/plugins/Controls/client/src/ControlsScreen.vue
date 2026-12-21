@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { tr } from './i18n'
-import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { games } from '@any360/launcher'
+import { useTvScreen } from '@any360/ui'
 import ControlsEditor from './ControlsEditor.vue'
 
 /** The remap page full screen, for Big Picture: B (or Échap outside a choice) goes back to Big Picture. */
@@ -11,9 +12,8 @@ const router = useRouter()
 const game = computed(() => (typeof route.query.game === 'string' ? games.value.find(g => g.id === route.query.game) : undefined))
 const close = () => router.push('/bigpicture')
 
-// Big Picture's size: the whole UI scaled through the root font size, as its own screen does.
-onMounted(() => document.documentElement.classList.add('text-[20px]', 'any360-tv'))
-onBeforeUnmount(() => document.documentElement.classList.remove('text-[20px]', 'any360-tv'))
+// A TV screen like Big Picture's own: full screen, the UI scaled to the screen.
+useTvScreen()
 </script>
 
 <template>

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { connectShell, games } from '@any360/launcher'
+import { connectShell, games, registerSection } from '@any360/launcher'
 import { locale } from '@any360/ui'
 import BigPictureView from './BigPictureView.vue'
 
@@ -20,14 +20,18 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-async function screen() {
+async function screen(path = '/bigpicture') {
   const openOptions = vi.fn()
   connectShell({ openOptions, notify: () => {} })
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', component: { template: '<div/>' } }, { path: '/bigpicture', component: BigPictureView }],
+    routes: [
+      { path: '/', component: { template: '<div/>' } },
+      { path: '/bigpicture', component: BigPictureView },
+      { path: '/bigpicture/store', component: { template: '<div/>' } },
+    ],
   })
-  await router.push('/bigpicture')
+  await router.push(path)
   const wrapper = mount(BigPictureView, { global: { plugins: [router] }, attachTo: document.body })
   await flushPromises()
   return { wrapper, router, openOptions }
@@ -128,5 +132,22 @@ describe('Big Picture', () => {
     } finally {
       locale.value = 'fr'
     }
+  })
+
+  it("opens the modules' Big Picture screens (the store) from its header, and selects a game sent back", async () => {
+    registerSection({ id: 'store', label: 'Magasin', to: '/store', tv: '/bigpicture/store', order: 10 })
+    registerSection({ id: 'desk-only', label: 'Desk', to: '/desk' })
+    const { wrapper, router } = await screen()
+    const buttons = wrapper.findAll('[data-section]')
+    expect(buttons.map(b => b.text())).toEqual(['Magasin'])
+    await buttons[0]!.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/bigpicture/store')
+    wrapper.unmount()
+
+    // The store's Play: back to Big Picture with that game in the hero.
+    const back = await screen('/bigpicture?game=c')
+    expect(back.wrapper.get('h1').text()).toBe('Charlie')
+    back.wrapper.unmount()
   })
 })

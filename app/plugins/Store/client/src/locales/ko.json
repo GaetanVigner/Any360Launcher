@@ -40,5 +40,9 @@
     "create": "새 폴더…",
     "confirm": "여기에 설치",
     "confirmMove": "계속"
+  },
+  "tv": {
+    "back": "뒤로",
+    "select": "선택"
   }
 }

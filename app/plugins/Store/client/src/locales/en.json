@@ -41,5 +41,9 @@
     "create": "New folder…",
     "confirm": "Install here",
     "confirmMove": "Continue"
+  },
+  "tv": {
+    "back": "Back",
+    "select": "Select"
   }
 }

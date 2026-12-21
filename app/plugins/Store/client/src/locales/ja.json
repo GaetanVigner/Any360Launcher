@@ -40,5 +40,9 @@
     "create": "新しいフォルダー…",
     "confirm": "ここにインストール",
     "confirmMove": "続ける"
+  },
+  "tv": {
+    "back": "戻る",
+    "select": "選択"
   }
 }

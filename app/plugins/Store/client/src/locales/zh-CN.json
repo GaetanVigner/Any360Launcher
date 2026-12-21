@@ -40,5 +40,9 @@
     "create": "新建文件夹…",
     "confirm": "安装到此处",
     "confirmMove": "继续"
+  },
+  "tv": {
+    "back": "返回",
+    "select": "选择"
   }
 }

@@ -41,5 +41,9 @@
     "create": "Neuer Ordner…",
     "confirm": "Hier installieren",
     "confirmMove": "Weiter"
+  },
+  "tv": {
+    "back": "Zurück",
+    "select": "Auswählen"
   }
 }
