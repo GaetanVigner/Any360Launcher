@@ -43,7 +43,7 @@ public sealed class Installer(HttpMessageHandler? handler = null)
     {
         var paths = InstallPaths.For(title.Id);
         var build = Executable(title, paths) is { } exe && File.Exists(exe);
-        var game = File.Exists(Path.Combine(paths.Game, "default.xex"));
+        var game = DiscSpec.HoldsEntryXex(paths.Game);
         return (build, game) switch
         {
             (true, true) => "installed",

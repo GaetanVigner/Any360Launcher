@@ -17,9 +17,9 @@ public sealed class DiscActivationTests
     private static readonly string XexSha = Convert.ToHexString(SHA256.HashData(Xex));
     private static DiscSpec Spec => new(XexSha, Xex.Length, null);
 
-    private static string Iso(byte[]? xex = null)
+    private static string Iso(byte[]? xex = null, string xexName = "default.xex")
     {
-        var files = new Dictionary<string, byte[]> { ["default.xex"] = xex ?? Xex, ["data/level1.pak"] = [1, 2, 3, 4], ["$SystemUpdate/su.bin"] = [5] };
+        var files = new Dictionary<string, byte[]> { [xexName] = xex ?? Xex, ["data/level1.pak"] = [1, 2, 3, 4], ["$SystemUpdate/su.bin"] = [5] };
         var path = Path.Combine(TestEnvironment.NewFolder("iso"), "disc.iso");
         File.WriteAllBytes(path, DiscImage.Build(files));
         return path;
@@ -205,5 +205,29 @@ public sealed class DiscActivationTests
         var missing = Assert.Throws<InvalidOperationException>(() =>
             DiscInstaller.Activate(Spec, Path.Combine(target, "nothing.iso"), Path.Combine(target, "x"), target, new JobProgress(), CancellationToken.None));
         Assert.Contains("n'existe pas", missing.Message);
+    }
+
+    [Fact]
+    public async Task An_upper_case_entry_xex_is_written_as_default_xex()
+    {
+        var target = TestEnvironment.NewFolder("upper");
+        var files = Path.Combine(target, "files");
+        var done = await DiscInstaller.ActivateAsync(Spec, Iso(xexName: "DEFAULT.XEX"), files, Path.Combine(target, "meta"), new JobProgress(), CancellationToken.None);
+        Assert.Equal(2, done.Achievements);
+        Assert.Equal(["data", "default.xex"], Directory.EnumerateFileSystemEntries(files).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        Assert.Equal(Xex, File.ReadAllBytes(Path.Combine(files, "default.xex")));
+        Assert.True(File.Exists(Path.Combine(target, "meta", "title.json")));
+    }
+
+    [Fact]
+    public void A_folder_holding_DEFAULT_XEX_holds_the_entry_xex()
+    {
+        var folder = TestEnvironment.NewFolder("entry");
+        Assert.False(DiscSpec.HoldsEntryXex(folder));
+        Assert.False(DiscSpec.HoldsEntryXex(Path.Combine(folder, "missing")));
+        Directory.CreateDirectory(Path.Combine(folder, "default.xex.d"));
+        Assert.False(DiscSpec.HoldsEntryXex(folder));
+        File.WriteAllBytes(Path.Combine(folder, "DEFAULT.XEX"), [1]);
+        Assert.True(DiscSpec.HoldsEntryXex(folder));
     }
 }

@@ -109,7 +109,7 @@ public sealed record GameManifest(
         Disc is null ? null : Path.GetFullPath(Path.Combine(Folder, Disc.Folder is { Length: > 0 } f ? f : DiscSpec.DefaultFolder));
 
     /// <summary>True while a game that needs a disc has not been activated with it.</summary>
-    public bool NeedsDisc() => ResolveGameFolder() is { } game && !File.Exists(Path.Combine(game, "default.xex"));
+    public bool NeedsDisc() => ResolveGameFolder() is { } game && !DiscSpec.HoldsEntryXex(game);
 
     /// <summary>"userData" resolved against the manifest's folder, or null.</summary>
     public string? ResolveUserData() =>

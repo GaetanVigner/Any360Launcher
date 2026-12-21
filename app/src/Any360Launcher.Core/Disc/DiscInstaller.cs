@@ -13,6 +13,13 @@ public sealed record DiscSpec(string XexSha256, long XexSize, List<string>? Excl
     public const string DefaultFolder = "game";
 
     public static readonly List<string> DefaultExcluded = ["$SystemUpdate/"];
+
+    /// <summary>The entry XEX's name in an activated game folder, whatever its case on the disc.</summary>
+    public const string EntryXex = "default.xex";
+
+    /// <summary>True when the folder holds the entry XEX, in any case (a disc copied by hand may have DEFAULT.XEX).</summary>
+    public static bool HoldsEntryXex(string folder) =>
+        Directory.Exists(folder) && Directory.EnumerateFiles(folder).Any(f => string.Equals(Path.GetFileName(f), EntryXex, StringComparison.OrdinalIgnoreCase));
 }
 
 /// <summary>What an activation did: files copied, the title read from the XEX, its achievement count.</summary>
@@ -25,7 +32,8 @@ public sealed record DiscActivation(int Files, TitleFile Title, int Achievements
 ///   1. default.xex is checked against the DiscSpec (size + SHA-256);
 ///   2. every file but the excluded prefixes is copied into a staging folder,
 ///      each size checked, then swapped in place: a failed or cancelled copy
-///      leaves the previous files as they were;
+///      leaves the previous files as they were; the entry XEX is written as
+///      default.xex whatever its case on the disc;
 ///   3. the title's name, icon and achievements are read from the XEX into the
 ///      metadata folder (title.json, achievements.json, icons/).
 ///
@@ -44,7 +52,7 @@ public static class DiscInstaller
         progress.Restart(CoreText.T["disc.reading"], 0);
         using var disc = new DiscSource(source.Trim().Trim('"'));
 
-        var xex = disc.Files.FirstOrDefault(f => string.Equals(f.Path, "default.xex", StringComparison.OrdinalIgnoreCase));
+        var xex = disc.Files.FirstOrDefault(f => string.Equals(f.Path, DiscSpec.EntryXex, StringComparison.OrdinalIgnoreCase));
         if (xex.Path is null)
         {
             throw new InvalidOperationException(CoreText.T["disc.noXex"]);
@@ -82,7 +90,7 @@ public static class DiscInstaller
             foreach (var (relative, size) in files)
             {
                 cancel.ThrowIfCancellationRequested();
-                var target = Path.GetFullPath(Path.Combine(staging, relative));
+                var target = Path.GetFullPath(Path.Combine(staging, relative == xex.Path ? DiscSpec.EntryXex : relative));
                 if (!target.StartsWith(staging + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 {
                     throw new InvalidOperationException(CoreText.T.Format("disc.unsafePath", ("path", relative)));
@@ -109,7 +117,7 @@ public static class DiscInstaller
         }
 
         progress.Restart(CoreText.T["disc.achievements"], 0);
-        var (title, achievements) = SpaExtractor.Extract(Path.Combine(gameFolder, "default.xex"), metadataFolder);
+        var (title, achievements) = SpaExtractor.Extract(Path.Combine(gameFolder, DiscSpec.EntryXex), metadataFolder);
         return new DiscActivation(files.Count, title, achievements);
     }
 
