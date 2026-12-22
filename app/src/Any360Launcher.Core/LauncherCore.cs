@@ -52,7 +52,7 @@ public static class LauncherCore
         // Instances, not types: they must survive the host rebuilding its
         // container after module composition (see GameRunner).
         var edition = new Edition(contentRoot);
-        var options = new OptionsStore(() => edition.Defaults);
+        var options = new OptionsStore(() => edition.Defaults, DeviceDefaults.Current);
         services.AddSingleton(edition);
         services.AddSingleton(options);
         Localization.Use(() => options.Snapshot().Global.GetValueOrDefault(Localization.OptionKey));

@@ -62,6 +62,39 @@ public sealed class OptionsStoreTests
         Assert.Equal("30", store.Effective("g")["fpsLimit"]);
     }
 
+    [Theory]
+    [InlineData("Jupiter\n", null, true)] // LCD Deck, Desktop Mode
+    [InlineData("Galileo\n", null, true)] // OLED Deck, Desktop Mode
+    [InlineData(null, "1", true)] // Gaming Mode, mainboard unreadable
+    [InlineData("ROG STRIX B650", null, false)]
+    [InlineData("ROG STRIX B650", "0", false)]
+    [InlineData(null, null, false)]
+    public void A_steam_deck_renders_at_the_games_own_size_without_msaa(string? board, string? variable, bool deck)
+    {
+        var game = new OptionsStore(null, DeviceDefaults.For(board, variable)).Effective("g");
+        Assert.Equal(deck ? "1" : "2", game["scale"]);
+        Assert.Equal(deck ? "1" : "4", game["msaa"]);
+        Assert.Equal("60", game["fpsLimit"]);
+    }
+
+    [Fact]
+    public void Device_defaults_give_way_to_the_edition_and_to_the_player_and_are_never_saved()
+    {
+        var edition = new Dictionary<string, string> { ["msaa"] = "2" };
+        var store = new OptionsStore(() => edition, DeviceDefaults.SteamDeck);
+        Assert.Equal("2", store.Effective("g")["msaa"]);
+
+        store.Set(null, "scale", "2");
+        store.Set("g", "scale", "3");
+        Assert.Equal("2", store.Effective("other")["scale"]);
+        Assert.Equal("3", store.Effective("g")["scale"]);
+        Assert.DoesNotContain("msaa", File.ReadAllText(LauncherPaths.OptionsFile));
+
+        store.Set("g", "scale", null);
+        store.Set(null, "scale", null);
+        Assert.Equal("1", store.Effective("g")["scale"]);
+    }
+
     [Fact]
     public void Only_what_the_user_changed_is_saved()
     {

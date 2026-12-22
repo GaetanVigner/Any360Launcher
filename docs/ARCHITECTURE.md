@@ -50,7 +50,10 @@ appelés à l'identique par chaque édition et par l'hôte de dev :
 - **Chemins** : les arguments peuvent utiliser `{game}`, `{userData}` et
   `{folder}`, résolus au lancement : un jeu décompressé peut être déplacé.
 - **Options** : un jeu global + des surcharges par jeu (`options.json` dans les
-  données du launcher), valeur effective = `surcharge ?? global`.
+  données du launcher), valeur effective = `surcharge ?? global`. Sur un Steam
+  Deck (`DeviceDefaults`, reconnu à sa carte mère, dans les deux modes), les
+  défauts sont l'échelle de rendu 1× et le MSAA désactivé, au lieu de 2× et 4× :
+  des défauts seulement, jamais enregistrés, que le joueur change comme les autres.
 - **Fonctionnalités par jeu** (`GameFeatures`) : ce qu'une option d'Any360
   demande dépend de la version d'Any360 avec laquelle le portage a été construit
   (`fpsOverlay` 0.1.568, `fsr` 0.1.797, `gameLanguage` 0.1.854, `content`
@@ -108,7 +111,7 @@ elles existent : sans Playtime, le hero n'a simplement pas de statistique.
 Ajouter une édition : un dossier `editions/<Nom>/` avec son `.csproj` (liste de
 `<NetVuePlugin>`), `TauriApp.cs` (deux lignes), `shell/`, et au besoin un
 `edition.json` : son nom et ses valeurs d'options par défaut (`{data}` = dossier
-de données du launcher), placées entre les défauts du cœur et les choix de
+de données du launcher), placées entre les défauts du cœur (et de la machine) et les choix de
 l'utilisateur. Un module qui vit
 dans un autre dépôt s'ajoute de la même façon, par référence de projet ou de
 package.

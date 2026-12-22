@@ -15,11 +15,14 @@ public sealed record OptionsFile(Dictionary<string, string> Global, Dictionary<s
 /// without a core change. Saved as JSON in the launcher's data folder.
 ///
 /// Global values sit on top of defaults: the built-in ones, then the
-/// edition's (edition.json). Only what the user changed is saved, so a new
+/// machine's (DeviceDefaults: a Steam Deck), then the edition's
+/// (edition.json). Only what the user changed is saved, so a new
 /// default reaches existing installs, and removing a global value goes back
 /// to the default.
 /// </summary>
-public sealed class OptionsStore(Func<IReadOnlyDictionary<string, string>>? editionDefaults = null)
+public sealed class OptionsStore(
+    Func<IReadOnlyDictionary<string, string>>? editionDefaults = null,
+    IReadOnlyDictionary<string, string>? deviceDefaults = null)
 {
     public static readonly IReadOnlyDictionary<string, string> BuiltInDefaults = new Dictionary<string, string>
     {
@@ -47,6 +50,11 @@ public sealed class OptionsStore(Func<IReadOnlyDictionary<string, string>>? edit
     private Dictionary<string, string> Global()
     {
         var global = new Dictionary<string, string>(BuiltInDefaults, StringComparer.Ordinal);
+        foreach (var (key, value) in deviceDefaults ?? new Dictionary<string, string>())
+        {
+            global[key] = value;
+        }
+
         try
         {
             foreach (var (key, value) in editionDefaults?.Invoke() ?? new Dictionary<string, string>())
