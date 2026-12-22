@@ -93,7 +93,7 @@ public sealed partial class ReleaseManifest
     }
 
     /// <summary>A plain file name: no folder, no "..", nothing a path could be made of.</summary>
-    internal static bool SafeName(string name) =>
+    public static bool SafeName(string name) =>
         name.Length is > 0 and < 200 && SafeNamePattern().IsMatch(name) && !name.StartsWith('.');
 
     [GeneratedRegex(@"^([0-9a-fA-F]{64}) [ *]([^\s]+)$")]

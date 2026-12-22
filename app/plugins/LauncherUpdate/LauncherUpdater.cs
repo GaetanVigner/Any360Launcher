@@ -305,7 +305,7 @@ public sealed class LauncherUpdater
         };
     }
 
-    private static Func<UpdateState, UpdateState> Failed(string error) => s => s with { Status = "error", Error = error };
+    private static Func<UpdateState, UpdateState> Failed(string error) => s => s with { Status = "error", Error = error, CanInstall = false };
 
     /// <summary>
     /// Downloads, checks and installs the update found by the last check, in

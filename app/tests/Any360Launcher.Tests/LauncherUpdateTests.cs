@@ -14,8 +14,11 @@ public class LauncherUpdateTests
 {
     private static byte[] Data(string name)
     {
-        using var stream = typeof(LauncherUpdateTests).Assembly.GetManifestResourceStream($"TestData/LauncherUpdate/{name}")
+        // Embedded as TestData/LauncherUpdate/<name> (RecursiveDir keeps Windows' separator: compare with '/').
+        var assembly = typeof(LauncherUpdateTests).Assembly;
+        var resource = assembly.GetManifestResourceNames().SingleOrDefault(n => n.Replace('\\', '/') == $"TestData/LauncherUpdate/{name}")
             ?? throw new FileNotFoundException(name);
+        using var stream = assembly.GetManifestResourceStream(resource)!;
         using var copy = new MemoryStream();
         stream.CopyTo(copy);
         return copy.ToArray();
