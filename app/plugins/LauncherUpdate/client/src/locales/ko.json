@@ -1,0 +1,41 @@
+{
+  "notice": {
+    "available": "Any360 Launcher {version}을(를) 사용할 수 있습니다.",
+    "downloading": "Any360 Launcher {version} 다운로드 중… {percent}%",
+    "installing": "Any360 Launcher {version} 설치 중: 런처가 다시 시작됩니다.",
+    "install": "설치 후 다시 시작",
+    "release": "릴리스 보기",
+    "later": "나중에"
+  },
+  "options": {
+    "autoCheck": {
+      "label": "런처 업데이트 확인",
+      "description": "시작할 때 런처의 GitHub 릴리스를 확인합니다. 업데이트는 설치 전에 릴리스 서명으로 검증됩니다."
+    },
+    "version": "Any360 Launcher {version}",
+    "check": "지금 확인",
+    "checking": "확인 중…",
+    "upToDate": "최신 버전",
+    "available": "{version} 사용 가능",
+    "offline": "네트워크 없음: 확인 안 됨"
+  },
+  "kind": {
+    "installer": "Windows 설치 프로그램으로 설치됨: 업데이트가 자동으로 설치됩니다.",
+    "appimage": "AppImage: 업데이트가 이 파일을 교체합니다.",
+    "flatpak": "Flatpak: 릴리스 페이지에서 새 .flatpak을 다운로드한 뒤 해당 폴더에서 실행하세요:",
+    "deb": "Debian 패키지: 릴리스 페이지에서 새 .deb를 다운로드한 뒤 해당 폴더에서 실행하세요:",
+    "manual": "업데이트는 릴리스 페이지에서 다운로드합니다."
+  },
+  "errors": {
+    "network": "GitHub에 연결할 수 없습니다.",
+    "http": "GitHub가 예상대로 응답하지 않았습니다.",
+    "signature": "릴리스 서명이 올바르지 않아 업데이트를 거부했습니다.",
+    "manifest": "릴리스 파일 목록이 버전과 일치하지 않아 업데이트를 거부했습니다.",
+    "noAsset": "이 릴리스에는 이 설치에 맞는 패키지가 없습니다.",
+    "hash": "다운로드가 서명된 체크섬과 일치하지 않아 삭제했습니다.",
+    "gameRunning": "먼저 게임을 종료하세요.",
+    "notWritable": "AppImage 폴더가 읽기 전용입니다: 릴리스 페이지에서 새 버전을 다운로드하세요.",
+    "download": "다운로드에 실패했습니다.",
+    "notAvailable": "설치할 업데이트가 없습니다."
+  }
+}

@@ -9,7 +9,7 @@ import OptionsDialog from './components/OptionsDialog.vue'
 /**
  * The core shell: title bar, the current screen, the options window, toasts.
  * Tabs and title-bar buttons come from modules (registerSection,
- * 'launcher.navbar-actions'); a route with meta.fullscreen (Big Picture)
+ * 'launcher.navbar-actions'), notices under it ('launcher.notices'); a route with meta.fullscreen (Big Picture)
  * takes the whole window.
  */
 const route = useRoute()
@@ -33,6 +33,8 @@ connectShell({
 })
 
 const actions = getExtensions('launcher.navbar-actions')
+// Persistent notices under the title bar (LauncherUpdate); Big Picture shows them in its own header.
+const notices = getExtensions('launcher.notices')
 const activeSection = computed(() =>
   sections.find(s => route.path === s.to || (s.to !== '/' && route.path.startsWith(s.to)))?.id
   ?? (route.name === 'home' || route.name === 'game' ? sections.find(s => s.to === '/')?.id : undefined))
@@ -60,6 +62,7 @@ onBeforeUnmount(() => window.removeEventListener('focus', onFocus))
     <AppNavbar :sections="sections" :active="activeSection" @navigate="navigate" @options="optionsOpen = true; optionsGame = undefined">
       <component :is="action" v-for="(action, index) in actions" :key="index" />
     </AppNavbar>
+    <component :is="notice" v-for="(notice, index) in notices" :key="`notice-${index}`" />
     <div class="min-h-0 flex-1">
       <RouterView />
     </div>

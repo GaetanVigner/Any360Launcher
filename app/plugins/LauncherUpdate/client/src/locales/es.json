@@ -1,0 +1,41 @@
+{
+  "notice": {
+    "available": "Any360 Launcher {version} está disponible.",
+    "downloading": "Descargando Any360 Launcher {version}… {percent} %",
+    "installing": "Instalando Any360 Launcher {version}: el launcher se reinicia.",
+    "install": "Instalar y reiniciar",
+    "release": "Ver la versión",
+    "later": "Más tarde"
+  },
+  "options": {
+    "autoCheck": {
+      "label": "Buscar actualizaciones del launcher",
+      "description": "Al iniciar, en las releases de GitHub del launcher. Cada actualización se comprueba con la firma de la release antes de instalarse."
+    },
+    "version": "Any360 Launcher {version}",
+    "check": "Buscar ahora",
+    "checking": "Buscando…",
+    "upToDate": "Actualizado",
+    "available": "{version} disponible",
+    "offline": "Sin red: no comprobado"
+  },
+  "kind": {
+    "installer": "Instalado con el instalador de Windows: las actualizaciones se instalan solas.",
+    "appimage": "AppImage: una actualización reemplaza este archivo.",
+    "flatpak": "Flatpak: descarga el nuevo .flatpak desde la página de la release y ejecuta en su carpeta:",
+    "deb": "Paquete Debian: descarga el nuevo .deb desde la página de la release y ejecuta en su carpeta:",
+    "manual": "Las actualizaciones se descargan desde la página de la release."
+  },
+  "errors": {
+    "network": "No se puede contactar con GitHub.",
+    "http": "GitHub no respondió como se esperaba.",
+    "signature": "La firma de la release no es válida: actualización rechazada.",
+    "manifest": "La lista de archivos de la release no coincide con su versión: actualización rechazada.",
+    "noAsset": "Esta release no tiene paquete para esta instalación.",
+    "hash": "La descarga no coincide con la suma de verificación firmada: se ha borrado.",
+    "gameRunning": "Cierra primero el juego.",
+    "notWritable": "La carpeta del AppImage es de solo lectura: descarga la nueva versión desde la página de la release.",
+    "download": "La descarga ha fallado.",
+    "notAvailable": "No hay ninguna actualización que instalar."
+  }
+}

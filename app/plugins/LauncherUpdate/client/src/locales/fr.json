@@ -1,0 +1,41 @@
+{
+  "notice": {
+    "available": "Any360 Launcher {version} est disponible.",
+    "downloading": "Téléchargement d’Any360 Launcher {version}… {percent} %",
+    "installing": "Installation d’Any360 Launcher {version} : le launcher redémarre.",
+    "install": "Installer et redémarrer",
+    "release": "Voir la version",
+    "later": "Plus tard"
+  },
+  "options": {
+    "autoCheck": {
+      "label": "Rechercher les mises à jour du launcher",
+      "description": "Au démarrage, dans les releases GitHub du launcher. Chaque mise à jour est vérifiée avec la signature de la release avant d’être installée."
+    },
+    "version": "Any360 Launcher {version}",
+    "check": "Rechercher maintenant",
+    "checking": "Recherche…",
+    "upToDate": "À jour",
+    "available": "{version} disponible",
+    "offline": "Pas de réseau : non vérifié"
+  },
+  "kind": {
+    "installer": "Installé avec l’installateur Windows : les mises à jour s’installent seules.",
+    "appimage": "AppImage : une mise à jour remplace ce fichier.",
+    "flatpak": "Flatpak : téléchargez le nouveau .flatpak depuis la page de la release, puis lancez dans son dossier :",
+    "deb": "Paquet Debian : téléchargez le nouveau .deb depuis la page de la release, puis lancez dans son dossier :",
+    "manual": "Les mises à jour se téléchargent depuis la page de la release."
+  },
+  "errors": {
+    "network": "GitHub est injoignable.",
+    "http": "GitHub n’a pas répondu comme prévu.",
+    "signature": "La signature de la release n’est pas valide : mise à jour refusée.",
+    "manifest": "La liste des fichiers de la release ne correspond pas à sa version : mise à jour refusée.",
+    "noAsset": "Cette release n’a pas de paquet pour cette installation.",
+    "hash": "Le téléchargement ne correspond pas à la somme de contrôle signée : il a été supprimé.",
+    "gameRunning": "Fermez d’abord le jeu.",
+    "notWritable": "Le dossier de l’AppImage est en lecture seule : téléchargez la nouvelle version depuis la page de la release.",
+    "download": "Le téléchargement a échoué.",
+    "notAvailable": "Aucune mise à jour à installer."
+  }
+}

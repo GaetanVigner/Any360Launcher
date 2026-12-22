@@ -1,0 +1,41 @@
+{
+  "notice": {
+    "available": "Any360 Launcher {version} が利用可能です。",
+    "downloading": "Any360 Launcher {version} をダウンロード中… {percent}%",
+    "installing": "Any360 Launcher {version} をインストール中：ランチャーが再起動します。",
+    "install": "インストールして再起動",
+    "release": "リリースを見る",
+    "later": "後で"
+  },
+  "options": {
+    "autoCheck": {
+      "label": "ランチャーの更新を確認",
+      "description": "起動時にランチャーの GitHub リリースを確認します。更新はインストール前にリリースの署名で検証されます。"
+    },
+    "version": "Any360 Launcher {version}",
+    "check": "今すぐ確認",
+    "checking": "確認中…",
+    "upToDate": "最新です",
+    "available": "{version} が利用可能",
+    "offline": "ネットワークなし：未確認"
+  },
+  "kind": {
+    "installer": "Windows インストーラーでインストール済み：更新は自動でインストールされます。",
+    "appimage": "AppImage：更新でこのファイルが置き換えられます。",
+    "flatpak": "Flatpak：リリースページから新しい .flatpak をダウンロードし、そのフォルダーで実行してください：",
+    "deb": "Debian パッケージ：リリースページから新しい .deb をダウンロードし、そのフォルダーで実行してください：",
+    "manual": "更新はリリースページからダウンロードします。"
+  },
+  "errors": {
+    "network": "GitHub に接続できません。",
+    "http": "GitHub から想定外の応答がありました。",
+    "signature": "リリースの署名が無効です：更新を拒否しました。",
+    "manifest": "リリースのファイル一覧がバージョンと一致しません：更新を拒否しました。",
+    "noAsset": "このリリースにはこのインストール用のパッケージがありません。",
+    "hash": "ダウンロードが署名済みチェックサムと一致しないため削除しました。",
+    "gameRunning": "先にゲームを終了してください。",
+    "notWritable": "AppImage のフォルダーは読み取り専用です：リリースページから新しいバージョンをダウンロードしてください。",
+    "download": "ダウンロードに失敗しました。",
+    "notAvailable": "インストールする更新はありません。"
+  }
+}

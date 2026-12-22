@@ -1,0 +1,41 @@
+{
+  "notice": {
+    "available": "Any360 Launcher {version} 现已推出。",
+    "downloading": "正在下载 Any360 Launcher {version}… {percent}%",
+    "installing": "正在安装 Any360 Launcher {version}：启动器将重新启动。",
+    "install": "安装并重启",
+    "release": "查看发布",
+    "later": "稍后"
+  },
+  "options": {
+    "autoCheck": {
+      "label": "检查启动器更新",
+      "description": "启动时检查启动器的 GitHub 发布。每个更新在安装前都会用发布签名进行验证。"
+    },
+    "version": "Any360 Launcher {version}",
+    "check": "立即检查",
+    "checking": "正在检查…",
+    "upToDate": "已是最新",
+    "available": "{version} 可用",
+    "offline": "无网络：未检查"
+  },
+  "kind": {
+    "installer": "通过 Windows 安装程序安装：更新会自动安装。",
+    "appimage": "AppImage：更新会替换此文件。",
+    "flatpak": "Flatpak：从发布页面下载新的 .flatpak，然后在其所在文件夹运行：",
+    "deb": "Debian 软件包：从发布页面下载新的 .deb，然后在其所在文件夹运行：",
+    "manual": "更新需从发布页面下载。"
+  },
+  "errors": {
+    "network": "无法连接 GitHub。",
+    "http": "GitHub 的响应不符合预期。",
+    "signature": "发布签名无效：已拒绝更新。",
+    "manifest": "发布的文件列表与其版本不符：已拒绝更新。",
+    "noAsset": "此发布没有适用于此安装的软件包。",
+    "hash": "下载内容与已签名的校验和不符，已删除。",
+    "gameRunning": "请先关闭游戏。",
+    "notWritable": "AppImage 所在文件夹为只读：请从发布页面下载新版本。",
+    "download": "下载失败。",
+    "notAvailable": "没有可安装的更新。"
+  }
+}

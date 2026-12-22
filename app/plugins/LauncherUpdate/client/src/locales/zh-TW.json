@@ -1,0 +1,41 @@
+{
+  "notice": {
+    "available": "Any360 Launcher {version} 現已推出。",
+    "downloading": "正在下載 Any360 Launcher {version}… {percent}%",
+    "installing": "正在安裝 Any360 Launcher {version}：啟動器將重新啟動。",
+    "install": "安裝並重新啟動",
+    "release": "檢視發行版本",
+    "later": "稍後"
+  },
+  "options": {
+    "autoCheck": {
+      "label": "檢查啟動器更新",
+      "description": "啟動時檢查啟動器的 GitHub 發行版本。每個更新在安裝前都會以發行簽章驗證。"
+    },
+    "version": "Any360 Launcher {version}",
+    "check": "立即檢查",
+    "checking": "正在檢查…",
+    "upToDate": "已是最新",
+    "available": "{version} 可用",
+    "offline": "無網路：未檢查"
+  },
+  "kind": {
+    "installer": "以 Windows 安裝程式安裝：更新會自動安裝。",
+    "appimage": "AppImage：更新會取代此檔案。",
+    "flatpak": "Flatpak：從發行頁面下載新的 .flatpak，然後在其所在資料夾執行：",
+    "deb": "Debian 套件：從發行頁面下載新的 .deb，然後在其所在資料夾執行：",
+    "manual": "更新需從發行頁面下載。"
+  },
+  "errors": {
+    "network": "無法連線至 GitHub。",
+    "http": "GitHub 的回應不如預期。",
+    "signature": "發行簽章無效：已拒絕更新。",
+    "manifest": "發行的檔案清單與其版本不符：已拒絕更新。",
+    "noAsset": "此發行版本沒有適用於此安裝的套件。",
+    "hash": "下載內容與已簽章的總和檢查碼不符，已刪除。",
+    "gameRunning": "請先關閉遊戲。",
+    "notWritable": "AppImage 所在資料夾為唯讀：請從發行頁面下載新版本。",
+    "download": "下載失敗。",
+    "notAvailable": "沒有可安裝的更新。"
+  }
+}

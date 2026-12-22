@@ -18,6 +18,7 @@ import { t } from './i18n'
  *   registerExtension('launcher.game-sections', …)   sections of a game page, prop `game`
  *   registerExtension('launcher.navbar-actions', …)  buttons in the title bar
  *   registerExtension('launcher.options.interface', …) rows in Options › Interface
+ *   registerExtension('launcher.notices', …)         persistent notices under the title bar and in Big Picture (prop tv)
  *   registerExtension('launcher.options.controls', …)  Options › Contrôles (prop `game`; the tab shows only when filled)
  * and from here: registerSection() for the title bar's tabs.
  */
@@ -117,6 +118,8 @@ export interface LauncherEnvironment {
   /** The launcher's language (its option, else the system's, else English) and the system's alone. */
   locale?: Locale
   systemLocale?: Locale
+  /** The launcher's version (major.minor.patch). */
+  version?: string
 }
 
 /** Renders the page in the language the core decided (Localization.cs); English when the core cannot say. */

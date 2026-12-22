@@ -20,6 +20,13 @@
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	</PropertyGroup>
 
+	<!-- The launcher's version (LauncherVersion.Current): the one a release sets in the editions' tauri.conf.json,
+	     read here so a release bumps no other file. Every edition carries the same number. -->
+	<PropertyGroup>
+		<LauncherTauriConfig>$(MSBuildThisFileDirectory)..\..\editions\Open\shell\tauri.conf.json</LauncherTauriConfig>
+		<Version Condition="Exists('$(LauncherTauriConfig)')">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(LauncherTauriConfig)')), '"version"\s*:\s*"(\d+\.\d+\.\d+)"').Result('$1'))</Version>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<PackageReference Include="NetVue.Engine" Version="0.1.1" />
 	</ItemGroup>

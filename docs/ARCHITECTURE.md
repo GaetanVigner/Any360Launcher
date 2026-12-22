@@ -13,9 +13,10 @@ app/
 │   ├─ Library/        source de jeux « bibliothèque » + grille, recherche, liste latérale
 │   ├─ Playtime/       mesure les sessions, ajoute temps de jeu / dernière session
 │   ├─ GitHubUpdates/  historique des releases du dépôt du jeu
+│   ├─ LauncherUpdate/ le launcher se met à jour depuis ses releases signées (Open seulement)
 │   └─ BigPicture/     mode manette / TV (client uniquement)
 ├─ editions/
-│   ├─ Open/           cœur + Library, Playtime, GitHubUpdates, BigPicture, Saves, Achievements, Store, Screenshots, Controls, Content
+│   ├─ Open/           cœur + Library, Playtime, GitHubUpdates, BigPicture, Saves, Achievements, Store, Screenshots, Controls, Content, LauncherUpdate
 │   ├─ Standalone/     cœur + Achievements, Playtime, Screenshots, Controls, Content + games/<id>/ (un seul jeu)
 │   └─ <Edition>/shell coquille Tauri (3 lignes de Rust + tauri.conf.json)
 └─ Any360Launcher.App/           hôte de développement (Photino, modules chargés à chaud)
@@ -86,7 +87,8 @@ même technique que `vue` dans NetVue (global + shim d'import map, voir
 | `GameSidebar` | remplacement de composant | Library (la liste à gauche d'une page de jeu) |
 | `launcher.game-sections` | extension (prop `game`) | Achievements (5), Screenshots (6), Content (7), GitHubUpdates (10), Saves (20) |
 | `launcher.navbar-actions` | extension | BigPicture (son bouton) |
-| `launcher.options.interface` | extension | BigPicture (« Big Picture avec une manette ») |
+| `launcher.options.interface` | extension | BigPicture (« Big Picture avec une manette »), Saves, LauncherUpdate (version, mises à jour) |
+| `launcher.notices` | extension (prop `tv`) ; sous la barre du haut, et dans l'en-tête de Big Picture (`tv`), où ses boutons `data-nav` sont atteints à la manette | LauncherUpdate (« Any360 Launcher x.y.z est disponible ») |
 | `launcher.options.controls` | extension (prop `game`) ; l'onglet n'apparaît que rempli | Controls (la page de remap) |
 | `registerSection()` | onglet de la barre du haut | Library (« Bibliothèque ») |
 | route `meta.fullscreen` | écran sans barre | BigPicture (`/bigpicture`), Controls (`/bigpicture/controls`) |
@@ -99,8 +101,8 @@ elles existent : sans Playtime, le hero n'a simplement pas de statistique.
 | Édition | Modules | Distribution |
 |---|---|---|
 | **Standalone** | Achievements, Playtime, Screenshots, Controls, Content (cœur + le jeu dans `games/<id>/`) | dans la release de chaque portage : `<Repo>-<tag>-windows-x64-standalone.zip`, fait par Any360Catalog `tools/package_standalone.py` |
-| **Open** | Library, Playtime, GitHubUpdates, BigPicture, Saves, Achievements, Store, Screenshots, Controls, Content | open source ; sauvegardes locales, synchro vers un dossier au choix |
-| **Steam** | Open + `edition.json` (synchro vers `{data}/steam-cloud`, Big Picture sur Steam Deck) | uniquement sur Steam : [`tools/steam/README.md`](../tools/steam/README.md) |
+| **Open** | Library, Playtime, GitHubUpdates, BigPicture, Saves, Achievements, Store, Screenshots, Controls, Content, LauncherUpdate | open source ; sauvegardes locales, synchro vers un dossier au choix ; se met à jour seul (voir plus bas) |
+| **Steam** | Open sans LauncherUpdate + `edition.json` (synchro vers `{data}/steam-cloud`, Big Picture sur Steam Deck) | uniquement sur Steam, qui le met à jour : [`tools/steam/README.md`](../tools/steam/README.md) |
 | **Cloud** *(à venir)* | Open + modules d'un dépôt séparé, éventuellement privé/payant | — |
 
 Ajouter une édition : un dossier `editions/<Nom>/` avec son `.csproj` (liste de
@@ -153,6 +155,71 @@ la plus récente.
 (`SteamAppId`, `SteamClientLaunch`), mode TV (`SteamDeck`, `SteamTenfoot`,
 `SteamGamepadUI`). Le module BigPicture s'ouvre seul en mode TV (option
 `bigPictureOnTv`).
+
+## Mise à jour du launcher (module LauncherUpdate)
+
+L'édition Open se met à jour depuis les releases GitHub du launcher. Le module
+n'est que dans `editions/Open` : l'édition Steam est mise à jour par Steam, un
+launcher Standalone avec la release de son jeu (aucun `if (édition)`).
+
+**Version installée** : `LauncherVersion.Current` (cœur), lue au build dans
+`editions/Open/shell/tauri.conf.json` (le numéro qu'une release change déjà) ;
+aussi dans `GET /api/launcher/environment` (`version`).
+
+**Recherche** (`POST /api/LauncherUpdate/check {auto}`) :
+
+1. `https://github.com/GaetanVigner/Any360Launcher/releases/latest` répond une
+   redirection vers le tag de la dernière release : aucun appel à
+   `api.github.com`, donc pas de limite de 60 requêtes par heure.
+2. Si ce tag (`vX.Y.Z`) est plus récent, le launcher télécharge `SHA256SUMS` et
+   `SHA256SUMS.asc` de la release et vérifie la signature avec **la clé de
+   release compilée dans le module** (`ReleaseKey.cs`, empreinte
+   `1811 C0DE F11F C4A3 D25D  58D6 9A50 7167 8D0C 90AD`), jamais avec la clé
+   jointe à la release. Vérificateur maison (`OpenPgp.cs`, `Ed25519.cs` : .NET 10
+   n'a pas d'Ed25519) : signature détachée v4, EdDSA Ed25519, SHA-256 ou SHA-512.
+3. La liste signée est le manifeste : la version (tirée des noms de fichiers,
+   qui doit être celle du tag : une ancienne liste signée rejouée sous un
+   nouveau tag est refusée), le paquet à prendre et son SHA-256.
+4. Au démarrage (`auto`), la recherche n'a lieu que si l'option
+   `launcherUpdateCheck` n'est pas `false` (Options › Interface), si le réseau
+   est là, et si la dernière (qui n'avait rien trouvé) date de plus de 6 heures
+   (`{data}/launcher-update.json`). « Rechercher maintenant » cherche toujours.
+   Hors ligne ou GitHub injoignable : rien n'est signalé au démarrage.
+
+**Installation** (`POST /api/LauncherUpdate/install`), selon la façon dont le
+launcher a été installé (`LauncherUpdater.Probe`) — jamais pendant qu'un jeu
+tourne :
+
+| Installation | Reconnue par | Mise à jour |
+|---|---|---|
+| Windows, installateur NSIS | `uninstall.exe` à côté de l'exécutable | télécharge l'installateur dans `{data}/updates/`, vérifie son SHA-256, le lance avec `/P /UPDATE /R` (barre de progression sans question, puis redémarrage : les arguments du plugin updater de Tauri) et quitte. L'installateur réinstalle au même endroit (registre) ; il écrase ses fichiers sans toucher au reste du dossier (jeux installés à côté). |
+| AppImage | `APPIMAGE` | télécharge à côté du fichier, vérifie, remplace `$APPIMAGE` (renommage), le relance sans les variables de l'ancien montage (`APPDIR`, chemins dans `/tmp/.mount_…`) et quitte. Dossier en lecture seule : lien vers la release. |
+| Flatpak | `FLATPAK_ID` ou `/.flatpak-info` | pas de remplacement : la page de la release et `flatpak install --user <fichier>.flatpak` |
+| `.deb` | exécutable sous `/usr/` | pas de remplacement : la page de la release et `sudo apt install ./<fichier>.deb` |
+| autre (hôte de dev, dossier décompressé, macOS) | — | la page de la release |
+
+Pourquoi pas le plugin updater de Tauri : il demande sa propre signature
+(minisign) et son propre manifeste (`latest.json`), donc une deuxième clé et
+une étape de plus dans les releases, du Rust dans la coquille générique de
+NetVue, et il ne sait rien du Flatpak, du `.deb`, ni des jeux qui tournent. Le
+côté .NET réutilise la signature GPG que les releases ont déjà.
+
+**Contrat avec les releases** : le module ne reconnaît que ces noms dans
+`SHA256SUMS` — `any360-launcher-<v>-windows-x64-setup.exe`,
+`any360-launcher-<v>-linux-x86_64.AppImage`,
+`any360-launcher-<v>-linux-x86_64.flatpak`, `any360-launcher_<v>_amd64.deb` —
+et `SHA256SUMS.asc` doit être signé avec la clé ci-dessus
+(`tools/ci/sign-release.sh`). Changer de clé : publier d'abord une release
+signée avec l'ancienne qui embarque la nouvelle dans `ReleaseKey.cs`.
+
+Interface : un avis persistant (`launcher.notices`) « Any360 Launcher x.y.z est
+disponible » avec « Installer et redémarrer » (ou « Voir la version ») et « Plus
+tard », la progression du téléchargement ; dans Options › Interface, l'option,
+la version installée, « Rechercher maintenant » et la commande pour
+Flatpak/`.deb`. Tests : `LauncherUpdateTests` (vecteurs RFC 8032, vraie
+signature de la v0.3.3, listes falsifiées ou rejouées, faux GitHub de bout en
+bout ; les paquets de test sont signés par une clé de test, `TestData/`) et
+`launcherupdate.test.ts`.
 
 ## CI et paquets NetVue
 

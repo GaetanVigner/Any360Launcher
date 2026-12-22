@@ -25,6 +25,7 @@
     <Project Path="plugins/Content/Content.csproj" />
     <Project Path="plugins/Controls/Controls.csproj" />
     <Project Path="plugins/Store/Store.csproj" />
+    <Project Path="plugins/LauncherUpdate/LauncherUpdate.csproj" />
   </Folder>
   <Folder Name="/editions/">
     <Project Path="editions/Open/Any360Launcher.Open.csproj" />

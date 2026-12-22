@@ -1,0 +1,41 @@
+{
+  "notice": {
+    "available": "Any360 Launcher {version} ist verfügbar.",
+    "downloading": "Any360 Launcher {version} wird heruntergeladen… {percent} %",
+    "installing": "Any360 Launcher {version} wird installiert: der Launcher startet neu.",
+    "install": "Installieren und neu starten",
+    "release": "Release ansehen",
+    "later": "Später"
+  },
+  "options": {
+    "autoCheck": {
+      "label": "Nach Launcher-Updates suchen",
+      "description": "Beim Start, in den GitHub-Releases des Launchers. Jedes Update wird vor der Installation mit der Signatur des Releases geprüft."
+    },
+    "version": "Any360 Launcher {version}",
+    "check": "Jetzt suchen",
+    "checking": "Suche…",
+    "upToDate": "Aktuell",
+    "available": "{version} verfügbar",
+    "offline": "Kein Netzwerk: nicht geprüft"
+  },
+  "kind": {
+    "installer": "Mit dem Windows-Installer installiert: Updates installieren sich selbst.",
+    "appimage": "AppImage: ein Update ersetzt diese Datei.",
+    "flatpak": "Flatpak: lade das neue .flatpak von der Release-Seite herunter und führe dann in seinem Ordner aus:",
+    "deb": "Debian-Paket: lade das neue .deb von der Release-Seite herunter und führe dann in seinem Ordner aus:",
+    "manual": "Updates werden von der Release-Seite heruntergeladen."
+  },
+  "errors": {
+    "network": "GitHub ist nicht erreichbar.",
+    "http": "GitHub hat nicht wie erwartet geantwortet.",
+    "signature": "Die Signatur des Releases ist ungültig: Update abgelehnt.",
+    "manifest": "Die Dateiliste des Releases passt nicht zu seiner Version: Update abgelehnt.",
+    "noAsset": "Dieses Release hat kein Paket für diese Installation.",
+    "hash": "Der Download passt nicht zur signierten Prüfsumme: er wurde gelöscht.",
+    "gameRunning": "Schließe zuerst das Spiel.",
+    "notWritable": "Der Ordner des AppImage ist schreibgeschützt: lade die neue Version von der Release-Seite herunter.",
+    "download": "Der Download ist fehlgeschlagen.",
+    "notAvailable": "Kein Update zu installieren."
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "notice": {
+    "available": "Any360 Launcher {version} is available.",
+    "downloading": "Downloading Any360 Launcher {version}… {percent}%",
+    "installing": "Installing Any360 Launcher {version}: the launcher restarts.",
+    "install": "Install and restart",
+    "release": "See the release",
+    "later": "Later"
+  },
+  "options": {
+    "autoCheck": {
+      "label": "Check for launcher updates",
+      "description": "At start-up, from the launcher's GitHub releases. Each update is checked against the release signature before it is installed."
+    },
+    "version": "Any360 Launcher {version}",
+    "check": "Check now",
+    "checking": "Checking…",
+    "upToDate": "Up to date",
+    "available": "{version} available",
+    "offline": "No network: not checked"
+  },
+  "kind": {
+    "installer": "Installed with the Windows installer: updates install by themselves.",
+    "appimage": "AppImage: an update replaces this file.",
+    "flatpak": "Flatpak: download the new .flatpak from the release page, then run in its folder:",
+    "deb": "Debian package: download the new .deb from the release page, then run in its folder:",
+    "manual": "Updates are downloaded from the release page."
+  },
+  "errors": {
+    "network": "GitHub could not be reached.",
+    "http": "GitHub did not answer as expected.",
+    "signature": "The release signature is not valid: update refused.",
+    "manifest": "The release file list does not match its version: update refused.",
+    "noAsset": "This release has no package for this install.",
+    "hash": "The download does not match the signed checksum: it was deleted.",
+    "gameRunning": "Close the game first.",
+    "notWritable": "The AppImage folder is read-only: download the new version from the release page.",
+    "download": "The download failed.",
+    "notAvailable": "No update to install."
+  }
+}

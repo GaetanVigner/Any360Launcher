@@ -7,6 +7,7 @@ import {
 } from '@any360/ui'
 import { games, launch, openOptions, sections } from '@any360/launcher'
 import { t } from './i18n'
+import { notices as moduleNotices } from './host'
 
 /**
  * Big Picture: the same games for a TV or a Steam Deck, made for a
@@ -22,6 +23,8 @@ import { t } from './i18n'
 const router = useRouter()
 const route = useRoute()
 const root = ref<HTMLElement | null>(null)
+// Modules' notices (LauncherUpdate), inside the view so the controller reaches their buttons.
+const notices = moduleNotices()
 const playButton = ref<HTMLButtonElement | null>(null)
 const exit = () => router.push('/')
 
@@ -118,6 +121,8 @@ defineExpose({ selected, focusStart })
         </button>
       </div>
     </header>
+
+    <component :is="notice" v-for="(notice, index) in notices" :key="`notice-${index}`" tv />
 
     <section class="relative mx-10 overflow-hidden rounded-box">
       <div class="h-[11rem] w-full">

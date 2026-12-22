@@ -29,6 +29,12 @@
 		<ProjectReference Include="..\..\plugins\Content\Content.csproj" />
 		<ProjectReference Include="..\..\plugins\Controls\Controls.csproj" />
 		<ProjectReference Include="..\..\plugins\Store\Store.csproj" />
+		<ProjectReference Include="..\..\plugins\LauncherUpdate\LauncherUpdate.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- LauncherUpdate: a real release's signed SHA256SUMS, and fixtures signed by a test key. -->
+		<EmbeddedResource Include="TestData\**\*" LogicalName="TestData/%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 
 </Project>

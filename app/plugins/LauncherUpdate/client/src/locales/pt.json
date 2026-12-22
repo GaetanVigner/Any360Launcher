@@ -1,0 +1,41 @@
+{
+  "notice": {
+    "available": "O Any360 Launcher {version} está disponível.",
+    "downloading": "Baixando o Any360 Launcher {version}… {percent}%",
+    "installing": "Instalando o Any360 Launcher {version}: o launcher será reiniciado.",
+    "install": "Instalar e reiniciar",
+    "release": "Ver a versão",
+    "later": "Mais tarde"
+  },
+  "options": {
+    "autoCheck": {
+      "label": "Procurar atualizações do launcher",
+      "description": "Ao iniciar, nas releases do GitHub do launcher. Cada atualização é verificada com a assinatura da release antes de ser instalada."
+    },
+    "version": "Any360 Launcher {version}",
+    "check": "Procurar agora",
+    "checking": "Procurando…",
+    "upToDate": "Atualizado",
+    "available": "{version} disponível",
+    "offline": "Sem rede: não verificado"
+  },
+  "kind": {
+    "installer": "Instalado com o instalador do Windows: as atualizações se instalam sozinhas.",
+    "appimage": "AppImage: uma atualização substitui este arquivo.",
+    "flatpak": "Flatpak: baixe o novo .flatpak na página da release e execute na pasta dele:",
+    "deb": "Pacote Debian: baixe o novo .deb na página da release e execute na pasta dele:",
+    "manual": "As atualizações são baixadas na página da release."
+  },
+  "errors": {
+    "network": "Não foi possível acessar o GitHub.",
+    "http": "O GitHub não respondeu como esperado.",
+    "signature": "A assinatura da release não é válida: atualização recusada.",
+    "manifest": "A lista de arquivos da release não corresponde à sua versão: atualização recusada.",
+    "noAsset": "Esta release não tem pacote para esta instalação.",
+    "hash": "O download não corresponde à soma de verificação assinada: foi apagado.",
+    "gameRunning": "Feche o jogo primeiro.",
+    "notWritable": "A pasta do AppImage é somente leitura: baixe a nova versão na página da release.",
+    "download": "O download falhou.",
+    "notAvailable": "Nenhuma atualização para instalar."
+  }
+}

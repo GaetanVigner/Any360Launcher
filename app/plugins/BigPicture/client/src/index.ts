@@ -3,6 +3,7 @@ import { getEnvironment, getOptions } from '@any360/launcher'
 import BigPictureView from './BigPictureView.vue'
 import BigPictureButton from './BigPictureButton.vue'
 import BigPictureOptions from './BigPictureOptions.vue'
+import { keepHost } from './host'
 
 /**
  * Big Picture: the controller / TV mode — a full-screen route, its button in
@@ -10,6 +11,7 @@ import BigPictureOptions from './BigPictureOptions.vue'
  * and at start-up on a Steam Deck or in Steam's game mode.
  */
 export default function register(host: PluginHost): void {
+  keepHost(host)
   host.addRoute({ path: '/bigpicture', name: 'bigpicture', component: BigPictureView, meta: { fullscreen: true } })
   host.registerExtension('launcher.navbar-actions', BigPictureButton, 10)
   host.registerExtension('launcher.options.interface', BigPictureOptions)

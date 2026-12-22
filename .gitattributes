@@ -5,3 +5,5 @@
 *.mjs text eol=lf
 *.png binary
 *.ico binary
+# Signed fixtures: their bytes are what the signatures cover
+app/tests/Any360Launcher.Tests/TestData/** binary

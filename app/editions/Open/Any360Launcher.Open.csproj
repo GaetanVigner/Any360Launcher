@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<!--
-	  Any360 Launcher — Open: the open-source, local-only launcher. Library, playtime, GitHub update history, Big Picture; saves stay on this machine.
+	  Any360 Launcher — Open: the open-source, local-only launcher. Library, playtime, GitHub update history, Big Picture, self-update; saves stay on this machine.
 
 	  An edition = the launcher core + a list of modules, compiled into one
 	  NativeAOT library for its Tauri shell (./shell). Nothing else differs.
@@ -35,6 +35,7 @@
 		<TrimmerRootAssembly Include="Content" />
 		<TrimmerRootAssembly Include="Controls" />
 		<TrimmerRootAssembly Include="Store" />
+		<TrimmerRootAssembly Include="LauncherUpdate" />
 		<ProjectReference Include="..\..\Any360Launcher.Client\Any360Launcher.Client.esproj" ReferenceOutputAssembly="false" />
 		<Content Include="..\..\Any360Launcher.App\Window.json" Link="Window.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 	</ItemGroup>
@@ -50,6 +51,8 @@
 		<NetVuePlugin Include="..\..\plugins\Content\Content.csproj" />
 		<NetVuePlugin Include="..\..\plugins\Controls\Controls.csproj" />
 		<NetVuePlugin Include="..\..\plugins\Store\Store.csproj" />
+		<!-- Open only: the Steam edition is updated by Steam, a standalone launcher with its game. -->
+		<NetVuePlugin Include="..\..\plugins\LauncherUpdate\LauncherUpdate.csproj" />
 	</ItemGroup>
 
 </Project>
