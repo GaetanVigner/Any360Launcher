@@ -4,7 +4,8 @@
   "gamepadConnected": "Mando conectado",
   "keyboardHint": "Teclado: flechas, Intro, Esc",
   "settings": "Ajustes",
-  "desktop": "Escritorio",
+  "menu": "Menú",
+  "quit": "Salir de Big Picture",
   "play": "Jugar",
   "running": "En ejecución",
   "gameSettings": "Ajustes del juego",
@@ -15,7 +16,6 @@
   "hints": {
     "select": "Seleccionar",
     "gameSettings": "Ajustes del juego",
-    "settings": "Ajustes",
     "back": "Atrás"
   },
   "options": {

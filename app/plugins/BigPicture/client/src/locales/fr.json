@@ -4,7 +4,8 @@
   "gamepadConnected": "Manette connectée",
   "keyboardHint": "Clavier : flèches, Entrée, Échap",
   "settings": "Réglages",
-  "desktop": "Bureau",
+  "menu": "Menu",
+  "quit": "Quitter Big Picture",
   "play": "Jouer",
   "running": "En cours",
   "gameSettings": "Réglages du jeu",
@@ -15,7 +16,6 @@
   "hints": {
     "select": "Sélectionner",
     "gameSettings": "Réglages du jeu",
-    "settings": "Réglages",
     "back": "Retour"
   },
   "options": {

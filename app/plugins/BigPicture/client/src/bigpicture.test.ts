@@ -114,9 +114,41 @@ describe('Big Picture', () => {
     wrapper.unmount()
   })
 
-  it('B / Escape goes back to the desktop', async () => {
+  it('B / Escape never leaves Big Picture: it goes back to the selected card', async () => {
     const { wrapper, router } = await screen()
+    await card(wrapper, 'a').trigger('click')
+    await flushPromises()
+    expect(active().dataset.gameId).toBeUndefined() // on Jouer
+    for (let i = 0; i < 3; i++) {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+      await flushPromises()
+      expect(active().dataset.gameId).toBe('a')
+      expect(router.currentRoute.value.path).toBe('/bigpicture')
+    }
+    wrapper.unmount()
+  })
+
+  it('the menu leaves Big Picture, B only closes the menu', async () => {
+    const { wrapper, router, openOptions } = await screen()
+    const menu = wrapper.get('[data-menu]').element as HTMLDialogElement
+    menu.showModal = () => menu.setAttribute('open', '')
+    menu.close = () => menu.removeAttribute('open')
+    const button = wrapper.get('[data-menu-button]')
+
+    await button.trigger('click')
+    expect(menu.hasAttribute('open')).toBe(true)
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+    expect(menu.hasAttribute('open')).toBe(false)
+    expect(router.currentRoute.value.path).toBe('/bigpicture')
+
+    await button.trigger('click')
+    await wrapper.findAll('[data-menu] button').find(b => b.text() === 'Réglages')!.trigger('click')
+    expect(menu.hasAttribute('open')).toBe(false)
+    expect(openOptions).toHaveBeenCalledOnce()
+
+    await button.trigger('click')
+    await wrapper.get('[data-quit]').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/')
     wrapper.unmount()
