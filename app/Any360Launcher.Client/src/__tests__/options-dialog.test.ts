@@ -134,6 +134,13 @@ describe('OptionsDialog', () => {
     await flushPromises()
     expect(wrapper.find('.modal-box').classes()).toContain('w-screen')
     expect(wrapper.find('[data-hints]').text()).toContain('Changer')
+    // No list to open: the value between two arrows. One line per setting, nothing else to land on.
+    const choice = wrapper.get<HTMLSelectElement>('select[data-option="fpsLimit"]')
+    await choice.setValue('60')
+    await flushPromises()
+    expect(posted.at(-1)).toEqual({ game: null, key: 'fpsLimit', value: '60' })
+    expect(choice.element.closest('[data-choice]')!.querySelector('[data-choice-value]')!.textContent).toBe('60')
+    expect(wrapper.findAll('[data-nav-layer="content"] [data-nav]').every(e => e.element.closest('[data-nav-row]'))).toBe(true)
     await router.push('/')
     await flushPromises()
     expect(wrapper.find('.modal-box').classes()).toContain('max-w-5xl')

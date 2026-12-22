@@ -62,8 +62,9 @@ police racine à 20 px (`text-[20px]` sur `<html>`) : toutes les tailles
 daisyUI et Tailwind étant en `rem`, rien d'autre ne change. Le gabarit diffère
 (rangées horizontales, barre d'aide des boutons), pas les composants.
 
-- `useSpatialNav(root)` — déplace le focus entre les `[data-nav]` selon la
-  géométrie (flèches, D-pad), Échap/B = retour.
+- `useSpatialNav(root)` — couches et lignes, comme un menu de jeu (flèches, D-pad) :
+  haut/bas = ligne suivante, gauche/droite = dans la ligne ou la valeur du réglage,
+  A entre dans une couche, Échap/B en sort (voir `docs/ARCHITECTURE.md`).
 - `useGamepad(handlers)` — lit la manette (Gamepad API) : D-pad/stick avec
   répétition, A valider, B retour, Y rechercher, Start menu. Sur Steam Deck
   (WebKitGTK), l'entrée manette passera par la coquille native (cf. roadmap).

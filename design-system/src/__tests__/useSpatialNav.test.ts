@@ -3,10 +3,18 @@ import { defineComponent, h, ref } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { adjust, useSpatialNav } from '../composables/useSpatialNav'
 
-// A 3x2 grid of focus stops at known positions (jsdom has no layout):
+// Two lines (data-nav-line) of three stops:
 //   a b c
 //   d e f
 let wrapper: VueWrapper | undefined
+
+/** jsdom has no layout: nothing is "visible" by itself. */
+function shown(within: HTMLElement) {
+  for (const el of [within, ...within.querySelectorAll<HTMLElement>('*')]) {
+    Object.defineProperty(el, 'offsetParent', { configurable: true, get: () => document.body })
+    el.scrollIntoView = () => {}
+  }
+}
 
 function grid(onBack?: () => void) {
   const api: { move?: ReturnType<typeof useSpatialNav>['move'] } = {}
@@ -14,18 +22,12 @@ function grid(onBack?: () => void) {
     setup() {
       const root = ref<HTMLElement | null>(null)
       api.move = useSpatialNav(root, { onBack }).move
-      return () => h('div', { ref: root }, ['a', 'b', 'c', 'd', 'e', 'f'].map(id => h('button', { id, 'data-nav': '' }, id)))
+      return () => h('div', { ref: root }, [['a', 'b', 'c'], ['d', 'e', 'f']].map(line =>
+        h('div', { 'data-nav-line': '' }, line.map(id => h('button', { id, 'data-nav': '' }, id)))))
     },
   })
   wrapper = mount(Grid, { attachTo: document.body })
-  wrapper.findAll('button').forEach((b, i) => {
-    const el = b.element as HTMLElement
-    const x = (i % 3) * 100
-    const y = Math.floor(i / 3) * 100
-    el.getBoundingClientRect = () => ({ left: x, top: y, width: 80, height: 80, right: x + 80, bottom: y + 80, x, y, toJSON() {} }) as DOMRect
-    Object.defineProperty(el, 'offsetParent', { get: () => document.body })
-    el.scrollIntoView = () => {}
-  })
+  shown(wrapper.element as HTMLElement)
   return api
 }
 
@@ -41,13 +43,16 @@ describe('useSpatialNav', () => {
     expect(focused()).toBe('a')
   })
 
-  it('moves to the nearest stop in the pressed direction', () => {
+  it('moves along a line and from line to line; going back returns to the starting point', () => {
     const api = grid()
-    focus('a')
-    api.move!('right'); expect(focused()).toBe('b')
+    focus('b')
+    api.move!('right'); expect(focused()).toBe('c')
+    api.move!('left'); expect(focused()).toBe('b')
+    api.move!('down'); expect(focused()).toBe('d') // a line not visited yet: its first stop
+    api.move!('right'); expect(focused()).toBe('e')
+    api.move!('up'); expect(focused()).toBe('b') // where the line was left
     api.move!('down'); expect(focused()).toBe('e')
-    api.move!('left'); expect(focused()).toBe('d')
-    api.move!('up'); expect(focused()).toBe('a')
+    api.move!('down'); expect(focused()).toBe('e') // the last line
   })
 
   it('stays put at an edge and reports it', () => {
@@ -85,7 +90,7 @@ describe('useSpatialNav', () => {
       },
     })
     wrapper = mount(Screen, { attachTo: document.body })
-    wrapper.findAll('button').forEach(b => Object.defineProperty(b.element, 'offsetParent', { get: () => document.body }))
+    shown(wrapper.element as HTMLElement)
     api.move!('down')
     expect(focused()).toBe('center')
   })
@@ -100,13 +105,15 @@ describe('useSpatialNav', () => {
     dialog.close = () => dialog.removeAttribute('open')
     const ok = document.getElementById('ok')!
     Object.defineProperty(ok, 'offsetParent', { get: () => document.body })
-    ok.getBoundingClientRect = () => ({ left: 0, top: 0, width: 10, height: 10, right: 10, bottom: 10, x: 0, y: 0, toJSON() {} }) as DOMRect
+    ok.scrollIntoView = () => {}
 
     focus('a')
     api.move!('right')
     expect(focused()).toBe('ok') // the grid behind is out of reach
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })
+    window.dispatchEvent(escape)
+    expect(escape.defaultPrevented).toBe(true) // the browser would close one more layer
     expect(dialog.hasAttribute('open')).toBe(false)
     expect(back).toBe(0)
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
@@ -141,6 +148,11 @@ describe('adjust', () => {
     expect(adjust(select, 1)).toBe(true)
     expect(select.value).toBe('2')
     expect(adjust(document.createElement('button'), 1)).toBe(false)
+
+    const toggle = Object.assign(document.createElement('input'), { type: 'checkbox' })
+    expect(adjust(toggle, -1)).toBe(false) // already off
+    expect(adjust(toggle, 1)).toBe(true)
+    expect(toggle.checked).toBe(true)
   })
 })
 

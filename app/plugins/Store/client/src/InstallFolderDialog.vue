@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { FolderPlus, HardDrive, Trash2, X } from 'lucide-vue-next'
 import { formatNumber } from '@any360/ui'
 import { notify } from '@any360/launcher'
@@ -11,7 +11,7 @@ import { t } from './i18n'
  * (next to the launcher at first), each with its free space and games; "New folder…" opens the system's folder
  * dialog. Confirming emits the chosen folder, which becomes the default.
  */
-const props = defineProps<{ title: string; moving?: boolean }>()
+const props = defineProps<{ title: string; moving?: boolean; tv?: boolean }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ choose: [folder: string] }>()
 
@@ -27,6 +27,11 @@ async function load(select?: string | null) {
     folders.value = []
   }
   selected.value = select ?? folders.value.find(f => f.isDefault)?.path ?? folders.value[0]?.path ?? null
+  if (props.tv) {
+    // The controller starts on the chosen folder, once the list is there.
+    await nextTick()
+    dialog.value?.querySelector<HTMLInputElement>('input:checked')?.closest<HTMLElement>('[data-nav-row]')?.focus()
+  }
 }
 
 watch(open, value => {
@@ -77,14 +82,14 @@ const kindLabel = (folder: InstallFolder) => t(`store.folders.kind.${folder.kind
         <HardDrive class="size-5 text-primary" aria-hidden="true" />
         <h2 class="min-w-0 flex-1 truncate font-display text-xl font-semibold">{{ t('store.folders.title', { title: props.title }) }}</h2>
         <form method="dialog">
-          <button class="btn btn-ghost btn-sm btn-square" :aria-label="t('store.actions.cancel')" data-nav><X class="size-4" /></button>
+          <button class="btn btn-ghost btn-sm btn-square" :aria-label="t('store.actions.cancel')"><X class="size-4" /></button>
         </form>
       </header>
 
       <p class="text-sm text-base-content/70">{{ props.moving ? t('store.folders.moveHint') : t('store.folders.hint') }}</p>
 
       <ul class="list rounded-box bg-base-200" role="radiogroup" :aria-label="t('store.folders.listLabel')">
-        <li v-for="folder in folders" :key="folder.path" class="list-row items-center">
+        <li v-for="folder in folders" :key="folder.path" class="list-row items-center" data-nav-row tabindex="-1">
           <label class="list-col-grow flex min-w-0 cursor-pointer items-center gap-3">
             <input
               v-model="selected"
@@ -93,6 +98,7 @@ const kindLabel = (folder: InstallFolder) => t(`store.folders.kind.${folder.kind
               class="radio radio-primary radio-sm"
               :value="folder.path"
               data-nav
+              data-nav-primary
             />
             <span class="min-w-0">
               <span class="block truncate font-mono text-sm" :title="folder.path">{{ folder.path }}</span>
@@ -106,19 +112,20 @@ const kindLabel = (folder: InstallFolder) => t(`store.folders.kind.${folder.kind
             type="button"
             class="btn btn-ghost btn-sm btn-square"
             :aria-label="t('store.folders.remove', { path: folder.path })"
-            data-nav
+            data-nav-secondary
             @click="forget(folder)"
           ><Trash2 class="size-4" /></button>
         </li>
       </ul>
 
-      <footer class="flex flex-wrap items-center gap-2">
+      <!-- In Big Picture, one under the other. -->
+      <footer class="flex gap-2" :class="tv ? 'flex-col items-stretch' : 'flex-wrap items-center'">
         <button type="button" class="btn btn-ghost btn-sm gap-2" :disabled="busy" data-nav @click="create">
           <span v-if="busy" class="loading loading-spinner loading-sm" />
           <FolderPlus v-else class="size-4" aria-hidden="true" /> {{ t('store.folders.create') }}
         </button>
-        <form method="dialog" class="ml-auto">
-          <button class="btn btn-ghost btn-sm" data-nav>{{ t('store.actions.cancel') }}</button>
+        <form method="dialog" :class="tv ? 'order-last' : 'ml-auto'">
+          <button class="btn btn-ghost btn-sm" :class="{ 'w-full': tv }" data-nav>{{ t('store.actions.cancel') }}</button>
         </form>
         <button type="button" class="btn btn-primary btn-sm" :disabled="!selected" data-nav @click="confirm">
           {{ props.moving ? t('store.folders.confirmMove') : t('store.folders.confirm') }}

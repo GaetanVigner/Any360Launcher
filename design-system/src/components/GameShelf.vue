@@ -17,7 +17,7 @@ defineEmits<{ open: [game: Game] }>()
     <h2 class="text-sm font-semibold uppercase tracking-wider text-base-content/70">
       {{ title }} <span class="text-base-content/40">({{ games.length }})</span>
     </h2>
-    <div class="carousel carousel-start" :class="tv ? 'gap-6 p-6 -m-6' : 'gap-4 p-2 -m-2'">
+    <div data-nav-line class="carousel carousel-start" :class="tv ? 'gap-6 p-6 -m-6' : 'gap-4 p-2 -m-2'">
       <div
         v-for="game in games"
         :key="game.id"

@@ -154,6 +154,38 @@ describe('Big Picture', () => {
     wrapper.unmount()
   })
 
+  it('up / down / left / right reach everything, line by line, and go back the way they came', async () => {
+    const { wrapper } = await screen()
+    for (const el of document.querySelectorAll<HTMLElement>('body *')) {
+      Object.defineProperty(el, 'offsetParent', { configurable: true, get: () => document.body })
+    }
+    const go = async (...keys: string[]) => {
+      for (const key of keys) window.dispatchEvent(new KeyboardEvent('keydown', { key: `Arrow${key}` }))
+      await flushPromises()
+    }
+    expect(active().dataset.gameId).toBe('b') // Reprendre
+    await go('Down', 'Right')
+    const middle = active()
+    expect(middle.dataset.gameId).toBe('b') // Bibliothèque: a, then b
+    await go('Right', 'Left')
+    expect(active()).toBe(middle)
+    await go('Up', 'Down')
+    expect(active()).toBe(middle)
+    await go('Up', 'Up')
+    expect(active().textContent).toContain('Jouer')
+    await go('Up')
+    expect(active().closest('header')).not.toBeNull()
+    await go('Up')
+    expect(active().closest('header')).not.toBeNull()
+    wrapper.unmount()
+  })
+
+  it('comes back to the settings a page was opened from', async () => {
+    const { wrapper, openOptions } = await screen('/bigpicture?settings=controls&game=a')
+    expect(openOptions).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }), 'controls')
+    wrapper.unmount()
+  })
+
   it('speaks English when the launcher does', async () => {
     locale.value = 'en'
     try {

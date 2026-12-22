@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Gamepad2, Keyboard as KeyboardIcon, RotateCcw, TriangleAlert } from 'lucide-vue-next'
 import { getOptions, notify, setOption } from '@any360/launcher'
-import { isMirroredPadKey } from '@any360/ui'
+import { adjust, isMirroredPadKey } from '@any360/ui'
 import ControllerDiagram from './ControllerDiagram.vue'
 import { tr } from './i18n'
 import { ANCHORS, VIEWBOX } from './anchors'
@@ -233,37 +233,52 @@ function stops(): HTMLElement[] {
   return [...(root.value?.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])') ?? [])]
 }
 
-/** The stop nearest in `direction` (straight ahead first), as the launcher's spatial navigation does. */
-function move(direction: Direction) {
+/** The page's lines, top to bottom: the bars (data-nav-line), then the controls, a left and a right one per line. */
+function lines(): (HTMLElement | undefined)[][] {
   const all = stops()
+  const bars = new Map<Element, HTMLElement[]>()
+  for (const el of all.filter(s => !s.dataset.target)) {
+    const box = el.closest('[data-nav-line]') ?? el
+    bars.set(box, [...(bars.get(box) ?? []), el])
+  }
+  const target = (id?: string) => all.find(el => id !== undefined && el.dataset.target === id)
+  const pairs = Array.from({ length: Math.max(left.value.length, right.value.length) }, (_, i) => [target(left.value[i]?.id), target(right.value[i]?.id)])
+  const list = [...bars.values()]
+  // The desktop page has one more bar under the controls.
+  const under = props.fullscreen ? [] : list.filter(([el]) => el!.closest('[data-actions]'))
+  return [...list.filter(l => !under.includes(l)), ...pairs, ...under]
+}
+
+/** Up / down change line, one at a time; left / right move along it, or change a slider. Never by what looks nearest. */
+function move(direction: Direction) {
   const current = document.activeElement as HTMLElement | null
-  if (!current || !all.includes(current)) {
+  const all = lines()
+  const at = all.findIndex(line => !!current && line.includes(current))
+  if (!current || at < 0) {
     root.value?.querySelector<HTMLElement>(`[data-target="${selected.value}"]`)?.focus()
     return
   }
 
-  const from = current.getBoundingClientRect()
-  const fx = from.left + from.width / 2
-  const fy = from.top + from.height / 2
-  let best: HTMLElement | undefined
-  let bestScore = Number.POSITIVE_INFINITY
-  for (const el of all) {
-    if (el === current) continue
-    const r = el.getBoundingClientRect()
-    const dx = r.left + r.width / 2 - fx
-    const dy = r.top + r.height / 2 - fy
-    const along = direction === 'left' ? -dx : direction === 'right' ? dx : direction === 'up' ? -dy : dy
-    const across = direction === 'left' || direction === 'right' ? Math.abs(dy) : Math.abs(dx)
-    if (along <= 1) continue
-    const score = along + across * 2.5
-    if (score < bestScore) {
-      bestScore = score
-      best = el
+  const delta = direction === 'right' || direction === 'down' ? 1 : -1
+  const place = all[at]!.indexOf(current)
+  let next: HTMLElement | undefined
+  if (direction === 'left' || direction === 'right') {
+    if (current.matches('input[type="range"]')) {
+      adjust(current, delta)
+      return
+    }
+    next = all[at]![place + delta]
+  } else {
+    // Among the controls, the same column; onto a bar, what is chosen there.
+    for (let i = at + delta; i >= 0 && i < all.length && !next; i += delta) {
+      const line = all[i]!
+      next = line.some(el => el?.dataset.target)
+        ? line[current.dataset.target ? place : 0]
+        : line.find(el => el?.getAttribute('aria-selected') === 'true' || el?.getAttribute('aria-checked') === 'true') ?? line[0]
     }
   }
-
-  best?.focus()
-  best?.scrollIntoView({ block: 'nearest' })
+  next?.focus()
+  next?.scrollIntoView({ block: 'nearest' })
 }
 
 function onFocusIn(event: FocusEvent) {
@@ -306,6 +321,8 @@ onMounted(() => {
   if (area.value) resize.observe(area.value)
   window.addEventListener('keydown', onKey, true)
   void nextTick(drawLine)
+  // The controller starts on a control: its first press already moves.
+  if (props.fullscreen) void nextTick(() => root.value?.querySelector<HTMLElement>(`[data-target="${selected.value}"]`)?.focus())
 })
 onBeforeUnmount(() => {
   resize?.disconnect()
@@ -511,7 +528,7 @@ const hints = computed(() => {
     data-controls @focusin="onFocusIn"
   >
     <!-- Whose layout: players with their number and colour, and the keyboard (cards in Big Picture, tabs on the desktop). -->
-    <div v-if="fullscreen" role="tablist" class="grid grid-cols-5 gap-3 px-10" data-players>
+    <div v-if="fullscreen" role="tablist" data-nav-line class="grid grid-cols-5 gap-3 px-10" data-players>
       <button
         v-for="t in tabs" :key="String(t.id)" type="button" role="tab" data-nav :aria-selected="tab === t.id"
         class="relative flex items-center gap-2.5 overflow-hidden rounded-box border-2 bg-base-200 py-2 pl-4 pr-3 text-left transition"
@@ -532,7 +549,7 @@ const hints = computed(() => {
       </button>
     </div>
 
-    <div v-else class="flex flex-wrap items-center gap-2">
+    <div v-else class="flex flex-wrap items-center gap-2" data-nav-line>
       <div role="tablist" class="tabs tabs-box tabs-sm" data-players>
         <button
           v-for="t in tabs" :key="String(t.id)" type="button" role="tab" data-nav class="tab gap-1.5"
@@ -563,8 +580,8 @@ const hints = computed(() => {
     </p>
 
     <!-- A player's devices: their pad, and the keyboard and mouse joined like a new pad (with mouse look). -->
-    <div v-if="padTab !== null" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm" :class="fullscreen ? 'mx-10' : ''" data-devices>
-      <div v-if="hasKeyboard" class="join" role="radiogroup" :aria-label="tr('controls.devices.label')">
+    <div v-if="padTab !== null" class="flex gap-x-5 gap-y-2 text-sm" :class="fullscreen ? 'mx-10 flex-col items-start' : 'flex-wrap items-center'" data-devices>
+      <div v-if="hasKeyboard" class="join" data-nav-line role="radiogroup" :aria-label="tr('controls.devices.label')">
         <button
           type="button" role="radio" data-nav class="btn btn-sm join-item gap-1.5" :class="device === 'pad' ? 'btn-active' : 'btn-ghost'"
           :aria-checked="device === 'pad'" data-device="pad" @click="device = 'pad'"
@@ -589,13 +606,13 @@ const hints = computed(() => {
         <label v-if="keyboard.mouseLook" class="flex items-center gap-2">
           {{ tr('controls.devices.sensitivity') }}
           <input
-            type="range" class="range range-xs w-24" min="0.25" max="3" step="0.25" data-nav :value="keyboard.sensitivity"
+            type="range" class="range" :class="fullscreen ? 'range-lg w-96' : 'range-xs w-24'" min="0.25" max="3" step="0.25" data-nav :value="keyboard.sensitivity"
             @input="setKeyboard({ sensitivity: Number(($event.target as HTMLInputElement).value) })"
           />
           <span class="w-8 tabular-nums">{{ keyboard.sensitivity.toFixed(2) }}</span>
         </label>
       </template>
-      <button v-if="hasKeyboard" type="button" data-nav class="btn btn-sm btn-ghost ml-auto" data-leave-keyboard @click="leaveKeyboard">
+      <button v-if="hasKeyboard" type="button" data-nav class="btn btn-sm btn-ghost" :class="{ 'ml-auto': !fullscreen }" data-leave-keyboard @click="leaveKeyboard">
         {{ tr('controls.devices.leave') }}
       </button>
     </div>
@@ -672,7 +689,7 @@ const hints = computed(() => {
       </button>
     </footer>
 
-    <div v-else class="flex flex-wrap items-center gap-2">
+    <div v-else class="flex flex-wrap items-center gap-2" data-nav-line data-actions>
       <span class="flex flex-wrap items-center gap-3 text-xs text-base-content/60">
         <span v-for="h in hints.filter(x => [tr('controls.hints.tab'), tr('controls.hints.choose'), tr('controls.actions.save')].includes(x.label))" :key="h.label" class="flex items-center gap-1">
           <img :src="glyphUrl(hintFamily, h.position)!" alt="" class="size-5" />

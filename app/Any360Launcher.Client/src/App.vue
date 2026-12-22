@@ -17,12 +17,14 @@ const router = useRouter()
 
 const optionsOpen = ref(false)
 const optionsGame = ref<Game | undefined>()
+const optionsCategory = ref<string | undefined>()
 const toast = ref<{ message: string; kind: 'success' | 'error' | 'info' } | null>(null)
 let toastTimer: number | undefined
 
 connectShell({
-  openOptions(game?: Game) {
+  openOptions(game?: Game, category?: string) {
     optionsGame.value = game
+    optionsCategory.value = category
     optionsOpen.value = true
   },
   notify(message, kind = 'info') {
@@ -59,7 +61,7 @@ onBeforeUnmount(() => window.removeEventListener('focus', onFocus))
   <RouterView v-if="route.meta.fullscreen" />
 
   <div v-else class="flex h-screen flex-col">
-    <AppNavbar :sections="sections" :active="activeSection" @navigate="navigate" @options="optionsOpen = true; optionsGame = undefined">
+    <AppNavbar :sections="sections" :active="activeSection" @navigate="navigate" @options="optionsGame = undefined; optionsCategory = undefined; optionsOpen = true">
       <component :is="action" v-for="(action, index) in actions" :key="index" />
     </AppNavbar>
     <component :is="notice" v-for="(notice, index) in notices" :key="`notice-${index}`" />
@@ -68,7 +70,7 @@ onBeforeUnmount(() => window.removeEventListener('focus', onFocus))
     </div>
   </div>
 
-  <OptionsDialog v-model:open="optionsOpen" :game="optionsGame" />
+  <OptionsDialog v-model:open="optionsOpen" :game="optionsGame" :category="optionsCategory" />
 
   <div v-if="toast" class="toast toast-end z-50">
     <div

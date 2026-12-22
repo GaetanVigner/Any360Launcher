@@ -12,12 +12,13 @@ import { notices as moduleNotices } from './host'
 /**
  * Big Picture: the same games for a TV or a Steam Deck, made for a
  * controller. Focus starts on a game card in the middle of the screen
- * (the last game played, else the first), the D-pad moves from card to card
- * (rows left/right, shelves and the hero up/down), and the selected card is
- * outlined, enlarged and lit. The hero always shows the selected game; A on a
- * card brings focus to its Play button, X opens that game's settings, Start
- * the menu. B goes back (closing a window, then to the selected card) and
- * never leaves Big Picture: that is the menu's "Quitter Big Picture", as in
+ * (the last game played, else the first). Everything is on lines one under
+ * the other — header, notices, the game's buttons, each shelf —: up / down
+ * change line, left / right move along it (see useSpatialNav), and a line
+ * keeps its place. The selected card is outlined, enlarged and lit, and the
+ * hero always shows its game; A on a card brings focus to its Play button, X
+ * opens that game's settings, Start the menu. B goes back one layer (a
+ * setting, a window), then to the selected card, and never leaves Big Picture: that is the menu's "Quitter Big Picture", as in
  * Steam.
  *
  * A TV screen (useTvScreen): full screen, the whole UI scaled to the screen.
@@ -28,6 +29,7 @@ const root = ref<HTMLElement | null>(null)
 // Modules' notices (LauncherUpdate), inside the view so the controller reaches their buttons.
 const notices = moduleNotices()
 const playButton = ref<HTMLButtonElement | null>(null)
+const settingsButton = ref<HTMLButtonElement | null>(null)
 const exit = () => router.push('/')
 
 // A screen may send a game back (the store's Play: /bigpicture?game=<id>).
@@ -56,9 +58,10 @@ function settings() {
   openOptions()
 }
 
-const { move, back } = useSpatialNav(root, { onBack: () => focusStart(), start: () => startCard() })
+const { move, confirm, back, secondary } = useSpatialNav(root, { onBack: () => focusStart(), start: () => startCard() })
 const gameSettings = () => selected.value !== placeholder && openOptions(selected.value)
-const { connected } = useGamepad({ move, back, secondary: gameSettings, menu: toggleMenu })
+// X: the row's second action in a window, else the selected game's settings.
+const { connected } = useGamepad({ move, confirm, back, secondary: () => secondary() || gameSettings(), menu: toggleMenu })
 
 /** Moving onto a card selects its game. */
 function onFocusIn(event: FocusEvent) {
@@ -72,7 +75,7 @@ function onFocusIn(event: FocusEvent) {
 async function choose(game: Game) {
   selectedId.value = game.id
   await nextTick()
-  playButton.value?.focus()
+  ;(playButton.value?.disabled ? settingsButton.value : playButton.value)?.focus()
 }
 
 /** The card focus starts on: the selected game in the first shelf, else in the library (a game sent back by the store). */
@@ -104,6 +107,10 @@ useTvScreen()
 onMounted(async () => {
   await nextTick()
   focusStart()
+  // Back from a page a settings window opened (controls): that window again, where it was left.
+  if (typeof route.query.settings === 'string') {
+    openOptions(games.value.find(g => g.id === route.query.game), route.query.settings)
+  }
 })
 // The list may arrive after the screen (opening Big Picture at start-up).
 watch(() => games.value.length, async () => {
@@ -124,7 +131,7 @@ defineExpose({ selected, focusStart })
       <span class="badge ml-4" :class="connected ? 'badge-success badge-soft' : 'badge-ghost'">
         {{ connected ? t('bigpicture.gamepadConnected') : t('bigpicture.keyboardHint') }}
       </span>
-      <div class="ml-auto flex items-center gap-2">
+      <div class="ml-auto flex items-center gap-2" data-nav-line>
         <span class="mr-4 text-sm text-base-content/70">{{ clock }}</span>
         <button v-for="section in tvSections" :key="section.id" type="button" data-nav class="btn btn-ghost gap-2" :data-section="section.id" @click="router.push(section.tv!)">
           <Store v-if="section.id === 'store'" class="size-5" aria-hidden="true" /> {{ section.label }}
@@ -138,7 +145,9 @@ defineExpose({ selected, focusStart })
       </div>
     </header>
 
-    <component :is="notice" v-for="(notice, index) in notices" :key="`notice-${index}`" tv />
+    <div v-for="(notice, index) in notices" :key="`notice-${index}`" data-nav-line>
+      <component :is="notice" tv />
+    </div>
 
     <section class="relative mx-10 overflow-hidden rounded-box">
       <div class="h-[11rem] w-full">
@@ -150,7 +159,7 @@ defineExpose({ selected, focusStart })
           <span v-if="selected.playtimeMinutes !== undefined" class="flex items-center gap-2"><Clock class="size-4" /> {{ formatPlaytime(selected.playtimeMinutes) }}</span>
           <span v-if="selected.achievements" class="flex items-center gap-2"><Trophy class="size-4" /> {{ selected.achievements.unlocked }}/{{ selected.achievements.total }}</span>
         </div>
-        <div class="flex gap-3">
+        <div class="flex gap-3" data-nav-line>
           <button
             ref="playButton"
             type="button"
@@ -162,6 +171,7 @@ defineExpose({ selected, focusStart })
             <Play class="size-5" aria-hidden="true" /> {{ selected.state === 'running' ? t('bigpicture.running') : t('bigpicture.play') }}
           </button>
           <button
+            ref="settingsButton"
             type="button"
             data-nav
             class="btn btn-lg gap-2"
@@ -191,7 +201,7 @@ defineExpose({ selected, focusStart })
     ]" />
 
     <dialog ref="menu" class="modal" :aria-label="t('bigpicture.menu')" data-menu>
-      <div class="modal-box flex max-w-md flex-col gap-2" data-nav-group="menu">
+      <div class="modal-box flex max-w-md flex-col gap-2" >
         <h2 class="mb-2 font-display text-2xl font-semibold">{{ t('bigpicture.menu') }}</h2>
         <button type="button" data-nav class="btn btn-ghost btn-lg justify-start gap-3" @click="settings">
           <Settings class="size-5" aria-hidden="true" /> {{ t('bigpicture.settings') }}
