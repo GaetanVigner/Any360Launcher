@@ -97,7 +97,7 @@ public sealed class StoreService(CatalogClient catalog, Installer installer, Job
         // Covers and banners into the bundles: a few small files, in parallel, at most a few seconds.
         var art = Task.WhenAll(file.Titles.Select(async t =>
         {
-            // New artwork, or a new release state, for a game already installed: its manifest follows.
+            // New artwork, or a catalog entry changed (release state, packs, features, options, arguments), for a game already installed: its manifest follows.
             if (await StoreArt.SyncAsync(t, catalog) > 0 || Installer.ManifestIsBehind(t))
             {
                 Installer.WriteManifestIfReady(t);

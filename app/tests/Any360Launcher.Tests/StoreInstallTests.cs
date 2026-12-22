@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Any360Launcher.Core;
+using NetVue.Core;
 using Library;
 using Store;
 
@@ -462,6 +463,96 @@ public sealed class InstallerTests
         Assert.False(library().Supports(GameFeatures.GameLanguage));
         Assert.True(Installer.ManifestIsBehind(features with { Features = ["fpsOverlay", "fsr", "gameLanguage"] }));
         Assert.True(Installer.ManifestIsBehind(before));
+    }
+
+    [Fact]
+    public async Task An_installed_game_follows_the_catalog_s_options_and_arguments()
+    {
+        // Installed when the catalog mapped only fpsLimit: the launch gets no scale argument.
+        var id = NewId();
+        var before = Title(id);
+        var installer = new Installer(new FakeGitHub(BuildZip()));
+        await installer.DownloadBuildAsync(before, null, new JobProgress(), CancellationToken.None);
+        await installer.ActivateDiscAsync(before, Iso(), null, new JobProgress(), CancellationToken.None);
+        var library = () => new LibraryFolders().Load().Single(g => g.Id == id);
+        var effective = new Dictionary<string, string> { ["fpsLimit"] = "60", ["scale"] = "2" };
+        Assert.Equal(["--fps=60"], library().ArgumentsFor(effective));
+        Assert.False(Installer.ManifestIsBehind(before));
+
+        // The catalog now maps scale too: the manifest is behind until written again, then the launch gets it.
+        var mapped = before with { Options = [new ManifestOption("fpsLimit", "--fps={value}"), new ManifestOption("scale", "--any360_gpu_scale={value}")] };
+        Assert.True(Installer.ManifestIsBehind(mapped));
+        Assert.True(Installer.WriteManifestIfReady(mapped));
+        Assert.False(Installer.ManifestIsBehind(mapped));
+        Assert.Equal(["--fps=60", "--any360_gpu_scale=2"], library().ArgumentsFor(effective));
+
+        // A changed argument of an option, no options at all, and changed fixed arguments are followed the same way.
+        Assert.True(Installer.ManifestIsBehind(mapped with { Options = [new ManifestOption("fpsLimit", "--frame_rate={value}")] }));
+        Assert.True(Installer.ManifestIsBehind(mapped with { Options = null }));
+        var arguments = mapped with { Arguments = [.. mapped.Arguments!, "--any360_gpu_vblank_hz=1000"] };
+        Assert.True(Installer.ManifestIsBehind(arguments));
+        Assert.True(Installer.WriteManifestIfReady(arguments));
+        Assert.False(Installer.ManifestIsBehind(arguments));
+        Assert.Contains("--any360_gpu_vblank_hz=1000", library().Arguments!);
+    }
+
+    [Fact]
+    public async Task An_option_adds_the_arguments_of_its_value()
+    {
+        var id = NewId();
+        var unlimited = Title(id) with { Options =
+        [
+            new ManifestOption("fpsLimit", "--fps={value}", new() { ["0"] = ["--any360_gpu_vblank_hz=1000", "--vsync=false"] }),
+            new ManifestOption("vsync", "", new() { ["false"] = ["--vsync=false"] }),
+        ] };
+        var installer = new Installer(new FakeGitHub(BuildZip()));
+        await installer.DownloadBuildAsync(unlimited, null, new JobProgress(), CancellationToken.None);
+        await installer.ActivateDiscAsync(unlimited, Iso(), null, new JobProgress(), CancellationToken.None);
+        var game = new LibraryFolders().Load().Single(g => g.Id == id);
+        Assert.Equal(unlimited.Options, game.Options!);
+        Assert.False(Installer.ManifestIsBehind(unlimited));
+
+        Assert.Equal(["--fps=0", "--any360_gpu_vblank_hz=1000", "--vsync=false"], game.ArgumentsFor(new Dictionary<string, string> { ["fpsLimit"] = "0" }));
+        Assert.Equal(["--fps=60"], game.ArgumentsFor(new Dictionary<string, string> { ["fpsLimit"] = "60", ["vsync"] = "true" }));
+        Assert.Equal(["--vsync=false"], game.ArgumentsFor(new Dictionary<string, string> { ["vsync"] = "false" }));
+
+        // A changed per-value argument makes the manifest behind.
+        Assert.True(Installer.ManifestIsBehind(unlimited with { Options =
+        [
+            new ManifestOption("fpsLimit", "--fps={value}", new() { ["0"] = ["--any360_gpu_vblank_hz=500", "--vsync=false"] }),
+            unlimited.Options![1],
+        ] }));
+    }
+
+    [Fact]
+    public void A_manifest_option_without_values_still_reads()
+    {
+        var old = NetVueJson.Deserialize<ManifestOption>("""{"key":"fpsLimit","argument":"--fps={value}"}""")!;
+        Assert.Equal(new ManifestOption("fpsLimit", "--fps={value}"), old);
+        Assert.Equal(["--fps=0"], old.ArgumentsFor("0"));
+        var withValues = NetVueJson.Deserialize<ManifestOption>("""{"key":"fpsLimit","argument":"--fps={value}","values":{"0":["--a","--b"]}}""")!;
+        Assert.Equal(["--fps=0", "--a", "--b"], withValues.ArgumentsFor("0"));
+        Assert.Equal(withValues, NetVueJson.Deserialize<ManifestOption>(Encoding.UTF8.GetString(NetVueJson.SerializeToUtf8Bytes(withValues))));
+        Assert.NotEqual(old, withValues);
+    }
+
+    [Fact]
+    public void The_catalog_s_options_are_checked()
+    {
+        var bad = Title(NewId()) with { Options =
+        [
+            new ManifestOption("fpsLimit", "--fps={value}"),
+            new ManifestOption("fpsLimit", "--again={value}"),
+            new ManifestOption("", "--x"),
+            new ManifestOption("vsync", ""),
+            new ManifestOption("scale", "", new() { ["2"] = [] }),
+        ] };
+        var errors = Catalog.Validate(new CatalogFile(1, [bad]));
+        Assert.Contains(errors, e => e.Contains("option fpsLimit listed twice"));
+        Assert.Contains(errors, e => e.Contains("an option has no key"));
+        Assert.Contains(errors, e => e.Contains("option vsync needs an argument or values"));
+        Assert.Contains(errors, e => e.Contains("option scale value '2' needs arguments"));
+        Assert.Empty(Catalog.Validate(new CatalogFile(1, [Title(NewId()) with { Options = [new ManifestOption("vsync", "", new() { ["false"] = ["--vsync=false"] })] }])));
     }
 
     [Fact]

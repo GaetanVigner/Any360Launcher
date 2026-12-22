@@ -14,7 +14,8 @@ namespace Store;
 ///     "assets": [ { "os": "windows", "name": "Crackdown-*-windows-x64.zip" } ],
 ///     "executable": [ { "os": "windows", "path": "crackdown.exe" } ],
 ///     "arguments": ["--game_data_root={game}", "--user_data_root={userData}"],
-///     "options": [ { "key": "fpsLimit", "argument": "--crackdown_frame_rate={value}" } ],
+///     "options": [ { "key": "fpsLimit", "argument": "--crackdown_frame_rate={value}",
+///                    "values": { "0": ["--any360_gpu_vblank_hz=1000"] } } ],
 ///     "saves": "{userData}",
 ///     "cover": "art/crackdown/cover.jpg", "hero": "art/crackdown/hero.jpg",
 ///     "glyphs": true, "state": "beta",
@@ -154,6 +155,34 @@ public static partial class Catalog
                 if (string.IsNullOrWhiteSpace(dlc?.Name))
                 {
                     errors.Add($"{at}: dlc {dlc?.ContentId} has no name");
+                }
+            }
+
+            var keys = new HashSet<string>();
+            foreach (var option in t.Options ?? [])
+            {
+                if (string.IsNullOrWhiteSpace(option?.Key))
+                {
+                    errors.Add($"{at}: an option has no key");
+                    continue;
+                }
+
+                if (!keys.Add(option.Key))
+                {
+                    errors.Add($"{at}: option {option.Key} listed twice");
+                }
+
+                if (option.Argument is null || (option.Argument.Length == 0 && option.Values is not { Count: > 0 }))
+                {
+                    errors.Add($"{at}: option {option.Key} needs an argument or values");
+                }
+
+                foreach (var (value, arguments) in option.Values ?? [])
+                {
+                    if (arguments is not { Count: > 0 } || arguments.Any(string.IsNullOrWhiteSpace))
+                    {
+                        errors.Add($"{at}: option {option.Key} value '{value}' needs arguments");
+                    }
                 }
             }
 

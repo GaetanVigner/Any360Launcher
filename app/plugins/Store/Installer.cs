@@ -246,16 +246,19 @@ public sealed class Installer(HttpMessageHandler? handler = null)
         return true;
     }
 
-    /// <summary>True when the game's manifest is there but does not carry the catalog's release state, add-on packs or features yet.</summary>
+    /// <summary>True when the game's manifest is there but does not carry the catalog's release state, add-on packs, features, options or arguments yet.</summary>
     public static bool ManifestIsBehind(CatalogTitle title)
     {
-        var file = InstallPaths.For(title.Id).Manifest;
+        var paths = InstallPaths.For(title.Id);
+        var file = paths.Manifest;
         try
         {
             return File.Exists(file)
                 && NetVueJson.Deserialize<ManifestCatalogFields>(File.ReadAllText(file)) is { } written
                 && (written.ReleaseState != title.State || !SameDlc(written.Dlc, title.Dlc)
-                    || !(written.Features ?? ["*"]).SequenceEqual(title.Features ?? ["*"]));
+                    || !(written.Features ?? ["*"]).SequenceEqual(title.Features ?? ["*"])
+                    || !(written.Options ?? []).SequenceEqual(title.Options ?? [])
+                    || !(written.Arguments ?? []).SequenceEqual((title.Arguments ?? []).Select(a => Catalog.Resolve(a, paths))));
         }
         catch
         {
@@ -266,7 +269,9 @@ public sealed class Installer(HttpMessageHandler? handler = null)
     private static bool SameDlc(List<DlcSpec>? written, List<DlcSpec>? catalog) =>
         (written ?? []).SequenceEqual(catalog ?? []);
 
-    internal sealed record ManifestCatalogFields(string? ReleaseState = null, List<DlcSpec>? Dlc = null, List<string>? Features = null);
+    internal sealed record ManifestCatalogFields(
+        string? ReleaseState = null, List<DlcSpec>? Dlc = null, List<string>? Features = null,
+        List<ManifestOption>? Options = null, List<string>? Arguments = null);
 
     public static InstalledRelease? ReadRelease(InstallPaths paths)
     {

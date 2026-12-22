@@ -202,8 +202,9 @@ public sealed record GameManifest(
             : Path.GetDirectoryName(executable)!;
 
     /// <summary>
-    /// The extra arguments for <paramref name="effective"/> option values:
-    /// one per option this manifest maps, with {value} substituted.
+    /// The extra arguments for <paramref name="effective"/> option values: for
+    /// each option this manifest maps, its argument with {value} substituted,
+    /// then the arguments it adds for that value.
     /// </summary>
     public IEnumerable<string> ArgumentsFor(IReadOnlyDictionary<string, string> effective)
     {
@@ -211,7 +212,10 @@ public sealed record GameManifest(
         {
             if (effective.TryGetValue(option.Key, out var value) && value.Length > 0)
             {
-                yield return option.Argument.Replace("{value}", value, StringComparison.Ordinal);
+                foreach (var argument in option.ArgumentsFor(value))
+                {
+                    yield return argument;
+                }
             }
         }
     }
@@ -291,8 +295,37 @@ public sealed record GameManifest(
         : "linux";
 }
 
-/// <summary>A launcher option this game accepts, and the argument that carries it ({value} is substituted).</summary>
-public sealed record ManifestOption(string Key, string Argument);
+/// <summary>
+/// A launcher option this game accepts: <paramref name="Argument"/> carries its value ({value} is substituted; empty:
+/// none), and <paramref name="Values"/> adds arguments for given values (for example "0", unlimited:
+/// ["--any360_gpu_vblank_hz=1000"]). Two options are equal when their key, argument and per-value arguments are.
+/// </summary>
+public sealed record ManifestOption(string Key, string Argument, Dictionary<string, List<string>>? Values = null)
+{
+    /// <summary>The arguments for <paramref name="value"/>: the substituted argument, then the value's own.</summary>
+    public IEnumerable<string> ArgumentsFor(string value)
+    {
+        if (Argument.Length > 0)
+        {
+            yield return Argument.Replace("{value}", value, StringComparison.Ordinal);
+        }
+
+        if (Values is not null && Values.TryGetValue(value, out var extra))
+        {
+            foreach (var argument in extra)
+            {
+                yield return argument;
+            }
+        }
+    }
+
+    public bool Equals(ManifestOption? other) =>
+        other is not null && Key == other.Key && Argument == other.Argument
+        && (Values?.Count ?? 0) == (other.Values?.Count ?? 0)
+        && (Values ?? []).All(v => other.Values!.TryGetValue(v.Key, out var o) && v.Value.SequenceEqual(o));
+
+    public override int GetHashCode() => HashCode.Combine(Key, Argument, Values?.Count ?? 0);
+}
 
 /// <summary>
 /// A known add-on pack (Marketplace content) of a title, in a game manifest and in the store's catalog ("dlc").
