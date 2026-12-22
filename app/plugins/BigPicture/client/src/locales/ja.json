@@ -4,7 +4,8 @@
   "gamepadConnected": "コントローラー接続済み",
   "keyboardHint": "キーボード：矢印キー、Enter、Esc",
   "settings": "設定",
-  "desktop": "デスクトップ",
+  "menu": "メニュー",
+  "quit": "Big Picture を終了",
   "play": "プレイ",
   "running": "実行中",
   "gameSettings": "ゲーム設定",
@@ -15,7 +16,6 @@
   "hints": {
     "select": "選択",
     "gameSettings": "ゲーム設定",
-    "settings": "設定",
     "back": "戻る"
   },
   "options": {

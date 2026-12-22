@@ -4,7 +4,8 @@
   "gamepadConnected": "手柄已连接",
   "keyboardHint": "键盘：方向键、Enter、Esc",
   "settings": "设置",
-  "desktop": "桌面",
+  "menu": "菜单",
+  "quit": "退出 Big Picture",
   "play": "开始游戏",
   "running": "运行中",
   "gameSettings": "游戏设置",
@@ -15,7 +16,6 @@
   "hints": {
     "select": "选择",
     "gameSettings": "游戏设置",
-    "settings": "设置",
     "back": "返回"
   },
   "options": {

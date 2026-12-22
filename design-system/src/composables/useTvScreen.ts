@@ -17,14 +17,27 @@ type KeyboardLock = { lock?: (keys?: string[]) => Promise<void>; unlock?: () => 
  * start-up or by a controller connecting) the browser may refuse: the window
  * is then left as it is, and Steam's game mode is full screen anyway. Escape
  * stays the screens' "back" key (Keyboard Lock where available) instead of
- * leaving full screen.
+ * leaving full screen; WebKitGTK leaves it all the same, so a TV screen that
+ * lost full screen takes it back, at once or (when the browser wants a
+ * gesture) on the next key or click.
  */
 export function useTvScreen() {
+  const restore = () => {
+    if (!document.fullscreenElement && document.hasFocus() && location.hash.startsWith(TV_ROUTE)) {
+      void enterFullscreen()
+    }
+  }
   onMounted(() => {
     document.documentElement.classList.add('any360-tv')
     void enterFullscreen()
+    document.addEventListener('fullscreenchange', restore)
+    window.addEventListener('keyup', restore)
+    window.addEventListener('pointerup', restore)
   })
   onBeforeUnmount(() => {
+    document.removeEventListener('fullscreenchange', restore)
+    window.removeEventListener('keyup', restore)
+    window.removeEventListener('pointerup', restore)
     document.documentElement.classList.remove('any360-tv')
     // After the route change: is the next screen a TV screen too?
     window.setTimeout(() => {

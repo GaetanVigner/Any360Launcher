@@ -4,7 +4,8 @@
   "gamepadConnected": "Controller connected",
   "keyboardHint": "Keyboard: arrows, Enter, Esc",
   "settings": "Settings",
-  "desktop": "Desktop",
+  "menu": "Menu",
+  "quit": "Exit Big Picture",
   "play": "Play",
   "running": "Running",
   "gameSettings": "Game settings",
@@ -15,7 +16,6 @@
   "hints": {
     "select": "Select",
     "gameSettings": "Game settings",
-    "settings": "Settings",
     "back": "Back"
   },
   "options": {

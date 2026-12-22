@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Clock, LogOut, Play, Settings, SlidersHorizontal, Store, Trophy } from 'lucide-vue-next'
+import { Clock, LogOut, Menu, Play, Settings, SlidersHorizontal, Store, Trophy } from 'lucide-vue-next'
 import {
   ButtonHints, GameCover, GameShelf, formatPlaytime, locale, useGamepad, useSpatialNav, useTvScreen, type Game,
 } from '@any360/ui'
@@ -16,7 +16,9 @@ import { notices as moduleNotices } from './host'
  * (rows left/right, shelves and the hero up/down), and the selected card is
  * outlined, enlarged and lit. The hero always shows the selected game; A on a
  * card brings focus to its Play button, X opens that game's settings, Start
- * the launcher's settings, B goes back (closing a window first).
+ * the menu. B goes back (closing a window, then to the selected card) and
+ * never leaves Big Picture: that is the menu's "Quitter Big Picture", as in
+ * Steam.
  *
  * A TV screen (useTvScreen): full screen, the whole UI scaled to the screen.
  */
@@ -40,9 +42,23 @@ const selected = computed(() =>
   games.value.find(g => g.id === selectedId.value) ?? recent.value[0] ?? games.value[0] ?? placeholder)
 const title = computed(() => (selected.value === placeholder ? t('bigpicture.noGame') : selected.value.title))
 
-const { move, back } = useSpatialNav(root, { onBack: exit, start: () => startCard() })
+/** The menu (Start): the launcher's settings, and the only way out of Big Picture. */
+const menu = ref<HTMLDialogElement | null>(null)
+function toggleMenu() {
+  if (menu.value?.open) {
+    menu.value.close()
+  } else if (!document.querySelector('dialog[open]')) {
+    menu.value?.showModal()
+  }
+}
+function settings() {
+  menu.value?.close()
+  openOptions()
+}
+
+const { move, back } = useSpatialNav(root, { onBack: () => focusStart(), start: () => startCard() })
 const gameSettings = () => selected.value !== placeholder && openOptions(selected.value)
-const { connected } = useGamepad({ move, back, secondary: gameSettings, menu: () => openOptions() })
+const { connected } = useGamepad({ move, back, secondary: gameSettings, menu: toggleMenu })
 
 /** Moving onto a card selects its game. */
 function onFocusIn(event: FocusEvent) {
@@ -116,8 +132,8 @@ defineExpose({ selected, focusStart })
         <button type="button" data-nav class="btn btn-ghost gap-2" @click="openOptions()">
           <Settings class="size-5" aria-hidden="true" /> {{ t('bigpicture.settings') }}
         </button>
-        <button type="button" data-nav class="btn btn-ghost gap-2" @click="exit">
-          <LogOut class="size-5" aria-hidden="true" /> {{ t('bigpicture.desktop') }}
+        <button type="button" data-nav class="btn btn-ghost gap-2" data-menu-button @click="toggleMenu">
+          <Menu class="size-5" aria-hidden="true" /> {{ t('bigpicture.menu') }}
         </button>
       </div>
     </header>
@@ -170,8 +186,20 @@ defineExpose({ selected, focusStart })
     <ButtonHints :hints="[
       { button: 'A', label: t('bigpicture.hints.select') },
       { button: 'X', label: t('bigpicture.hints.gameSettings') },
-      { button: 'Start', label: t('bigpicture.hints.settings') },
+      { button: 'Start', label: t('bigpicture.menu') },
       { button: 'B', label: t('bigpicture.hints.back') },
     ]" />
+
+    <dialog ref="menu" class="modal" :aria-label="t('bigpicture.menu')" data-menu>
+      <div class="modal-box flex max-w-md flex-col gap-2" data-nav-group="menu">
+        <h2 class="mb-2 font-display text-2xl font-semibold">{{ t('bigpicture.menu') }}</h2>
+        <button type="button" data-nav class="btn btn-ghost btn-lg justify-start gap-3" @click="settings">
+          <Settings class="size-5" aria-hidden="true" /> {{ t('bigpicture.settings') }}
+        </button>
+        <button type="button" data-nav class="btn btn-ghost btn-lg justify-start gap-3" data-quit @click="exit">
+          <LogOut class="size-5" aria-hidden="true" /> {{ t('bigpicture.quit') }}
+        </button>
+      </div>
+    </dialog>
   </div>
 </template>

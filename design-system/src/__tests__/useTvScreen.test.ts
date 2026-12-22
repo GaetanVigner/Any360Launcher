@@ -55,6 +55,27 @@ describe('useTvScreen', () => {
     expect(exit).toHaveBeenCalledTimes(1)
   })
 
+  it('takes full screen back when the browser drops it (Escape in WebKitGTK), not once left', async () => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+    location.hash = '#/bigpicture'
+    const wrapper = mount(Screen)
+    await flushPromises()
+    request.mockRejectedValueOnce(new TypeError('needs a gesture'))
+    fullscreen = null
+    document.dispatchEvent(new Event('fullscreenchange'))
+    await flushPromises()
+    expect(fullscreen).toBeNull() // refused: the next key or click asks again
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape' }))
+    await flushPromises()
+    expect(fullscreen).not.toBeNull()
+
+    await leave(wrapper, '#/')
+    request.mockClear()
+    document.dispatchEvent(new Event('fullscreenchange'))
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'a' }))
+    expect(request).not.toHaveBeenCalled()
+  })
+
   it('without a user gesture (refused), the window stays as it is and the screen still works', async () => {
     request.mockRejectedValueOnce(new TypeError('Permissions check failed'))
     const wrapper = mount(Screen)

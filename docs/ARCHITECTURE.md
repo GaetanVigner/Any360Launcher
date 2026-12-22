@@ -159,6 +159,10 @@ la plus récente.
 `SteamGamepadUI`). Le module BigPicture s'ouvre seul en mode TV (option
 `bigPictureOnTv`).
 
+B (Échap) ne quitte jamais Big Picture : il ferme une fenêtre, puis revient à la
+carte du jeu choisi. On en sort par le menu (Start, ou son bouton dans
+l'en-tête) > « Quitter Big Picture », comme sur Steam.
+
 ## Mise à jour du launcher (module LauncherUpdate)
 
 L'édition Open se met à jour depuis les releases GitHub du launcher. Le module

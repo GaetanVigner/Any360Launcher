@@ -4,7 +4,8 @@
   "gamepadConnected": "Геймпад подключён",
   "keyboardHint": "Клавиатура: стрелки, Enter, Esc",
   "settings": "Настройки",
-  "desktop": "Рабочий стол",
+  "menu": "Меню",
+  "quit": "Выйти из Big Picture",
   "play": "Играть",
   "running": "Запущена",
   "gameSettings": "Настройки игры",
@@ -15,7 +16,6 @@
   "hints": {
     "select": "Выбрать",
     "gameSettings": "Настройки игры",
-    "settings": "Настройки",
     "back": "Назад"
   },
   "options": {

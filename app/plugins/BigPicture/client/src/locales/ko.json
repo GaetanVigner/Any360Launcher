@@ -4,7 +4,8 @@
   "gamepadConnected": "컨트롤러 연결됨",
   "keyboardHint": "키보드: 화살표, Enter, Esc",
   "settings": "설정",
-  "desktop": "데스크톱",
+  "menu": "메뉴",
+  "quit": "Big Picture 종료",
   "play": "플레이",
   "running": "실행 중",
   "gameSettings": "게임 설정",
@@ -15,7 +16,6 @@
   "hints": {
     "select": "선택",
     "gameSettings": "게임 설정",
-    "settings": "설정",
     "back": "뒤로"
   },
   "options": {
