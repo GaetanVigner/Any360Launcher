@@ -106,14 +106,14 @@ async function set(key: string, next: string | null) {
       :class="tv ? 'h-screen max-h-none w-screen max-w-none flex-col rounded-none' : 'h-[80vh] max-w-5xl'"
     >
       <div class="flex min-h-0 flex-1">
-      <aside class="flex w-56 shrink-0 flex-col border-r border-base-content/5 bg-base-200 p-3">
+      <aside class="flex w-56 shrink-0 flex-col border-r border-base-content/5 bg-base-200 p-3" data-nav-group="menu">
         <p class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-base-content/60">
           {{ game ? t('launcher.options.gameTitle') : t('launcher.options.title') }}
         </p>
         <p v-if="game" class="truncate px-3 pb-2 font-display font-semibold">{{ game.title }}</p>
         <ul class="menu w-full">
           <li v-for="item in categories" :key="item.id">
-            <button type="button" data-nav :class="{ 'menu-active': category === item.id }" @click="category = item.id">
+            <button type="button" data-nav :class="{ 'menu-active': category === item.id }" :aria-current="category === item.id ? 'true' : undefined" @click="category = item.id">
               <component :is="item.icon" class="size-4" aria-hidden="true" /> {{ item.label }}
             </button>
           </li>
@@ -123,7 +123,7 @@ async function set(key: string, next: string | null) {
         </p>
       </aside>
 
-      <section class="flex min-w-0 flex-1 flex-col">
+      <section class="flex min-w-0 flex-1 flex-col" data-nav-group="content" data-nav-back="menu">
         <header class="flex items-center gap-3 border-b border-base-content/5 px-6 py-4">
           <h2 class="font-display text-xl font-semibold">{{ categories.find(c => c.id === category)?.label }}</h2>
           <form method="dialog" class="ml-auto">

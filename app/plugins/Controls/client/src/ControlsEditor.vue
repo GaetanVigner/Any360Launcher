@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Gamepad2, Keyboard as KeyboardIcon, RotateCcw, TriangleAlert } from 'lucide-vue-next'
 import { getOptions, notify, setOption } from '@any360/launcher'
+import { isMirroredPadKey } from '@any360/ui'
 import ControllerDiagram from './ControllerDiagram.vue'
 import { tr } from './i18n'
 import { ANCHORS, VIEWBOX } from './anchors'
@@ -378,6 +379,13 @@ function onKey(event: KeyboardEvent) {
       const source = keyName(event)
       if (source) assignKey(source)
     }
+    return
+  }
+
+  // Steam's keyboard mirror of a controller press already handled: dropped, default action included.
+  if (isMirroredPadKey(event)) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
     return
   }
 

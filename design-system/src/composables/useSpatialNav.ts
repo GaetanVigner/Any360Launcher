@@ -1,4 +1,5 @@
 import { onBeforeUnmount, onMounted, type Ref } from 'vue'
+import { isMirroredPadKey } from './padActivity'
 
 export type Direction = 'up' | 'down' | 'left' | 'right'
 
@@ -17,6 +18,12 @@ const keyToDirection: Record<string, Direction> = {
  *
  * Every component marks its focus stops with `data-nav`; nothing else is
  * needed for a screen to be navigable with a controller.
+ *
+ * Columns: a container marked `data-nav-group` (a window's menu, its
+ * content) keeps up / down inside it — at its end focus stays —; left /
+ * right cross to the next one. B / Escape inside a group marked
+ * `data-nav-back="<group>"` goes back to that group (its `aria-current` stop,
+ * else its first) instead of closing the window: one step back at a time.
  */
 export interface SpatialNavOptions {
   onBack?: () => void
@@ -68,10 +75,18 @@ export function useSpatialNav(root: Ref<HTMLElement | null>, options: SpatialNav
       .filter(el => el.offsetParent !== null)
   }
 
-  /** B / Escape: closes the open modal first, otherwise leaves the screen. */
+  /** B / Escape: back to the column this one returns to, else closes the open modal, else leaves the screen. */
   function back() {
     const modal = openModal()
-    if (modal) {
+    const current = document.activeElement as HTMLElement | null
+    const to = current?.closest<HTMLElement>('[data-nav-back]')?.dataset.navBack
+    const scope: ParentNode = modal ?? root.value ?? document
+    const group = to ? scope.querySelector<HTMLElement>(`[data-nav-group="${to}"]`) : null
+    const stops = group ? [...group.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])')] : []
+    const target = stops.find(el => el.getAttribute('aria-current') === 'true' || el.getAttribute('aria-current') === 'page') ?? stops[0]
+    if (target) {
+      target.focus({ preventScroll: false })
+    } else if (modal) {
       modal.close()
     } else {
       options.onBack?.()
@@ -101,9 +116,18 @@ export function useSpatialNav(root: Ref<HTMLElement | null>, options: SpatialNav
     const fx = from.left + from.width / 2
     const fy = from.top + from.height / 2
 
+    // Up / down stay in the current column (data-nav-group): at its end, focus stays (left / right change column).
+    const column = direction === 'up' || direction === 'down' ? current.closest('[data-nav-group]') : null
+    const ahead = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect()
+      return direction === 'up' ? r.top + r.height / 2 < fy - 1 : r.top + r.height / 2 > fy + 1
+    }
+    const inColumn = column ? all.filter(el => el !== current && column.contains(el) && ahead(el)) : []
+    const pool = column ? inColumn : all
+
     let best: HTMLElement | undefined
     let bestScore = Number.POSITIVE_INFINITY
-    for (const el of all) {
+    for (const el of pool) {
       if (el === current) {
         continue
       }
@@ -136,6 +160,13 @@ export function useSpatialNav(root: Ref<HTMLElement | null>, options: SpatialNav
   }
 
   function onKeydown(event: KeyboardEvent) {
+    // Steam's keyboard mirror of a controller press already handled through the Gamepad API: drop it, default
+    // action included (Enter clicking again, Escape closing a window).
+    if (isMirroredPadKey(event)) {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      return
+    }
     const direction = keyToDirection[event.key]
     if (direction) {
       // Text fields keep their own left/right.
@@ -152,8 +183,9 @@ export function useSpatialNav(root: Ref<HTMLElement | null>, options: SpatialNav
     }
   }
 
-  onMounted(() => window.addEventListener('keydown', onKeydown))
-  onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+  // Capture: before any other handler of the page sees a mirrored key.
+  onMounted(() => window.addEventListener('keydown', onKeydown, true))
+  onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown, true))
 
   return { move, focusFirst, back }
 }

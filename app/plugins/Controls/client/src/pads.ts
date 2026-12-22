@@ -1,4 +1,5 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { notePadInput } from '@any360/ui'
 import { POSITIONS, type Position } from './layout'
 
 /**
@@ -135,6 +136,9 @@ export function usePads(handlers: PadHandlers, navigating: () => boolean = () =>
       const before = previous.get(pad.index) ?? down
       previous.set(pad.index, down)
       const stick = stickDirection(raw)
+      if (down.size || stick) {
+        notePadInput(now) // Steam's keyboard mirror of it is dropped meanwhile.
+      }
       if ([...down].some(p => !before.has(p)) || stick) {
         handlers.touched?.(pad)
       }

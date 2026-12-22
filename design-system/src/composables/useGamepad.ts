@@ -1,5 +1,6 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Direction } from './useSpatialNav'
+import { notePadInput } from './padActivity'
 
 /** Standard-mapping indices (https://w3c.github.io/gamepad/#remapping). */
 const BUTTON = { a: 0, b: 1, x: 2, y: 3, start: 9, up: 12, down: 13, left: 14, right: 15 } as const
@@ -58,6 +59,10 @@ export function useGamepad(handlers: GamepadHandlers) {
     if (pad && previous === null) {
       previous = pad.buttons.map(b => b.pressed)
     } else if (pad) {
+      // In use: Steam's keyboard mirror of this input is dropped meanwhile (padActivity).
+      if (pad.buttons.some(b => b.pressed) || pad.axes.some(a => Math.abs(a) > 0.3)) {
+        notePadInput(now)
+      }
       const direction = directionOf(pad)
       if (!direction) {
         held = undefined
