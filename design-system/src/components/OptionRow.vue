@@ -8,6 +8,10 @@ import { RotateCcw } from 'lucide-vue-next'
  * where the value comes from — "Global" (inherited) or "Personnalisé" (set
  * for this game) — with a button to go back to the global value, which is how
  * per-game overrides stay visible and undoable.
+ *
+ * In Big Picture the row is what the controller selects (data-nav-row, see
+ * useSpatialNav): left / right change its control, X goes back to the global
+ * value.
  */
 withDefaults(defineProps<{
   label: string
@@ -20,7 +24,7 @@ defineEmits<{ reset: [] }>()
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-base-content/5 py-4 last:border-b-0">
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-base-content/5 py-4 last:border-b-0" data-nav-row tabindex="-1">
     <div class="min-w-48 flex-1">
       <p class="font-medium">{{ label }}</p>
       <p v-if="description" class="text-xs text-base-content/60">{{ description }}</p>
@@ -35,7 +39,7 @@ defineEmits<{ reset: [] }>()
         <span class="badge badge-primary badge-soft badge-sm">{{ t('ui.options.custom') }}</span>
         <button
           type="button"
-          data-nav
+          data-nav-secondary
           class="btn btn-ghost btn-xs btn-square"
           :aria-label="t('ui.options.backToGlobal')"
           :title="t('ui.options.backToGlobal')"

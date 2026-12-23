@@ -163,6 +163,22 @@ B (Échap) ne quitte jamais Big Picture : il ferme une fenêtre, puis revient à
 carte du jeu choisi. On en sort par le menu (Start, ou son bouton dans
 l'en-tête) > « Quitter Big Picture », comme sur Steam.
 
+La navigation (`useSpatialNav`) est celle d'un menu de jeu, par l'ordre des
+éléments et jamais par leur position à l'écran :
+
+- **Couches** (`data-nav-layer`, ou une fenêtre ouverte) : A entre dans la couche du
+  dessous (`data-nav-enter`), et seul B en sort (`data-nav-back`), une à la fois.
+- **Lignes** : haut / bas passent d'une ligne à la suivante, sans en sauter. Une rangée
+  (`data-nav-line` : jeux, barre de boutons) se parcourt avec gauche / droite et
+  garde sa place : droite puis gauche ramène au point de départ.
+- **Réglages** (`data-nav-row`) : la ligne entière est choisie, gauche / droite changent sa
+  valeur (`OptionChoice` : pas de liste déroulante), X revient au réglage global. Un
+  champ de texte, plusieurs boutons ou un titre du magasin forment une couche.
+
+Le plein écran est celui de la fenêtre, demandé à la coquille NetVue
+(`/__netvue/window/fullscreen/on`). Avec celui de la page, WebKitGTK garde Échap (que
+Steam envoie pour B) et quitte le plein écran sans pouvoir le reprendre.
+
 ## Mise à jour du launcher (module LauncherUpdate)
 
 L'édition Open se met à jour depuis les releases GitHub du launcher. Le module
@@ -433,7 +449,7 @@ copie `assets/glyphs` : Xbox 360, Xbox, PS3/4/5, Switch, Steam Controller, Steam
   manette utilisée, puis LB / RB (ou un clic) changent de joueur ; la manette du joueur affiché vibre brièvement pour
   qu'il la reconnaisse (les manettes qui savent afficher un numéro ou une couleur le feront en jeu, par SDL).
 - **Big Picture** : la fenêtre d'options passe en plein écran avec la barre du bas (◀ ▶ changent une glissière ou
-  une liste, `adjust` de `useSpatialNav`), et Contrôles s'y ouvre en plein écran, des cartes de joueurs (numéro, couleur, manette, disposition commune ou la sienne)
+  une liste, `adjust` de `useSpatialNav`), et Contrôles s'y ouvre en plein écran depuis sa ligne (B y revient), des cartes de joueurs (numéro, couleur, manette, disposition commune ou la sienne)
   et la barre du bas de Big Picture : LB/RB Joueur, A Choisir, Y Par défaut, X Annuler, B Retour, Start Valider
   (chaque indication est aussi un bouton à la souris).
 - **Clavier et souris** : ils rejoignent un joueur comme une nouvelle manette (« Rejoindre avec le clavier et la

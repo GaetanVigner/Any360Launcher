@@ -5,6 +5,8 @@ import { notePadInput } from './padActivity'
 /** Standard-mapping indices (https://w3c.github.io/gamepad/#remapping). */
 const BUTTON = { a: 0, b: 1, x: 2, y: 3, start: 9, up: 12, down: 13, left: 14, right: 15 } as const
 const STICK_THRESHOLD = 0.6
+/** A direction the stick already holds lasts until it is back under this: no second press from a trembling thumb. */
+const STICK_RELEASE = 0.35
 const REPEAT_DELAY_MS = 380
 const REPEAT_RATE_MS = 120
 
@@ -45,12 +47,18 @@ export function useGamepad(handlers: GamepadHandlers) {
   }
 
   function directionOf(pad: Gamepad): Direction | undefined {
+    if (pressed(pad, BUTTON.up)) return 'up'
+    if (pressed(pad, BUTTON.down)) return 'down'
+    if (pressed(pad, BUTTON.left)) return 'left'
+    if (pressed(pad, BUTTON.right)) return 'right'
+    // The stick: the direction it holds, else the one it leans to most (a push to the right is never "up").
     const [x = 0, y = 0] = pad.axes
-    if (pressed(pad, BUTTON.up) || y < -STICK_THRESHOLD) return 'up'
-    if (pressed(pad, BUTTON.down) || y > STICK_THRESHOLD) return 'down'
-    if (pressed(pad, BUTTON.left) || x < -STICK_THRESHOLD) return 'left'
-    if (pressed(pad, BUTTON.right) || x > STICK_THRESHOLD) return 'right'
-    return undefined
+    const along = { up: -y, down: y, left: -x, right: x }
+    if (held && along[held.direction] > STICK_RELEASE && along[held.direction] >= Math.max(Math.abs(x), Math.abs(y)) * 0.7) {
+      return held.direction
+    }
+    const leaning: Direction = Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up')
+    return along[leaning] > STICK_THRESHOLD ? leaning : undefined
   }
 
   function poll(now: number) {

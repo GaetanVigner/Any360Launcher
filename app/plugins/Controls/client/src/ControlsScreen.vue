@@ -6,11 +6,11 @@ import { games } from '@any360/launcher'
 import { useTvScreen } from '@any360/ui'
 import ControlsEditor from './ControlsEditor.vue'
 
-/** The remap page full screen, for Big Picture: B (or Échap outside a choice) goes back to Big Picture. */
+/** The remap page full screen, for Big Picture: B (or Échap outside a choice) goes back to the settings it was opened from. */
 const route = useRoute()
 const router = useRouter()
 const game = computed(() => (typeof route.query.game === 'string' ? games.value.find(g => g.id === route.query.game) : undefined))
-const close = () => router.push('/bigpicture')
+const close = () => router.push({ path: '/bigpicture', query: { settings: 'controls', ...(game.value ? { game: game.value.id } : {}) } })
 
 // A TV screen like Big Picture's own: full screen, the UI scaled to the screen.
 useTvScreen()

@@ -132,14 +132,17 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
     <p v-else-if="empty" class="text-base-content/60">{{ t('store.empty') }}</p>
 
-    <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-5">
-      <article v-for="title in catalog!.titles" :key="title.id" class="card overflow-hidden bg-base-200 shadow-sm">
-        <figure class="aspect-[3.1/1] w-full bg-base-300">
+    <div v-else class="grid gap-5" :class="tv ? 'grid-cols-1' : 'grid-cols-[repeat(auto-fill,minmax(19rem,1fr))]'">
+      <article
+        v-for="title in catalog!.titles" :key="title.id" class="card overflow-hidden bg-base-200 shadow-sm" :class="{ 'card-side': tv }"
+        :data-nav-row="tv ? 'enter' : undefined" :tabindex="tv ? -1 : undefined"
+      >
+        <figure class="bg-base-300" :class="tv ? 'w-96 shrink-0' : 'aspect-[3.1/1] w-full'">
           <GameCover :id="title.id" :title="title.title" :src="title.heroUrl ?? undefined" variant="hero" />
         </figure>
         <div class="card-body min-w-0 gap-2 p-4">
           <div class="flex items-start gap-3">
-            <img v-if="title.coverUrl" :src="title.coverUrl" alt="" class="-mt-12 aspect-[2/3] w-16 shrink-0 rounded-box shadow-lg ring-2 ring-base-200" />
+            <img v-if="title.coverUrl" :src="title.coverUrl" alt="" class="aspect-[2/3] w-16 shrink-0 rounded-box shadow-lg ring-2 ring-base-200" :class="{ '-mt-12': !tv }" />
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2">
                 <h2 class="card-title min-w-0 flex-1 truncate text-base" :title="title.title">{{ title.title }}</h2>
@@ -191,6 +194,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
       v-model:open="choosingOpen"
       :title="choosing?.title.title ?? ''"
       :moving="choosing?.moving"
+      :tv="tv"
       @choose="folder => choosing?.then(folder)"
     />
   </main>

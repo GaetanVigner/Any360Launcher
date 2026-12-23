@@ -30,6 +30,21 @@ const leave = async (wrapper: { unmount: () => void }, hash: string) => {
 }
 
 describe('useTvScreen', () => {
+  it('in the desktop app the window goes full screen by itself: nothing Escape could leave', async () => {
+    const shell = vi.fn(async (_url: string, _init?: RequestInit) => ({ status: 204 }))
+    vi.stubGlobal('fetch', shell)
+    try {
+      const wrapper = mount(Screen)
+      await flushPromises()
+      expect(shell).toHaveBeenLastCalledWith('/__netvue/window/fullscreen/on', { method: 'POST' })
+      expect(request).not.toHaveBeenCalled()
+      await leave(wrapper, '#/')
+      expect(shell).toHaveBeenLastCalledWith('/__netvue/window/fullscreen/off', { method: 'POST' })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('goes full screen, keeps Escape for the screen and scales the UI while shown', async () => {
     const wrapper = mount(Screen)
     await flushPromises()

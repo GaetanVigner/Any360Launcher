@@ -48,7 +48,7 @@ export const status = reactive({ loading: true, error: null as string | null })
 export const sections = reactive<LauncherSection[]>([])
 
 const shell = {
-  openOptions: (_game?: Game) => {},
+  openOptions: (_game?: Game, _category?: string) => {},
   notify: (_message: string, _kind?: 'success' | 'error' | 'info') => {},
 }
 
@@ -57,8 +57,9 @@ export function connectShell(handlers: typeof shell) {
   Object.assign(shell, handlers)
 }
 
-export function openOptions(game?: Game) {
-  shell.openOptions(game)
+/** Opens the options window: a game's, or the launcher's; `category` (video, controls…): inside that one. */
+export function openOptions(game?: Game, category?: string) {
+  shell.openOptions(game, category)
 }
 
 export function notify(message: string, kind: 'success' | 'error' | 'info' = 'info') {

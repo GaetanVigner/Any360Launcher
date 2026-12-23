@@ -95,3 +95,29 @@ html.any360-tv {
   outline: 3px solid var(--color-accent);
   outline-offset: 3px;
 }
+
+/*
+ * Settings in TV mode, as in a game's menu: the whole row is selected, and its
+ * bar or switch is large enough to read from a sofa. (Outside it a row is not
+ * something to select: no outline on a click.)
+ */
+[data-nav-row]:focus {
+  outline: none;
+}
+.any360-tv [data-nav-row]:not(.card) {
+  padding-inline: 1rem;
+  border-radius: var(--radius-box);
+}
+.any360-tv [data-nav-row]:focus,
+.any360-tv [data-nav-row]:focus-within {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+  background: color-mix(in oklab, var(--color-accent) 16%, transparent);
+}
+.any360-tv [data-nav-row] .range {
+  --range-thumb-size: 2.25rem;
+  width: 22rem;
+}
+.any360-tv [data-nav-row] .toggle {
+  --size: 2.5rem;
+}
