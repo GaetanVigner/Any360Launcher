@@ -24,7 +24,7 @@ public static class GameFeatures
     public const string Content = "content";
 
     /// <summary>
-    /// The game's own 2x anti-aliasing drawn as one sample (--any360_guest_msaa_one_sample). Listed only for the
+    /// The game's own 2x anti-aliasing drawn as one sample (--any360_guest_msaa_one_sample), Any360 0.1.1160 and later. Listed only for the
     /// games it was checked on (<see cref="MustBeListed"/>).
     /// </summary>
     public const string GuestMsaaOneSample = "guestMsaaOneSample";
