@@ -126,6 +126,27 @@ describe('OptionsDialog', () => {
     expect(global.get<HTMLInputElement>('input[data-option="fpsOverlay"]').element.disabled).toBe(false)
   })
 
+  it('has the reduced game anti-aliasing off by default, open only for a game whose version supports it', async () => {
+    const game = { id: 'crackdown', title: 'Crackdown' } as never
+    features = ['fsr', 'guestMsaaOneSample']
+    const wrapper = mount(OptionsDialog, { props: { open: false, game } })
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    const toggle = wrapper.get<HTMLInputElement>('input[data-option="guestMsaaOneSample"]')
+    expect(toggle.element.checked).toBe(false)
+    expect(toggle.element.disabled).toBe(false)
+    expect(wrapper.text()).toContain('les bords ne sont plus lissés')  // its cost is stated
+    await toggle.setValue(true)
+    await flushPromises()
+    expect(posted).toEqual([{ game: 'crackdown', key: 'guestMsaaOneSample', value: 'true' }])
+
+    features = ['fsr']
+    const older = mount(OptionsDialog, { props: { open: false, game } })
+    await older.setProps({ open: true })
+    await flushPromises()
+    expect(older.get<HTMLInputElement>('input[data-option="guestMsaaOneSample"]').element.disabled).toBe(true)
+  })
+
   it('takes the whole screen in Big Picture, with its bar of what each button does', async () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:any(.*)', component: { render: () => null } }] })
     await router.push('/bigpicture')

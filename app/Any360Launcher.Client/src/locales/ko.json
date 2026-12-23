@@ -36,6 +36,8 @@
     "fsrHelp": "창이 게임 해상도보다 클 때 이미지를 선명하게 합니다. GPU 시간을 조금 쓰며, 소형 내장 GPU에서는 더 많이 씁니다.",
     "fsrSharpness": "FSR 선명도",
     "fsrSharpnessHelp": "0이 가장 선명합니다(기본값 0.2). 낮은 값은 윤곽에 후광을 만들 수 있습니다.",
+    "guestMsaaOneSample": "게임 안티앨리어싱 줄이기",
+    "guestMsaaOneSampleHelp": "소형 내장 GPU에서 더 빠르지만 윤곽이 더 이상 부드럽게 처리되지 않아 계단 현상이 보입니다. 게임이 2x 안티앨리어싱을 사용하지 않으면 효과가 없습니다.",
     "extraArguments": "추가 인수",
     "extraArgumentsHelp": "게임 명령줄의 끝에 추가됩니다.",
     "argumentPlaceholder": "--option=값",

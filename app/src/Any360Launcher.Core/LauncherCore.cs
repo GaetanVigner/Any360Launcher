@@ -13,7 +13,7 @@ public sealed record ActivateBody(string? Id, string? Path);
 
 public sealed record PickedFile(string? Path);
 
-/// <summary>Options for the client. Features: the game's supported features (GameFeatures), null for every one (no game, or no list).</summary>
+/// <summary>Options for the client. Features: the game's supported features (GameFeatures), null for every one (no game).</summary>
 public sealed record GameOptions(Dictionary<string, string> Global, Dictionary<string, string> Overrides, List<string> Arguments,
     List<string>? Features = null);
 
@@ -170,7 +170,7 @@ public static class LauncherCore
                 snapshot.Global,
                 gameId is not null && snapshot.Games.TryGetValue(gameId, out var overrides) ? overrides : [],
                 game is null ? [] : [.. Runner().ArgumentsFor(game)],
-                game?.Features);
+                game is null ? null : [.. GameFeatures.All.Where(game.Supports)]);
         });
 
         routes.MapPost("/api/launcher/options", request =>

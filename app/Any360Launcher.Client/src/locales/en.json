@@ -37,6 +37,8 @@
     "fsrHelp": "Sharpens the picture when the window is larger than the game's resolution. Costs a little GPU time, more on small integrated GPUs.",
     "fsrSharpness": "FSR sharpening",
     "fsrSharpnessHelp": "0 is the sharpest; 0.2 by default. Lower values can add halos around edges.",
+    "guestMsaaOneSample": "Reduced game anti-aliasing",
+    "guestMsaaOneSampleHelp": "Faster on small integrated GPUs, but edges are no longer smoothed: jagged edges become visible. No effect if the game does not use 2x anti-aliasing.",
     "extraArguments": "Extra arguments",
     "extraArgumentsHelp": "Added at the end of the game's command line.",
     "argumentPlaceholder": "--option=value",

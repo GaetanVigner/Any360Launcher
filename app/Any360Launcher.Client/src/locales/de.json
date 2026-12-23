@@ -37,6 +37,8 @@
     "fsrHelp": "Schärft das Bild, wenn das Fenster größer als die Auflösung des Spiels ist. Kostet etwas GPU-Zeit, mehr auf kleinen integrierten GPUs.",
     "fsrSharpness": "FSR-Schärfe",
     "fsrSharpnessHelp": "0 ist am schärfsten; Standard 0,2. Niedrige Werte können Halos an Kanten erzeugen.",
+    "guestMsaaOneSample": "Reduzierte Kantenglättung des Spiels",
+    "guestMsaaOneSampleHelp": "Schneller auf kleinen integrierten GPUs, aber Kanten werden nicht mehr geglättet: Treppeneffekte werden sichtbar. Ohne Wirkung, wenn das Spiel keine 2x-Kantenglättung nutzt.",
     "extraArguments": "Zusätzliche Argumente",
     "extraArgumentsHelp": "Werden am Ende der Befehlszeile des Spiels angehängt.",
     "argumentPlaceholder": "--option=Wert",

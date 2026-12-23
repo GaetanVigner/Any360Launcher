@@ -36,6 +36,8 @@
     "fsrHelp": "當視窗大於遊戲解析度時讓畫面更清晰。會占用少量 GPU 時間，在小型內建 GPU 上更多。",
     "fsrSharpness": "FSR 銳利度",
     "fsrSharpnessHelp": "0 最銳利；預設 0.2。較低的值可能在邊緣產生光暈。",
+    "guestMsaaOneSample": "降低遊戲內建反鋸齒",
+    "guestMsaaOneSampleHelp": "在小型內建 GPU 上更快，但邊緣不再平滑，會出現鋸齒。如果遊戲不使用 2x 反鋸齒，則沒有效果。",
     "extraArguments": "額外參數",
     "extraArgumentsHelp": "附加於遊戲命令列的結尾。",
     "argumentPlaceholder": "--option=值",

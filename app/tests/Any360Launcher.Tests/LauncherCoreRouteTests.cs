@@ -74,6 +74,9 @@ public sealed class LauncherCoreRouteTests
         Assert.True(set.GetProperty("started").GetBoolean());
 
         var options = await Call(engine, "GET", "/api/launcher/options", "game=solo");
+        // No "features" list: every feature but the ones a build must be listed for.
+        var features = options.GetProperty("features").EnumerateArray().Select(f => f.GetString()).ToList();
+        Assert.True(features.Contains("fsr") && !features.Contains("guestMsaaOneSample"));
         Assert.Equal("30", options.GetProperty("overrides").GetProperty("fpsLimit").GetString());
         Assert.Equal("60", options.GetProperty("global").GetProperty("fpsLimit").GetString());
         Assert.Equal(["--base", "--fps=30"], options.GetProperty("arguments").EnumerateArray().Select(a => a.GetString()));

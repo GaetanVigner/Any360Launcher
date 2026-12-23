@@ -37,6 +37,8 @@
     "fsrHelp": "Deixa a imagem mais nítida quando a janela é maior que a resolução do jogo. Custa um pouco de tempo de GPU, mais em GPUs integradas pequenas.",
     "fsrSharpness": "Nitidez FSR",
     "fsrSharpnessHelp": "0 é o mais nítido; 0,2 por padrão. Valores baixos podem adicionar halos nas bordas.",
+    "guestMsaaOneSample": "Antisserrilhado do jogo reduzido",
+    "guestMsaaOneSampleHelp": "Mais rápido em GPUs integradas pequenas, mas as bordas deixam de ser suavizadas: o serrilhado fica visível. Sem efeito se o jogo não usa antisserrilhado 2x.",
     "extraArguments": "Argumentos extras",
     "extraArgumentsHelp": "Adicionados ao final da linha de comando do jogo.",
     "argumentPlaceholder": "--option=valor",

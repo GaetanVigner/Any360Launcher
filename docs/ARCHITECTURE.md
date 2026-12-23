@@ -62,7 +62,10 @@ appelés à l'identique par chaque édition et par l'hôte de dev :
   launcher ne passe une option qu'aux jeux qui la prennent en charge
   (`GameManifest.Supports`), et la fenêtre d'options d'un jeu grise les autres
   (« Pas encore disponible pour ce jeu »). Sans liste (jeu ajouté à la main,
-  manifeste plus ancien) : tout est proposé. Toute nouvelle fonctionnalité qui
+  manifeste plus ancien) : tout est proposé, sauf ce qui doit être cité
+  (`GameFeatures.MustBeListed`) : `guestMsaaOneSample`, l'anticrénelage 2x du
+  jeu dessiné en un seul échantillon, listé seulement pour les jeux où il a été
+  vérifié. Toute nouvelle fonctionnalité qui
   dépend du jeu ou de sa version passe par cette liste.
 
 **Contrats** que les modules implémentent (enregistrés dans leur
