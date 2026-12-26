@@ -30,7 +30,7 @@ public static class GameFeatures
     public const string GuestMsaaOneSample = "guestMsaaOneSample";
 
     /// <summary>
-    /// Any360's own frame rate limit (--any360_frame_rate). A game whose manifest maps "fpsLimit" to its own
+    /// Any360's own frame rate limit (--any360_frame_rate), Any360 0.1.1529 and later. A game whose manifest maps "fpsLimit" to its own
     /// argument has a limit without it.
     /// </summary>
     public const string FrameRate = "frameRate";

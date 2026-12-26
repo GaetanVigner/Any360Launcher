@@ -66,7 +66,7 @@ appelés à l'identique par chaque édition et par l'hôte de dev :
   (`GameFeatures.MustBeListed`) : `guestMsaaOneSample` (0.1.1160), l'anticrénelage 2x du
   jeu dessiné en un seul échantillon, listé seulement pour les jeux où il a été
   vérifié, et `frameRate`, la limite d'images par seconde commune
-  (`--any360_frame_rate`). `fpsLimit` vaut `-1` par défaut, la cadence du jeu :
+  (`--any360_frame_rate`, 0.1.1529). `fpsLimit` vaut `-1` par défaut, la cadence du jeu :
   rien n'est passé ; un portage qui a son propre argument (`options`) reçoit 60.
   Sans l'un ni l'autre, le choix est grisé. Toute nouvelle fonctionnalité qui
   dépend du jeu ou de sa version passe par cette liste.
