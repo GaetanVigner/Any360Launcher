@@ -147,6 +147,27 @@ describe('OptionsDialog', () => {
     expect(older.get<HTMLInputElement>('input[data-option="guestMsaaOneSample"]').element.disabled).toBe(true)
   })
 
+  it('leaves the frame rate to each game by default, greyed out for a game it cannot reach', async () => {
+    global.fpsLimit = '-1'
+    const game = { id: 'crackdown', title: 'Crackdown' } as never
+    features = ['frameRate']
+    const wrapper = mount(OptionsDialog, { props: { open: false, game } })
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    const byDefault = wrapper.get<HTMLButtonElement>('button[data-fps="-1"]')
+    expect(byDefault.text()).toBe('Par défaut')
+    expect(byDefault.attributes('aria-checked')).toBe('true')
+    await wrapper.get('button[data-fps="30"]').trigger('click')
+    await flushPromises()
+    expect(posted).toEqual([{ game: 'crackdown', key: 'fpsLimit', value: '30' }])
+
+    features = ['fsr']
+    const other = mount(OptionsDialog, { props: { open: false, game } })
+    await other.setProps({ open: true })
+    await flushPromises()
+    expect(other.findAll<HTMLButtonElement>('button[data-fps]').every(b => b.element.disabled)).toBe(true)
+  })
+
   it('takes the whole screen in Big Picture, with its bar of what each button does', async () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:any(.*)', component: { render: () => null } }] })
     await router.push('/bigpicture')

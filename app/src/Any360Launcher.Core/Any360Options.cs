@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Any360Launcher.Core;
 
 /// <summary>
@@ -52,6 +54,22 @@ public static class Any360Options
 
     public const string EnglishGameLanguage = "1";
 
+    /// <summary>"fpsLimit" left to each game, the default ("0": no limit). Any360's own value for the title's rate.</summary>
+    public const string DefaultFrameRate = "-1";
+
+    /// <summary>What a port with its own frame rate argument is given for <see cref="DefaultFrameRate"/>, which it may not know.</summary>
+    public const string MappedDefaultFrameRate = "60";
+
+    /// <summary>True when the frame rate limit reaches the game: by its own argument, or by Any360's.</summary>
+    public static bool LimitsFrameRate(GameManifest game) =>
+        game.Options?.Any(o => o.Key == "fpsLimit") == true || game.Supports(GameFeatures.FrameRate);
+
+    /// <summary>The values a manifest's own mappings get: the launcher's "default" frame rate as one every port knows.</summary>
+    public static IReadOnlyDictionary<string, string> ForMappings(IReadOnlyDictionary<string, string> effective) =>
+        effective.GetValueOrDefault("fpsLimit") == DefaultFrameRate
+            ? new Dictionary<string, string>(effective) { ["fpsLimit"] = MappedDefaultFrameRate }
+            : effective;
+
     /// <summary>The arguments the switches on in <paramref name="effective"/> add for <paramref name="game"/>.</summary>
     public static IEnumerable<string> ArgumentsFor(GameManifest game, IReadOnlyDictionary<string, string> effective)
     {
@@ -63,6 +81,14 @@ public static class Any360Options
             language != EnglishGameLanguage && GameLanguages.Any(l => l.Id == language))
         {
             yield return "--any360_language=" + language;
+        }
+
+        // The game's own rate passes nothing: a 30 FPS game stays at 30 unless the player asks otherwise.
+        if (!Mapped("fpsLimit") && game.Supports(GameFeatures.FrameRate) &&
+            effective.TryGetValue("fpsLimit", out var limit) &&
+            int.TryParse(limit, NumberStyles.None, CultureInfo.InvariantCulture, out var rate))
+        {
+            yield return "--any360_frame_rate=" + rate.ToString(CultureInfo.InvariantCulture);
         }
 
         foreach (var option in Switches)

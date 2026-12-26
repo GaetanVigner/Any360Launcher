@@ -26,7 +26,7 @@ public sealed class OptionsStore(
 {
     public static readonly IReadOnlyDictionary<string, string> BuiltInDefaults = new Dictionary<string, string>
     {
-        ["fpsLimit"] = "60",
+        ["fpsLimit"] = Any360Options.DefaultFrameRate,
         ["scale"] = "2",
         ["msaa"] = "4",
         ["vsync"] = "true",

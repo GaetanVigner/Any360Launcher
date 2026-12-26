@@ -28,6 +28,8 @@
     "msaa": "Antialiasing (MSAA)",
     "off": "Desactivado",
     "fpsLimit": "Límite de fotogramas",
+    "fpsLimitDefault": "Predeterminado",
+    "fpsLimitHelp": "Predeterminado: la velocidad prevista para cada juego. Algunos juegos no están hechos para otra velocidad.",
     "unlimited": "Sin límite",
     "vsync": "Sincronización vertical",
     "vsyncHelp": "Evita el tearing de la imagen.",

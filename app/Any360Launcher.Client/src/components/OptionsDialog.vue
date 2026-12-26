@@ -80,7 +80,9 @@ const GAME_LANGUAGES = [
   ['11', 'Polski'], ['12', 'Русский'], ['2', '日本語'], ['7', '한국어'], ['10', '简体中文'], ['8', '繁體中文'],
 ] as const
 
-const FPS_LIMITS = ['30', '60', '120', '0']
+/** -1: each game's own rate, the default; 0: no limit. */
+const FPS_LIMITS = ['-1', '30', '60', '120', '0']
+const fpsLimitLabel = (v: string) => (v === '-1' ? t('launcher.options.fpsLimitDefault') : v === '0' ? t('launcher.options.unlimited') : v)
 
 /** False when this game's build does not support the feature: its row is shown greyed out, saying so. */
 const supported = (feature: string) => !features.value || features.value.some(f => f.toLowerCase() === feature.toLowerCase())
@@ -162,10 +164,10 @@ async function set(key: string, next: string | null) {
                 :model-value="value('msaa')" @update:model-value="set('msaa', $event)"
               />
             </OptionRow>
-            <OptionRow :label="t('launcher.options.fpsLimit')" :scope="scope" :overridden="overridden('fpsLimit')" @reset="set('fpsLimit', null)">
+            <OptionRow :label="t('launcher.options.fpsLimit')" :description="help('frameRate', t('launcher.options.fpsLimitHelp'))" :scope="scope" :overridden="overridden('fpsLimit')" @reset="set('fpsLimit', null)">
               <OptionChoice
-                v-if="tv" tv option="fpsLimit" :label="t('launcher.options.fpsLimit')"
-                :options="FPS_LIMITS.map(v => ({ value: v, label: v === '0' ? t('launcher.options.unlimited') : v }))"
+                v-if="tv" tv option="fpsLimit" :label="t('launcher.options.fpsLimit')" :disabled="!supported('frameRate')"
+                :options="FPS_LIMITS.map(v => ({ value: v, label: fpsLimitLabel(v) }))"
                 :model-value="value('fpsLimit')" @update:model-value="set('fpsLimit', $event)"
               />
               <div v-else class="join" role="radiogroup" :aria-label="t('launcher.options.fpsLimit')">
@@ -173,8 +175,9 @@ async function set(key: string, next: string | null) {
                   v-for="v in FPS_LIMITS" :key="v"
                   type="button" role="radio" data-nav class="join-item btn btn-sm"
                   :class="{ 'btn-primary': value('fpsLimit') === v }" :aria-checked="value('fpsLimit') === v"
+                  :disabled="!supported('frameRate')" :data-fps="v"
                   @click="set('fpsLimit', v)"
-                >{{ v === '0' ? t('launcher.options.unlimited') : v }}</button>
+                >{{ fpsLimitLabel(v) }}</button>
               </div>
             </OptionRow>
             <OptionRow :label="t('launcher.options.vsync')" :description="t('launcher.options.vsyncHelp')" :scope="scope" :overridden="overridden('vsync')" @reset="set('vsync', null)">

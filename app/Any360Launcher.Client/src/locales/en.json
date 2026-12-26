@@ -28,6 +28,8 @@
     "msaa": "Anti-aliasing (MSAA)",
     "off": "Off",
     "fpsLimit": "Frame rate limit",
+    "fpsLimitDefault": "Default",
+    "fpsLimitHelp": "Default: the rate meant for each game. Some games are not made for another rate.",
     "unlimited": "Unlimited",
     "vsync": "Vertical sync",
     "vsyncHelp": "Prevents screen tearing.",

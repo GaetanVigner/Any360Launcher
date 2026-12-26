@@ -170,7 +170,7 @@ public static class LauncherCore
                 snapshot.Global,
                 gameId is not null && snapshot.Games.TryGetValue(gameId, out var overrides) ? overrides : [],
                 game is null ? [] : [.. Runner().ArgumentsFor(game)],
-                game is null ? null : [.. GameFeatures.All.Where(game.Supports)]);
+                game is null ? null : [.. GameFeatures.All.Where(f => f == GameFeatures.FrameRate ? Any360Options.LimitsFrameRate(game) : game.Supports(f))]);
         });
 
         routes.MapPost("/api/launcher/options", request =>

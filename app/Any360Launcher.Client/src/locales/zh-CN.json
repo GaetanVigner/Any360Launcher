@@ -27,6 +27,8 @@
     "msaa": "抗锯齿（MSAA）",
     "off": "关",
     "fpsLimit": "帧率上限",
+    "fpsLimitDefault": "默认",
+    "fpsLimitHelp": "默认：使用每个游戏预定的帧率。有些游戏不适合其他帧率。",
     "unlimited": "无限制",
     "vsync": "垂直同步",
     "vsyncHelp": "防止画面撕裂。",

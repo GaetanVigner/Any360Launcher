@@ -28,6 +28,8 @@
     "msaa": "Anticrénelage (MSAA)",
     "off": "Désactivé",
     "fpsLimit": "Limite d’images par seconde",
+    "fpsLimitDefault": "Par défaut",
+    "fpsLimitHelp": "Par défaut : la cadence prévue pour chaque jeu. Certains jeux ne sont pas faits pour une autre cadence.",
     "unlimited": "Illimité",
     "vsync": "Synchronisation verticale",
     "vsyncHelp": "Évite les déchirures d’image.",
