@@ -28,6 +28,8 @@
     "msaa": "Kantenglättung (MSAA)",
     "off": "Aus",
     "fpsLimit": "Bildratenbegrenzung",
+    "fpsLimitDefault": "Standard",
+    "fpsLimitHelp": "Standard: die für jedes Spiel vorgesehene Bildrate. Manche Spiele sind nicht für eine andere Bildrate gemacht.",
     "unlimited": "Unbegrenzt",
     "vsync": "Vertikale Synchronisierung",
     "vsyncHelp": "Verhindert Bildrisse (Tearing).",

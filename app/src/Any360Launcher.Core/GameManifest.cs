@@ -50,7 +50,7 @@ namespace Any360Launcher.Core;
 /// packs this port cannot use. Optional: any Marketplace package of the title can be added without it.
 ///
 /// "features" lists the launcher features this build of the port supports (GameFeatures: fpsOverlay, fsr,
-/// gameLanguage, content, guestMsaaOneSample), from the catalog: the launcher offers and passes only those. Absent
+/// gameLanguage, content, guestMsaaOneSample, frameRate), from the catalog: the launcher offers and passes only those. Absent
 /// (a game added by hand, a manifest written before it): every feature but those that must be listed.
 /// </summary>
 public sealed record GameManifest(

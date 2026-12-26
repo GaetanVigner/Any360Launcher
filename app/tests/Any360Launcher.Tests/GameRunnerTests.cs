@@ -206,6 +206,43 @@ public sealed class GameRunnerTests
     }
 
     [Fact]
+    public void Frame_rate_is_the_games_own_by_default_and_passed_only_when_chosen()
+    {
+        var shared = TestEnvironment.Manifest("s", "S", "s.exe", [], []) with { Features = ["frameRate"] };
+        var older = TestEnvironment.Manifest("o", "O", "o.exe", [], []) with { Features = ["fsr"] };
+        var unlisted = TestEnvironment.Manifest("u", "U", "u.exe", [], []);
+        var mapped = TestEnvironment.Manifest("m", "M", "m.exe", [], [new ManifestOption("fpsLimit", "--fps={value}")]) with { Features = ["frameRate"] };
+        var (runner, options) = Create(s => s.AddSingleton<IGameSource>(new ListSource(shared, older, unlisted, mapped)));
+        try
+        {
+            Assert.Empty(runner.ArgumentsFor(shared));  // a 30 FPS game stays at 30
+            Assert.Equal(["--fps=60"], runner.ArgumentsFor(mapped));  // a port's own argument: 60, as before
+
+            foreach (var rate in new[] { "30", "0" })
+            {
+                options.Set(null, "fpsLimit", rate);
+                Assert.Equal(["--any360_frame_rate=" + rate], runner.ArgumentsFor(shared));
+                Assert.Equal(["--fps=" + rate], runner.ArgumentsFor(mapped));  // its own mapping wins
+                Assert.Empty(runner.ArgumentsFor(older));
+                Assert.Empty(runner.ArgumentsFor(unlisted));
+            }
+
+            options.Set("s", "fpsLimit", "-1");  // one game back to its own rate
+            Assert.Empty(runner.ArgumentsFor(shared));
+            options.Set("s", "fpsLimit", "fast");
+            Assert.Empty(runner.ArgumentsFor(shared));
+
+            Assert.True(Any360Options.LimitsFrameRate(shared) && Any360Options.LimitsFrameRate(mapped));
+            Assert.False(Any360Options.LimitsFrameRate(older) || Any360Options.LimitsFrameRate(unlisted));
+        }
+        finally
+        {
+            options.Set(null, "fpsLimit", null);
+            options.Set("s", "fpsLimit", null);
+        }
+    }
+
+    [Fact]
     public void Fsr_upscaling_is_off_by_default_and_passed_only_when_on()
     {
         var game = TestEnvironment.Manifest("g", "G", "g.exe", ["--base"], []);

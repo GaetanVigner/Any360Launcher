@@ -13,7 +13,7 @@ public sealed class OptionsStoreTests
     public void Starts_from_defaults_when_no_file_exists()
     {
         var store = new OptionsStore();
-        Assert.Equal("60", store.Snapshot().Global["fpsLimit"]);
+        Assert.Equal("-1", store.Snapshot().Global["fpsLimit"]);
         Assert.Empty(store.Snapshot().Games);
     }
 
@@ -38,7 +38,7 @@ public sealed class OptionsStoreTests
         var store = new OptionsStore();
         store.Set("crackdown", "fpsLimit", "30");
         store.Set("crackdown", "fpsLimit", null);
-        Assert.Equal("60", store.Effective("crackdown")["fpsLimit"]);
+        Assert.Equal("-1", store.Effective("crackdown")["fpsLimit"]);
 
         store.Set(null, "vsync", "false");
         store.Set(null, "vsync", null);
@@ -74,7 +74,7 @@ public sealed class OptionsStoreTests
         var game = new OptionsStore(null, DeviceDefaults.For(board, variable)).Effective("g");
         Assert.Equal(deck ? "1" : "2", game["scale"]);
         Assert.Equal(deck ? "1" : "4", game["msaa"]);
-        Assert.Equal("60", game["fpsLimit"]);
+        Assert.Equal("-1", game["fpsLimit"]);
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class OptionsStoreTests
     public void Failing_edition_defaults_fall_back_to_built_in_ones()
     {
         var store = new OptionsStore(() => throw new IOException("gone"));
-        Assert.Equal("60", store.Effective("g")["fpsLimit"]);
+        Assert.Equal("-1", store.Effective("g")["fpsLimit"]);
     }
 
     [Fact]
@@ -136,7 +136,7 @@ public sealed class OptionsStoreTests
     public void An_unreadable_file_falls_back_to_defaults()
     {
         File.WriteAllText(LauncherPaths.OptionsFile, "{ broken");
-        Assert.Equal("60", new OptionsStore().Snapshot().Global["fpsLimit"]);
+        Assert.Equal("-1", new OptionsStore().Snapshot().Global["fpsLimit"]);
     }
 
     [Fact]
@@ -145,6 +145,6 @@ public sealed class OptionsStoreTests
         var store = new OptionsStore();
         var before = store.Snapshot();
         store.Set(null, "fpsLimit", "144");
-        Assert.Equal("60", before.Global["fpsLimit"]);
+        Assert.Equal("-1", before.Global["fpsLimit"]);
     }
 }

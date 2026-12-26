@@ -28,6 +28,8 @@
     "msaa": "Antisserrilhamento (MSAA)",
     "off": "Desativado",
     "fpsLimit": "Limite de quadros",
+    "fpsLimitDefault": "Padrão",
+    "fpsLimitHelp": "Padrão: a taxa prevista para cada jogo. Alguns jogos não foram feitos para outra taxa.",
     "unlimited": "Ilimitado",
     "vsync": "Sincronização vertical",
     "vsyncHelp": "Evita o tearing da imagem.",

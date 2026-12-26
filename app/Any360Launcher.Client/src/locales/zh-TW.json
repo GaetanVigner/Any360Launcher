@@ -27,6 +27,8 @@
     "msaa": "反鋸齒（MSAA）",
     "off": "關閉",
     "fpsLimit": "影格率上限",
+    "fpsLimitDefault": "預設",
+    "fpsLimitHelp": "預設：使用每個遊戲預定的影格率。有些遊戲不適合其他影格率。",
     "unlimited": "無限制",
     "vsync": "垂直同步",
     "vsyncHelp": "防止畫面撕裂。",
