@@ -104,7 +104,7 @@ public sealed class GameRunner(IServiceProvider services, OptionsStore options)
     {
         var effective = options.Effective(game.Id);
         var arguments = new List<string>((game.Arguments ?? []).Select(game.ExpandPlaceholders));
-        arguments.AddRange(game.ArgumentsFor(effective).Select(game.ExpandPlaceholders));
+        arguments.AddRange(game.ArgumentsFor(Any360Options.ForMappings(effective)).Select(game.ExpandPlaceholders));
         arguments.AddRange(Any360Options.ArgumentsFor(game, effective));
         foreach (var module in services.GetServices<ILaunchArguments>())
         {

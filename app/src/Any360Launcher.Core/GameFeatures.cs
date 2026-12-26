@@ -24,16 +24,22 @@ public static class GameFeatures
     public const string Content = "content";
 
     /// <summary>
-    /// The game's own 2x anti-aliasing drawn as one sample (--any360_guest_msaa_one_sample), Any360 0.1.1160 and later. Listed only for the
-    /// games it was checked on (<see cref="MustBeListed"/>).
+    /// The game's own 2x anti-aliasing drawn as one sample (--any360_guest_msaa_one_sample), Any360 0.1.1160
+    /// and later. Listed only for the games it was checked on (<see cref="MustBeListed"/>).
     /// </summary>
     public const string GuestMsaaOneSample = "guestMsaaOneSample";
 
-    public static readonly IReadOnlyList<string> All = [FpsOverlay, Fsr, GameLanguage, Content, GuestMsaaOneSample];
+    /// <summary>
+    /// Any360's own frame rate limit (--any360_frame_rate). A game whose manifest maps "fpsLimit" to its own
+    /// argument has a limit without it.
+    /// </summary>
+    public const string FrameRate = "frameRate";
+
+    public static readonly IReadOnlyList<string> All = [FpsOverlay, Fsr, GameLanguage, Content, GuestMsaaOneSample, FrameRate];
 
     /// <summary>
     /// Features a game without a "features" list does not get: an older build ignores the argument, so the option
     /// would look on and do nothing.
     /// </summary>
-    public static readonly IReadOnlyList<string> MustBeListed = [GuestMsaaOneSample];
+    public static readonly IReadOnlyList<string> MustBeListed = [GuestMsaaOneSample, FrameRate];
 }
