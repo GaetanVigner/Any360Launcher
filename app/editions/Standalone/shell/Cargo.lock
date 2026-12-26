@@ -43,7 +43,7 @@ dependencies = [
 
 [[package]]
 name = "any360launcher-standalone"
-version = "0.3.6"
+version = "0.3.7"
 dependencies = [
  "netvue-shell",
  "tauri",
@@ -1893,7 +1893,7 @@ dependencies = [
 [[package]]
 name = "netvue-shell"
 version = "0.1.0"
-source = "git+https://github.com/GaetanVigner/NetVue?branch=main#d77da69dc96361af9f892656306ea9a0e7ee641d"
+source = "git+https://github.com/GaetanVigner/NetVue?branch=main#357fc3265b7894cd89d54e42775d3a3eb743b1b5"
 dependencies = [
  "libloading 0.8.9",
  "serde",
