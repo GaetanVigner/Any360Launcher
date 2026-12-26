@@ -50,8 +50,8 @@ namespace Any360Launcher.Core;
 /// packs this port cannot use. Optional: any Marketplace package of the title can be added without it.
 ///
 /// "features" lists the launcher features this build of the port supports (GameFeatures: fpsOverlay, fsr,
-/// gameLanguage, content), from the catalog: the launcher offers and passes only those. Absent (a game added by
-/// hand, a manifest written before it): every feature, as before.
+/// gameLanguage, content, guestMsaaOneSample), from the catalog: the launcher offers and passes only those. Absent
+/// (a game added by hand, a manifest written before it): every feature but those that must be listed.
 /// </summary>
 public sealed record GameManifest(
     string Id,
@@ -73,9 +73,10 @@ public sealed record GameManifest(
     List<DlcSpec>? Dlc = null,
     List<string>? Features = null)
 {
-    /// <summary>True when this build supports <paramref name="feature"/> (GameFeatures); every feature without a "features" list.</summary>
+    /// <summary>True when this build supports <paramref name="feature"/> (GameFeatures); without a "features" list, every one but GameFeatures.MustBeListed.</summary>
     public bool Supports(string feature) =>
-        Features is null || Features.Contains(feature, StringComparer.OrdinalIgnoreCase);
+        Features?.Contains(feature, StringComparer.OrdinalIgnoreCase)
+        ?? !GameFeatures.MustBeListed.Contains(feature, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Image types the launcher serves as artwork.</summary>
     public static readonly IReadOnlyDictionary<string, string> ImageTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)

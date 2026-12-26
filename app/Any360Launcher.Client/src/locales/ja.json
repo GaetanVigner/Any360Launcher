@@ -36,6 +36,8 @@
     "fsrHelp": "ウィンドウがゲームの解像度より大きいとき、画像をシャープにします。GPU 時間を少し使い、小型の内蔵 GPU ではより多く使います。",
     "fsrSharpness": "FSR シャープネス",
     "fsrSharpnessHelp": "0 が最もシャープです（既定値 0.2）。低い値では輪郭にハローが出ることがあります。",
+    "guestMsaaOneSample": "ゲームのアンチエイリアスを軽減",
+    "guestMsaaOneSampleHelp": "小型の内蔵 GPU で高速になりますが、輪郭が滑らかにならず、ジャギーが見えるようになります。ゲームが 2x アンチエイリアスを使っていない場合は効果がありません。",
     "extraArguments": "追加の引数",
     "extraArgumentsHelp": "ゲームのコマンドラインの末尾に追加されます。",
     "argumentPlaceholder": "--option=値",

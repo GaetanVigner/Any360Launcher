@@ -22,6 +22,10 @@ public static class Any360Options
         // frame, instead of the linear blit. Off by default: +0.1 ms a frame on
         // a discrete GPU, several ms on a small integrated one.
         new("fsr", "--any360_upscale=fsr1"),
+
+        // The game's own 2x anti-aliasing drawn as one sample: faster on a small
+        // GPU, edges no longer smoothed. Apart from "msaa", which adds samples.
+        new("guestMsaaOneSample", "--any360_guest_msaa_one_sample=on"),
     ];
 
     /// <summary>

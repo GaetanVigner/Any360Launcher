@@ -209,6 +209,16 @@ async function set(key: string, next: string | null) {
               />
               <span class="w-8 text-right text-sm tabular-nums">{{ Number(value('fsrSharpness') || '0.2').toFixed(1) }}</span>
             </OptionRow>
+            <OptionRow
+              :label="t('launcher.options.guestMsaaOneSample')" :description="help('guestMsaaOneSample', t('launcher.options.guestMsaaOneSampleHelp'))"
+              :scope="scope" :overridden="overridden('guestMsaaOneSample')" @reset="set('guestMsaaOneSample', null)"
+            >
+              <input
+                type="checkbox" class="toggle toggle-primary" data-nav data-option="guestMsaaOneSample" :aria-label="t('launcher.options.guestMsaaOneSample')"
+                :disabled="!supported('guestMsaaOneSample')"
+                :checked="value('guestMsaaOneSample') === 'true'" @change="set('guestMsaaOneSample', String(($event.target as HTMLInputElement).checked))"
+              />
+            </OptionRow>
           </template>
 
           <template v-else-if="category === 'game'">

@@ -37,6 +37,8 @@
     "fsrHelp": "Hace la imagen más nítida cuando la ventana es más grande que la resolución del juego. Cuesta algo de tiempo de GPU, más en GPU integradas pequeñas.",
     "fsrSharpness": "Nitidez FSR",
     "fsrSharpnessHelp": "0 es lo más nítido; 0,2 por defecto. Los valores bajos pueden añadir halos en los bordes.",
+    "guestMsaaOneSample": "Antialiasing del juego reducido",
+    "guestMsaaOneSampleHelp": "Más rápido en GPU integradas pequeñas, pero los bordes ya no se suavizan: se ven dientes de sierra. Sin efecto si el juego no usa antialiasing 2x.",
     "extraArguments": "Argumentos adicionales",
     "extraArgumentsHelp": "Se añaden al final de la línea de comandos del juego.",
     "argumentPlaceholder": "--option=valor",

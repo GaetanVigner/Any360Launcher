@@ -32,6 +32,7 @@ public sealed class OptionsStore(
         ["vsync"] = "true",
         ["fpsOverlay"] = "false",
         ["fsr"] = "false",
+        ["guestMsaaOneSample"] = "false",
         ["gameLanguage"] = Any360Options.EnglishGameLanguage,
     };
 

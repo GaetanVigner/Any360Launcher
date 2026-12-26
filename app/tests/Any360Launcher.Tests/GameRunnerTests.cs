@@ -182,6 +182,30 @@ public sealed class GameRunnerTests
     }
 
     [Fact]
+    public void Reduced_game_anti_aliasing_is_off_by_default_and_reaches_only_games_that_list_it()
+    {
+        var listed = TestEnvironment.Manifest("l", "L", "l.exe", ["--base"], []) with { Features = ["guestMsaaOneSample"] };
+        var older = TestEnvironment.Manifest("o", "O", "o.exe", [], []) with { Features = ["fsr"] };
+        var unlisted = TestEnvironment.Manifest("u", "U", "u.exe", [], []);  // no list: may be a build that ignores it
+        var (runner, options) = Create(s => s.AddSingleton<IGameSource>(new ListSource(listed, older, unlisted)));
+        try
+        {
+            Assert.Equal("false", options.Effective("l")["guestMsaaOneSample"]);
+            Assert.Equal(["--base"], runner.ArgumentsFor(listed));  // off: the title's own choice stays
+
+            options.Set(null, "guestMsaaOneSample", "true");
+            Assert.Equal(["--base", "--any360_guest_msaa_one_sample=on"], runner.ArgumentsFor(listed));
+            Assert.Empty(runner.ArgumentsFor(older));
+            Assert.Empty(runner.ArgumentsFor(unlisted));
+            Assert.False(unlisted.Supports("GUESTMSAAONESAMPLE"));
+        }
+        finally
+        {
+            options.Set(null, "guestMsaaOneSample", null);
+        }
+    }
+
+    [Fact]
     public void Fsr_upscaling_is_off_by_default_and_passed_only_when_on()
     {
         var game = TestEnvironment.Manifest("g", "G", "g.exe", ["--base"], []);

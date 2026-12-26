@@ -37,6 +37,8 @@
     "fsrHelp": "Rend l’image plus nette quand la fenêtre est plus grande que la résolution du jeu. Coûte un peu de temps GPU, davantage sur les petits GPU intégrés.",
     "fsrSharpness": "Netteté FSR",
     "fsrSharpnessHelp": "0 est le plus net ; 0,2 par défaut. Les valeurs basses peuvent ajouter des halos sur les contours.",
+    "guestMsaaOneSample": "Anticrénelage du jeu réduit",
+    "guestMsaaOneSampleHelp": "Plus rapide sur les petits GPU intégrés, mais les bords ne sont plus lissés : l’effet d’escalier devient visible. Sans effet si le jeu n’utilise pas d’anticrénelage 2x.",
     "extraArguments": "Arguments supplémentaires",
     "extraArgumentsHelp": "Ajoutés à la fin de la ligne de commande du jeu.",
     "argumentPlaceholder": "--option=valeur",

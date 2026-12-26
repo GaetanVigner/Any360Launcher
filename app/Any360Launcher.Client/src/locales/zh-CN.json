@@ -36,6 +36,8 @@
     "fsrHelp": "当窗口大于游戏分辨率时让画面更清晰。会占用少量 GPU 时间，在小型集成 GPU 上更多。",
     "fsrSharpness": "FSR 锐度",
     "fsrSharpnessHelp": "0 最锐利；默认 0.2。较低的值可能在边缘产生光晕。",
+    "guestMsaaOneSample": "降低游戏自带抗锯齿",
+    "guestMsaaOneSampleHelp": "在小型集成 GPU 上更快，但边缘不再平滑，会出现锯齿。如果游戏不使用 2x 抗锯齿，则没有效果。",
     "extraArguments": "额外参数",
     "extraArgumentsHelp": "追加到游戏命令行的末尾。",
     "argumentPlaceholder": "--option=值",
