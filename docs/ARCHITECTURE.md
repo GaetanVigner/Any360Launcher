@@ -252,7 +252,8 @@ bout ; les paquets de test sont signés par une clé de test, `TestData/`) et
 `.github/workflows/ci.yml` : tests .NET + JS (Windows, Linux) à chaque push et
 PR ; pour les tags et à la demande (Actions › CI › Run workflow), chaque édition pour Windows (NSIS),
 Linux (AppImage, deb) et macOS (app, dmg), plus le contenu des dépôts Steam ;
-une release GitHub pour chaque tag `v*`.
+ces fichiers restent dans l'exécution. Le workflow ne publie rien : une release ne contient que les paquets
+compilés et signés sur la machine du propriétaire (« Build local » ci-dessous).
 
 En local, les paquets NetVue viennent du flux local et de Verdaccio ; en CI,
 `tools/ci/use-github-packages.mjs` bascule vers GitHub Packages (où la CI de
