@@ -109,6 +109,7 @@ public sealed class XdvdfsTests
     [Theory]
     [InlineData(0L)]
     [InlineData(0xFD90000L)] // XGD2 game partition
+    [InlineData(0x2080000L)] // XGD3 game partition
     public void Lists_files_and_folders_and_reads_them(long partition)
     {
         var big = RandomNumberGenerator.GetBytes(5000);
