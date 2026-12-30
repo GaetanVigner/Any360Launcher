@@ -204,7 +204,7 @@ public sealed class GameRunner(IServiceProvider services, OptionsStore options)
 
         if (game.TitleIcon() is { } titleIcon)
         {
-            start.Environment["ANY360_TITLE_ICON"] = titleIcon;
+            start.Environment["ANY360_WINDOW_ICON"] = titleIcon;
         }
 
         Notify(observer => observer.Starting(game));
