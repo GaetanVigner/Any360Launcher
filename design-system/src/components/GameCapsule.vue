@@ -43,7 +43,7 @@ defineEmits<{ open: [game: Game] }>()
           ? 'opacity-70 transition duration-150 group-focus:z-10 group-focus:opacity-100 group-focus:ring-4 group-focus:ring-base-content group-focus:shadow-2xl group-focus:shadow-accent/40 motion-safe:group-focus:scale-110 motion-reduce:transition-none'
           : hover3d ? '' : 'transition motion-safe:group-focus-visible:scale-[1.03] motion-reduce:transition-none'"
       >
-        <GameCover :id="game.id" :title="game.title" :src="game.coverUrl" />
+        <GameCover :id="game.id" :title="game.title" :src="game.coverUrl" :icon="game.iconUrl" />
         <div class="absolute inset-x-2 top-2 flex justify-between">
           <span v-if="game.state === 'update-available'" class="badge badge-sm badge-primary gap-1">
             <Download class="size-3" aria-hidden="true" /> {{ t('ui.game.update') }}

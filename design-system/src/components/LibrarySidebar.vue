@@ -44,7 +44,8 @@ const groups = computed(() => [
               class="mask mask-squircle size-5 shrink-0"
               :class="game.state === 'not-installed' ? 'opacity-40' : ''"
             >
-              <svg viewBox="0 0 1 1" class="size-full" aria-hidden="true">
+              <img v-if="game.iconUrl" :src="game.iconUrl" alt="" class="size-full object-cover" />
+              <svg v-else viewBox="0 0 1 1" class="size-full" aria-hidden="true">
                 <rect width="1" height="1" :fill="`hsl(${hueOf(game.id)} 55% 40%)`" />
               </svg>
             </span>

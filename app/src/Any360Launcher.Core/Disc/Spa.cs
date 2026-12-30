@@ -11,7 +11,9 @@ namespace Any360Launcher.Core;
 /// freshly installed game without Python. The XEX header gives the title id,
 /// version, resources, load address and key; only the SPA resource (an XDBF
 /// database) is decrypted — AES-128-CBC from the block before it, "basic"
-/// compression runs mapped back to the image.
+/// compression runs mapped back to the image. A "normal" (LZX) compressed image
+/// is decrypted whole, its SHA-1-chained blocks joined and decoded up to the
+/// end of the resource (<see cref="Lzx"/>).
 /// </summary>
 public sealed class XexFile
 {
@@ -24,6 +26,12 @@ public sealed class XexFile
     private readonly Dictionary<uint, int> _headers = [];
     private readonly ushort _encryption;
     private readonly List<(long Image, long Length, long? Stream)> _runs = [];
+    private readonly ushort _compression;
+    private readonly uint _windowSize;
+    private readonly uint _firstBlockSize;
+    private readonly byte[] _firstBlockHash = [];
+    private readonly uint _imageSize;
+    private readonly Dictionary<byte[], byte[]> _lzxImage = [];
 
     public uint TitleId { get; }
 
@@ -65,7 +73,7 @@ public sealed class XexFile
 
         var infoSize = U32(format);
         _encryption = BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(format + 4));
-        var compression = BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(format + 6));
+        var compression = _compression = BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(format + 6));
         if (compression == 0)
         {
             _runs.Add((0, data.Length - _imageOffset, 0));
@@ -91,9 +99,16 @@ public sealed class XexFile
                 stream += size;
             }
         }
+        else if (compression == 2)
+        {
+            _windowSize = U32(format + 8);
+            _firstBlockSize = U32(format + 12);
+            _firstBlockHash = data[(format + 16)..(format + 36)];
+            _imageSize = U32(security + 0x004);
+        }
         else
         {
-            throw new SpaException("LZX-compressed executable (normal compression) not supported yet");
+            throw new SpaException($"unknown XEX compression {compression}");
         }
     }
 
@@ -138,10 +153,72 @@ public sealed class XexFile
         return plain.AsSpan((int)(start - begin), length).ToArray();
     }
 
+    /// <summary>The LZX stream of a normal-compression image: the decrypted file's hashed blocks, their chunks joined.</summary>
+    private byte[] LzxBlocks(byte[] key)
+    {
+        var stream = _encryption != 0 ? Stream(0, _data.Length - _imageOffset - (_data.Length - _imageOffset) % 16, key) : _data[_imageOffset..];
+        var output = new List<byte>(stream.Length);
+        long at = 0;
+        var size = _firstBlockSize;
+        var digest = _firstBlockHash;
+        while (size != 0)
+        {
+            if (at + size > stream.Length || !SHA1.HashData(stream.AsSpan((int)at, (int)size)).AsSpan().SequenceEqual(digest))
+            {
+                throw new SpaException("an LZX block does not match its hash (wrong key or damaged file)");
+            }
+
+            var block = stream.AsSpan((int)at, (int)size);
+            var nextSize = BinaryPrimitives.ReadUInt32BigEndian(block);
+            var nextDigest = block[4..24].ToArray();
+            var p = 24;
+            while (true)
+            {
+                var chunk = (block[p] << 8) | block[p + 1];
+                p += 2;
+                if (chunk == 0)
+                {
+                    break;
+                }
+
+                output.AddRange(block.Slice(p, chunk));
+                p += chunk;
+            }
+
+            at += size;
+            size = nextSize;
+            digest = nextDigest;
+        }
+
+        return [.. output];
+    }
+
+    private byte[] LzxImage(byte[] key, int length)
+    {
+        if (!_lzxImage.TryGetValue(key, out var cached) || cached.Length < length)
+        {
+            var windowBits = 31 - System.Numerics.BitOperations.LeadingZeroCount(_windowSize);
+            cached = Lzx.Decompress(LzxBlocks(key), windowBits, (int)_imageSize, length);
+            _lzxImage[key] = cached;
+        }
+
+        return cached;
+    }
+
     /// <summary>Bytes of the loaded image at a guest address.</summary>
     public byte[] Read(uint address, int length, byte[] key)
     {
         var offset = (long)address - LoadAddress;
+        if (_compression == 2)
+        {
+            if (offset < 0 || offset + length > _imageSize)
+            {
+                throw new SpaException("image range beyond the file");
+            }
+
+            return LzxImage(key, (int)(offset + length)).AsSpan((int)offset, length).ToArray();
+        }
+
         var output = new byte[length];
         var filled = 0;
         foreach (var (image, size, stream) in _runs)
@@ -187,8 +264,17 @@ public sealed class XexFile
 
             foreach (var key in new[] { RetailKey, DevkitKey })
             {
-                var blob = Read(address, (int)size, key);
-                if (blob.AsSpan(0, 4).SequenceEqual("XDBF"u8))
+                byte[] blob;
+                try
+                {
+                    blob = Read(address, (int)size, key);
+                }
+                catch (SpaException)
+                {
+                    continue;
+                }
+
+                if (blob.Length >= 4 && blob.AsSpan(0, 4).SequenceEqual("XDBF"u8))
                 {
                     return blob;
                 }

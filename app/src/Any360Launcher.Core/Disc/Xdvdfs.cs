@@ -21,7 +21,7 @@ public sealed class XdvdfsImage : IDisposable
     private const int RootFieldsOffset = 20;
     private const int TrailingMagicOffset = 0x7EC;
     // The bare volume of an extracted image, then where the game partition starts on XGD2, XGD3 and XGD1 discs.
-    public static readonly long[] PartitionOffsets = [0, 0xFD90000, 0x2090000, 0x18300000];
+    public static readonly long[] PartitionOffsets = [0, 0xFD90000, 0x2080000, 0x18300000];
     private const int EntryHeaderBytes = 14;
     private const byte DirectoryAttribute = 0x10;
     private const ushort PaddingChild = 0xFFFF;

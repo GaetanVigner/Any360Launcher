@@ -4,13 +4,15 @@ import { hueOf } from '../format'
 
 /**
  * A game's artwork, portrait (cover) or wide (hero). Shows the real image
- * when there is one; otherwise a generated gradient with the title, so a
- * library of games without artwork still reads as a library.
+ * when there is one; otherwise a generated gradient with the title, and the
+ * game's own icon from the player's disc (icon) in its middle when there is
+ * one, so a library of games without artwork still reads as a library.
  */
 const props = withDefaults(defineProps<{
   id: string
   title: string
   src?: string
+  icon?: string
   variant?: 'cover' | 'hero'
 }>(), { variant: 'cover' })
 
@@ -56,6 +58,16 @@ const lines = computed(() => {
       </linearGradient>
     </defs>
     <rect width="100%" height="100%" :fill="`url(#${gradientId})`" />
+    <image
+      v-if="icon"
+      :href="icon"
+      :x="variant === 'cover' ? 60 : 290"
+      :y="variant === 'cover' ? 70 : 50"
+      width="80"
+      height="80"
+      preserveAspectRatio="xMidYMid meet"
+      data-testid="cover-icon"
+    />
     <text
       v-if="variant === 'cover'"
       x="16"
