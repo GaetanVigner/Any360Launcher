@@ -13,6 +13,8 @@ export interface Game {
   coverUrl?: string
   /** Wide header (≈ 3.4:1) for the game page / Big Picture hero. */
   heroUrl?: string
+  /** The game's own icon, read from the player's disc when it was activated (the title bundle's icons/title.png). */
+  iconUrl?: string
   state: InstallState
   /** not-installed: the executable the game names for this system, missing ("" when it names none). */
   missingExecutable?: string

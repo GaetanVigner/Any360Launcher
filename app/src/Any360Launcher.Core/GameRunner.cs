@@ -63,6 +63,9 @@ public sealed class GameRunner(IServiceProvider services, OptionsStore options)
             ["version"] = game.Version,
             ["coverUrl"] = ArtUrl(game, "cover"),
             ["heroUrl"] = ArtUrl(game, "hero"),
+            ["iconUrl"] = game.TitleIcon() is { } icon
+                ? $"/api/launcher/asset?id={Uri.EscapeDataString(game.Id)}&path={Uri.EscapeDataString(GameManifest.TitleIconPath)}&v={File.GetLastWriteTimeUtc(icon).Ticks}"
+                : null,
         };
 
         // How far the port is (alpha, beta, release), when its catalog says so.
@@ -197,6 +200,11 @@ public sealed class GameRunner(IServiceProvider services, OptionsStore options)
         foreach (var argument in ArgumentsFor(game))
         {
             start.ArgumentList.Add(argument);
+        }
+
+        if (game.TitleIcon() is { } titleIcon)
+        {
+            start.Environment["ANY360_TITLE_ICON"] = titleIcon;
         }
 
         Notify(observer => observer.Starting(game));

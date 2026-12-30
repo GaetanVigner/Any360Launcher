@@ -151,7 +151,7 @@ defineExpose({ selected, focusStart })
 
     <section class="relative mx-10 overflow-hidden rounded-box">
       <div class="h-[11rem] w-full">
-        <GameCover :id="selected.id" :title="title" :src="selected.heroUrl" variant="hero" />
+        <GameCover :id="selected.id" :title="title" :src="selected.heroUrl" :icon="selected.iconUrl" variant="hero" />
       </div>
       <div class="absolute inset-0 flex flex-col justify-end gap-2 bg-linear-to-r from-base-300/90 via-base-300/40 to-transparent px-8 py-5">
         <h1 class="font-display text-3xl font-bold text-white">{{ title }}</h1>

@@ -101,6 +101,14 @@ describe('GameCover', () => {
     expect(svg.findAll('tspan').map(t => t.text())).toEqual(['Call of Duty:', 'Black Ops'])
   })
 
+  it("puts the game's own icon from the disc in the generated cover, never over real artwork", () => {
+    const generated = mount(GameCover, { props: { id: 'a', title: 'A', icon: '/api/launcher/asset?id=a&path=icons%2Ftitle.png' } })
+    expect(generated.get('[data-testid="cover-icon"]').attributes('href')).toBe('/api/launcher/asset?id=a&path=icons%2Ftitle.png')
+    const real = mount(GameCover, { props: { id: 'a', title: 'A', src: '/art/a.png', icon: '/i.png' } })
+    expect(real.find('[data-testid="cover-icon"]').exists()).toBe(false)
+    expect(mount(GameCover, { props: { id: 'a', title: 'A' } }).find('[data-testid="cover-icon"]').exists()).toBe(false)
+  })
+
   it('draws no title on a hero, the page heading carries it', () => {
     expect(mount(GameCover, { props: { id: 'a', title: 'A', variant: 'hero' } }).find('text').exists()).toBe(false)
   })

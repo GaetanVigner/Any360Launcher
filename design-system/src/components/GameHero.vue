@@ -23,7 +23,7 @@ defineEmits<{ play: []; settings: []; activate: [] }>()
 <template>
   <section class="flex flex-col">
     <div class="relative aspect-[3.4/1] max-h-80 w-full overflow-hidden bg-base-300">
-      <GameCover :id="game.id" :title="game.title" :src="game.heroUrl" variant="hero" />
+      <GameCover :id="game.id" :title="game.title" :src="game.heroUrl" :icon="game.iconUrl" variant="hero" />
       <div class="absolute inset-0 bg-linear-to-t from-base-100 via-base-100/20 to-transparent" />
       <h1 class="absolute bottom-4 left-6 font-display text-4xl font-bold text-white drop-shadow-lg">{{ game.title }}</h1>
     </div>

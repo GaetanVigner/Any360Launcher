@@ -263,6 +263,15 @@ public sealed record GameManifest(
     /// </summary>
     public string? LocalAsset(string relative) => Folder.Length == 0 ? null : ImageInside(Folder, relative);
 
+    /// <summary>Where the title image read from the player's disc sits in the bundle (Any360 docs/TITLE_BUNDLE.md).</summary>
+    public const string TitleIconPath = "icons/title.png";
+
+    /// <summary>
+    /// The game's own icon, read from the player's disc when it was activated (SpaExtractor), or null: never shipped
+    /// with a port or the catalog.
+    /// </summary>
+    public string? TitleIcon() => LocalAsset(TitleIconPath);
+
     /// <summary>
     /// An existing image file under <paramref name="root"/> by its relative path, or null: paths leaving the folder,
     /// URLs and other file types are refused (the image routes must never serve an arbitrary file).

@@ -77,6 +77,22 @@ public sealed class ArtworkTests
         var bare = runner.View(TestEnvironment.Manifest("bare"));
         Assert.Null(bare["coverUrl"]);
         Assert.Null(bare["heroUrl"]);
+        Assert.Null(bare["iconUrl"]);
+    }
+
+    [Fact]
+    public void The_icon_read_from_the_disc_is_in_the_view()
+    {
+        var folder = FolderWithImage();
+        var runner = new GameRunner(new ServiceCollection().BuildServiceProvider(), new OptionsStore());
+        var game = WithArt(folder, "art/cover.png");
+        Assert.Null(game.TitleIcon());
+        Assert.Null(runner.View(game)["iconUrl"]);
+
+        Directory.CreateDirectory(Path.Combine(folder, "icons"));
+        File.Copy(Path.Combine(folder, "art", "cover.png"), Path.Combine(folder, "icons", "title.png"));
+        Assert.Equal(Path.Combine(folder, "icons", "title.png"), game.TitleIcon());
+        Assert.StartsWith("/api/launcher/asset?id=art&path=icons%2Ftitle.png&v=", (string)runner.View(game)["iconUrl"]!);
     }
 
     [Fact]
